@@ -1,6 +1,6 @@
 const TASK_KEY = /^PROVE-\d+ \S/;
 
-const DEPENDENCY_BOT = /^(build|ci)(deps(-dev)?): bump /;
+const DEPENDENCY_BOT = /^(build|ci)\(deps(-dev)?\): bump /;
 
 export default {
   ignores: [(message) => DEPENDENCY_BOT.test(message)],

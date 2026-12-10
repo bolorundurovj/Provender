@@ -36,12 +36,18 @@ describe('commit messages', () => {
     lint(message, config.rules, {
       plugins: config.plugins,
       parserOpts: config.parserPreset?.parserOpts,
+      ignores: config.ignores,
     });
 
   it.each([
     'chore(repo): PROVE-3 initialise Angular workspace',
     'feat(stock): PROVE-101 add contextual product group creation',
     'fix(scanner): PROVE-142 prevent duplicate stock bookings\n\nRefs: PROVE-142',
+    'test(e2e): PROVE-8 add smoke tests',
+    'fix(a11y): PROVE-65 label the scan button',
+    'feat(stock): PROVE-3 PROVE-5 shared change',
+    'build(deps-dev): bump vitest from 5.1.2 to 5.1.3',
+    'ci(deps): bump actions/checkout from 5 to 6',
   ])('accepts "%s"', async (message) => {
     expect((await check(message)).valid).toBe(true);
   });
