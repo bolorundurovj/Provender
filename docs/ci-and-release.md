@@ -15,6 +15,20 @@ Runs on every pull request and on pushes to `master`:
 
 Not yet in CI, added by their tasks: contract and integration tests against the Docker test environment (PROVE-10). No job uses `continue-on-error`.
 
+## Running CI jobs locally
+
+Run a workflow job before pushing with [act](https://github.com/nektos/act) and Docker:
+
+```sh
+act -l                                              # list jobs
+act push -j e2e --artifact-server-path ./.act-artifacts
+act push -j security -e push-event.json --env GITLEAKS_ENABLE_UPLOAD_ARTIFACT=false
+```
+
+- `--artifact-server-path` lets `actions/upload-artifact` work locally; without it the upload step fails after the tests pass.
+- The gitleaks action needs a push event with `repository.owner` (write a small `push-event.json` with `ref`, `before`, `after` and `repository`). Its report upload fails under act on Windows because the workspace is mounted outside the container home directory, so disable the upload locally; the scan itself still runs and fails on leaks.
+- If a step fails with `archive/tar: write too long`, delete the cached action under `~/.cache/act/` and rerun.
+
 ## Branch protection for `master` (apply in repository settings)
 
 - Require a pull request with 1 approval; dismiss stale approvals.

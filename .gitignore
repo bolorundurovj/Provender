@@ -68,3 +68,5 @@ raw/
 # Test environment credentials
 /test/.testenv.json
 
+# act local runs
+/.act-artifacts
