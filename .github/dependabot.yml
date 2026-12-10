@@ -8,11 +8,22 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      # Angular pins TypeScript to a minor range; move with Angular upgrades.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # Types must match the Node 24 runtime (.nvmrc).
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       angular:
         patterns: ['@angular/*', '@angular-eslint/*', 'angular-eslint']
       capacitor:
         patterns: ['@capacitor/*']
+      dev-tooling:
+        dependency-type: development
+        update-types: ['minor', 'patch']
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -20,6 +31,10 @@ updates:
     commit-message:
       prefix: ci
       include: scope
+    groups:
+      actions:
+        patterns: ['*']
+
   - package-ecosystem: gradle
     directory: /android
     schedule:
@@ -27,3 +42,7 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      # The Android Gradle plugin moves with Capacitor upgrades.
+      - dependency-name: com.android.tools.build:gradle
+        update-types: ['version-update:semver-major']
