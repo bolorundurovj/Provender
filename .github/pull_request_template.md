@@ -4,7 +4,9 @@
 
 ## Tasks
 
-PROVE-
+<!-- Same keys as the commit "Refs:" footers, for example PROVE-32. Hotfixes without a task: NO-PROVE, plus the follow-up task once created. -->
+
+Refs: PROVE-
 
 ## Summary of changes
 
@@ -16,15 +18,14 @@ PROVE-
 
 ## Testing
 
-- [ ] `npm run format:check`
-- [ ] `npm run lint`
-- [ ] `npm run typecheck`
-- [ ] `npm run test:coverage` (statements / branches / functions / lines: )
-- [ ] `npm run coverage:changed` (changed lines: )
-- [ ] `npm run e2e:visual`
-- [ ] Contract and integration tests (API changes)
-- [ ] `npm run android:build:debug` (Android changes)
+- [ ] `npm run check` (format, lint, types, tooling tests, unit tests with coverage, build)
+- [ ] `npm run check:all` (adds E2E, accessibility, visual and the Android build)
+- [ ] `npm run coverage:changed`
+- [ ] Contract and integration tests against the test environment (API changes)
 - [ ] Device checks recorded on the task (`needs:device`)
+
+Coverage (statements / branches / functions / lines):
+Changed-line coverage:
 
 ## API contract verification
 
