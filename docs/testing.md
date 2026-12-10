@@ -1,0 +1,33 @@
+# Testing
+
+## Layers
+
+| Layer                     | Tool                                        | Location                      | Command                               |
+| ------------------------- | ------------------------------------------- | ----------------------------- | ------------------------------------- |
+| Unit and component        | Vitest via Angular unit-test builder, jsdom | `src/**/*.spec.ts`            | `npm test`, `npm run test:coverage`   |
+| Component accessibility   | axe-core helper `src/testing/axe.ts`        | in component specs            | part of `npm test`                    |
+| Tooling                   | Vitest (node)                               | `scripts/**/*.test.mjs`       | `npm run test:tools`                  |
+| API contract              | Vitest against the test environment         | `test/contract` (PROVE-10)    | `npm run test:contract` (PROVE-10)    |
+| Integration               | Vitest against the test environment         | `test/integration` (PROVE-10) | `npm run test:integration` (PROVE-10) |
+| End-to-end, accessibility | Playwright, `@axe-core/playwright`          | `e2e/specs`                   | `npm run e2e`                         |
+| Visual regression         | Playwright screenshots                      | `e2e/specs/__screenshots__`   | `npm run e2e:visual`                  |
+| Android platform          | Emulator and physical device checklists     | tasks labelled `needs:device` | manual, recorded on the task          |
+
+Playwright projects cover desktop (1440x900), tablet (1024x768) and mobile web (412x915), each in light and dark. `e2e/support/interactions.ts` counts trusted clicks to verify the interaction targets of each workflow.
+
+## Coverage policy
+
+- Thresholds: 85% statements, branches, functions and lines over `src/app/**/*.ts`. The run fails below them.
+- Changed lines: at least 85% of executable lines changed against `master` (`npm run coverage:changed`).
+- Not measured, by design: `*.spec.ts` (tests), `src/main.ts` (bootstrap only, covered by E2E) and `src/testing` (test helpers). Any further exclusion needs a reason here and review.
+- Critical code (transactions, quantities, API contracts, create-in-place, workflow recovery) targets 95% and must include negative paths: invalid credentials, permission denied, server down, timeouts, duplicate submissions, insufficient stock, partial failure, ambiguous outcomes, concurrent changes, stale data, unexpected payloads.
+
+Forbidden: lowering thresholds, excluding files to pass, ignore comments to hide gaps, assertion-free tests, mocking away the behaviour under test, reporting tests as passed that did not run.
+
+## Visual baselines
+
+Baselines are rendered in the Linux Playwright image so local and CI output match: `npm run e2e:update-baselines` (needs Docker). Review every changed image; the owner approves baseline changes. Never update a baseline to hide an unintended change.
+
+## Test environment
+
+`docker/test/compose.yaml` runs pinned Grocy (linuxserver image v4.7.1) and Barcode Buddy (v1.8.1.8) on localhost with throwaway volumes. `npm run testenv:reset` recreates both and runs `scripts/testenv-seed.mjs`, which logs in as the default admin, creates an API key, seeds locations (including a freezer), units, groups, a store, products that are expired, overdue, due soon, below min. stock, in stock and out of stock, known barcodes and a shopping list item, then prints the `/stock/volatile` state. The key is written to `test/.testenv.json` (git-ignored). The seed refuses any host other than localhost. Tests that change stock must only target this environment.
