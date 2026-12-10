@@ -1,0 +1,27 @@
+# CI and releases
+
+## CI (`.github/workflows/ci.yml`)
+
+Runs on every pull request and on pushes to `master`:
+
+| Job           | Checks                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| quality       | `npm ci` from the lockfile, format, lint, typecheck, tooling tests, branch name and commit messages (pull requests) |
+| unit          | unit and component tests with the 85% gate, changed-line coverage (pull requests), coverage report artifact         |
+| e2e           | Playwright E2E, accessibility and visual tests in the Playwright image, report artifact                             |
+| build-web     | production build, web artifact                                                                                      |
+| build-android | debug APK, APK artifact                                                                                             |
+| security      | `npm audit --audit-level=high`, gitleaks, dependency review (pull requests)                                         |
+
+Not yet in CI, added by their tasks: contract and integration tests against the Docker test environment (PROVE-10). No job uses `continue-on-error`.
+
+## Branch protection for `master` (apply in repository settings)
+
+- Require a pull request with 1 approval; dismiss stale approvals.
+- Require status checks: quality, unit, e2e, build-web, build-android, security.
+- Require branches to be up to date; require linear history.
+- Block force pushes and deletion.
+
+## Versioning and releases
+
+Semantic Versioning; web image and Android APK share one version. Tags `vX.Y.Z` (pre-releases `-alpha.n`, `-beta.n`, `-rc.n`) on `master`. Changelog and release notes are generated from Conventional Commits and list the task keys. No release is published or deployed without owner approval recorded on the release task. Rollback: redeploy the previous web image tag; previous APKs stay on GitHub Releases.
