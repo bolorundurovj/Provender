@@ -1,0 +1,48 @@
+# Development
+
+## Requirements
+
+- Node 24 (`.nvmrc`) and npm 11. `engine-strict` rejects other versions.
+- Docker, for the Grocy and Barcode Buddy test environment and for visual baselines.
+- Android: JDK 21, Android SDK with platform 37 (Gradle installs missing platforms), `ANDROID_HOME` set.
+
+## First run
+
+```sh
+npm ci          # installs exact versions from package-lock.json and the Git hooks
+npm start       # http://localhost:4200
+```
+
+npm 11 blocks dependency install scripts unless listed under `allowScripts` in `package.json`. Approve new ones only after checking what they run (`npm approve-scripts <pkg>`).
+
+## Scripts
+
+| Script                          | Purpose                                                                             |
+| ------------------------------- | ----------------------------------------------------------------------------------- |
+| `start`                         | Dev server                                                                          |
+| `build`                         | Production web build to `dist/provender/browser`                                    |
+| `lint`, `lint:fix`              | ESLint (TypeScript and templates) and Stylelint                                     |
+| `format`, `format:check`        | Prettier                                                                            |
+| `typecheck`                     | `tsc` for app, specs and E2E                                                        |
+| `test`                          | Unit and component tests once                                                       |
+| `test:watch`                    | Same, watching                                                                      |
+| `test:coverage`                 | Tests with the 85% coverage gate; reports in `coverage/provender`                   |
+| `coverage:changed`              | 85% gate on lines changed since `origin/master` (override with `COVERAGE_BASE`)     |
+| `test:tools`                    | Tests for repository tooling in `scripts/`                                          |
+| `e2e`                           | Playwright end-to-end and accessibility tests, without visual comparison            |
+| `e2e:visual`                    | All Playwright tests including visual comparison                                    |
+| `e2e:update-baselines`          | Regenerates visual baselines in the Linux Playwright image (Docker)                 |
+| `testenv:up`, `testenv:down`    | Start or remove the disposable Grocy and Barcode Buddy (`docker/test/compose.yaml`) |
+| `testenv:seed`, `testenv:reset` | Seed test data; recreate and seed (about 20 s)                                      |
+| `check:branch`                  | Validates the current branch name                                                   |
+| `android:sync`                  | Web build and `cap sync android`                                                    |
+| `android:build:debug`           | Debug APK in `android/app/build/outputs/apk/debug`                                  |
+| `android:open`                  | Opens the Android project in Android Studio                                         |
+
+## Android
+
+`android/` is the Capacitor project and is committed. Launcher icons come from the approved icon set (adaptive, monochrome and legacy). Run `npm run android:build:debug`, then install with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`. Checks that need a physical phone (camera, secure storage, installer, notifications) are labelled `needs:device` on their tasks.
+
+## Test environment
+
+`npm run testenv:reset` starts Grocy on `http://127.0.0.1:9283` and Barcode Buddy on `http://127.0.0.1:9284` with throwaway volumes. `npm run testenv:down` removes them and their data. Never point tests at a household server.
