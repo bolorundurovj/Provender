@@ -1,0 +1,265 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+export const DEFAULT_GROCY_URL = 'http://127.0.0.1:9283';
+export const CREDENTIALS_FILE = resolve('test/.testenv.json');
+const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
+const ADMIN = { username: 'admin', password: 'admin' };
+const KEY_DESCRIPTION = 'provender-test';
+const DAY_MS = 86_400_000;
+
+export function assertTestEnvironment(url) {
+  if (!LOCAL_HOSTS.has(new URL(url).hostname)) {
+    throw new Error(
+      `Refusing to seed ${url}: only a local disposable test environment may be seeded.`,
+    );
+  }
+}
+
+export function isoDate(offsetDays, today = new Date()) {
+  return new Date(today.getTime() + offsetDays * DAY_MS).toISOString().slice(0, 10);
+}
+
+export function seedPlan(today = new Date()) {
+  return {
+    locations: [
+      { name: 'Fridge', is_freezer: 0 },
+      { name: 'Freezer', is_freezer: 1 },
+      { name: 'Pantry', is_freezer: 0 },
+    ],
+    quantityUnits: [
+      { name: 'Piece', name_plural: 'Pieces' },
+      { name: 'Pack', name_plural: 'Packs' },
+      { name: 'Pot', name_plural: 'Pots' },
+    ],
+    productGroups: [{ name: 'Dairy' }, { name: 'Bakery' }, { name: 'Frozen' }],
+    stores: [{ name: 'Supermarket' }],
+    products: [
+      {
+        name: 'Milk',
+        group: 'Dairy',
+        location: 'Fridge',
+        unit: 'Pack',
+        dueType: 2,
+        stock: [{ amount: 1, due: isoDate(-2, today) }],
+        barcode: '4008452011004',
+        expect: 'expired',
+      },
+      {
+        name: 'Bread',
+        group: 'Bakery',
+        location: 'Pantry',
+        unit: 'Piece',
+        dueType: 1,
+        stock: [{ amount: 1, due: isoDate(-1, today) }],
+        expect: 'overdue',
+      },
+      {
+        name: 'Greek yoghurt',
+        group: 'Dairy',
+        location: 'Fridge',
+        unit: 'Pot',
+        dueType: 1,
+        stock: [{ amount: 2, due: isoDate(2, today) }],
+        expect: 'due soon',
+      },
+      {
+        name: 'Eggs',
+        group: 'Dairy',
+        location: 'Fridge',
+        unit: 'Piece',
+        dueType: 1,
+        minStock: 6,
+        stock: [{ amount: 2, due: isoDate(20, today) }],
+        barcode: '4006040000016',
+        expect: 'below min. stock',
+      },
+      {
+        name: 'Frozen peas',
+        group: 'Frozen',
+        location: 'Freezer',
+        unit: 'Pack',
+        dueType: 1,
+        stock: [{ amount: 3, due: isoDate(120, today) }],
+        expect: 'ok',
+      },
+      {
+        name: 'Butter',
+        group: 'Dairy',
+        location: 'Fridge',
+        unit: 'Pack',
+        dueType: 1,
+        stock: [],
+        expect: 'not in stock',
+      },
+    ],
+    unknownBarcodes: ['5201054017135'],
+  };
+}
+
+class GrocyClient {
+  constructor(baseUrl) {
+    this.baseUrl = baseUrl.replace(/\/$/, '');
+    this.cookie = '';
+    this.apiKey = '';
+  }
+
+  async login(attempts = 30) {
+    let response = await this.postLogin();
+    for (let attempt = 1; response.status >= 500 && attempt < attempts; attempt += 1) {
+      await new Promise((resolveDelay) => setTimeout(resolveDelay, 1000));
+      response = await this.postLogin();
+    }
+    const cookies = response.headers.getSetCookie().map((value) => value.split(';')[0]);
+    if (response.status !== 302 || cookies.length === 0) {
+      throw new Error(`Login failed with status ${String(response.status)}.`);
+    }
+    this.cookie = cookies.join('; ');
+  }
+
+  postLogin() {
+    return fetch(`${this.baseUrl}/login`, {
+      method: 'POST',
+      body: new URLSearchParams(ADMIN),
+      redirect: 'manual',
+    });
+  }
+
+  async createApiKey() {
+    await fetch(`${this.baseUrl}/manageapikeys/new?description=${KEY_DESCRIPTION}`, {
+      headers: { cookie: this.cookie },
+      redirect: 'manual',
+    });
+    const page = await (
+      await fetch(`${this.baseUrl}/manageapikeys`, { headers: { cookie: this.cookie } })
+    ).text();
+    const pattern = new RegExp(
+      `data-apikey-key="([0-9a-f]+)"\\s+data-apikey-description="${KEY_DESCRIPTION}"`,
+      'g',
+    );
+    const keys = [...page.matchAll(pattern)].map((match) => match[1]);
+    const key = keys.at(-1);
+    if (!key) {
+      throw new Error('Could not read the created API key from the API keys page.');
+    }
+    this.apiKey = key;
+  }
+
+  async api(method, path, body) {
+    const response = await fetch(`${this.baseUrl}/api/${path}`, {
+      method,
+      headers: { 'GROCY-API-KEY': this.apiKey, 'content-type': 'application/json' },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const text = await response.text();
+    if (!response.ok) {
+      throw new Error(`${method} ${path} failed (${String(response.status)}): ${text}`);
+    }
+    return text ? JSON.parse(text) : null;
+  }
+
+  async create(entity, fields) {
+    const result = await this.api('POST', `objects/${entity}`, fields);
+    return Number(result.created_object_id);
+  }
+
+  async ensure(entity, fields) {
+    const existing = await this.api('GET', `objects/${entity}`);
+    const match = existing.find((item) => item.name === fields.name);
+    return match ? Number(match.id) : this.create(entity, fields);
+  }
+}
+
+async function seed(client, plan) {
+  const existing = await client.api('GET', 'objects/products');
+  if (existing.length > 0) {
+    throw new Error('Grocy already has products. Run "npm run testenv:reset" before seeding.');
+  }
+
+  const ids = { locations: {}, units: {}, groups: {}, stores: {}, products: {} };
+  for (const location of plan.locations) {
+    ids.locations[location.name] = await client.ensure('locations', location);
+  }
+  for (const unit of plan.quantityUnits) {
+    ids.units[unit.name] = await client.ensure('quantity_units', unit);
+  }
+  for (const group of plan.productGroups) {
+    ids.groups[group.name] = await client.ensure('product_groups', group);
+  }
+  for (const store of plan.stores) {
+    ids.stores[store.name] = await client.ensure('shopping_locations', store);
+  }
+
+  for (const product of plan.products) {
+    const unitId = ids.units[product.unit];
+    const id = await client.create('products', {
+      name: product.name,
+      product_group_id: ids.groups[product.group],
+      location_id: ids.locations[product.location],
+      qu_id_purchase: unitId,
+      qu_id_stock: unitId,
+      qu_id_consume: unitId,
+      qu_id_price: unitId,
+      min_stock_amount: product.minStock ?? 0,
+      due_type: product.dueType,
+      default_best_before_days: 7,
+      shopping_location_id: ids.stores.Supermarket,
+    });
+    ids.products[product.name] = id;
+    if (product.barcode) {
+      await client.create('product_barcodes', { product_id: id, barcode: product.barcode });
+    }
+    for (const entry of product.stock) {
+      await client.api('POST', `stock/products/${String(id)}/add`, {
+        amount: entry.amount,
+        best_before_date: entry.due,
+        price: 1.5,
+        location_id: ids.locations[product.location],
+        shopping_location_id: ids.stores.Supermarket,
+      });
+    }
+  }
+
+  await client.api('POST', 'stock/shoppinglist/add-product', {
+    product_id: ids.products.Butter,
+    list_id: 1,
+    product_amount: 1,
+  });
+  return ids;
+}
+
+export async function verify(client) {
+  const volatile = await client.api('GET', 'stock/volatile');
+  const names = (list) => list.map((item) => item.product?.name ?? item.name).sort();
+  return {
+    expired: names(volatile.expired_products),
+    overdue: names(volatile.overdue_products),
+    dueSoon: names(volatile.due_products),
+    belowMinStock: names(volatile.missing_products),
+  };
+}
+
+async function main() {
+  const baseUrl = process.env.TESTENV_GROCY_URL ?? DEFAULT_GROCY_URL;
+  assertTestEnvironment(baseUrl);
+  const client = new GrocyClient(baseUrl);
+  await client.login();
+  await client.createApiKey();
+  await seed(client, seedPlan());
+  const state = await verify(client);
+  mkdirSync(dirname(CREDENTIALS_FILE), { recursive: true });
+  writeFileSync(
+    CREDENTIALS_FILE,
+    `${JSON.stringify({ grocyUrl: baseUrl, grocyApiKey: client.apiKey }, null, 2)}\n`,
+  );
+  console.log('Seeded test Grocy:', JSON.stringify(state));
+  console.log(`Test credentials written to ${CREDENTIALS_FILE} (git-ignored).`);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });
+}

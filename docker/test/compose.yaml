@@ -1,0 +1,29 @@
+name: provender-test
+
+services:
+  grocy:
+    image: lscr.io/linuxserver/grocy:v4.7.1-ls354
+    environment:
+      PUID: '1000'
+      PGID: '1000'
+      TZ: Europe/London
+    ports:
+      - '127.0.0.1:9283:80'
+    volumes:
+      - grocy-config:/config
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://localhost/']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  barcodebuddy:
+    image: f0rc3/barcodebuddy:v1.8.1.8
+    ports:
+      - '127.0.0.1:9284:80'
+    volumes:
+      - barcodebuddy-data:/config
+
+volumes:
+  grocy-config:
+  barcodebuddy-data:
