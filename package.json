@@ -78,7 +78,7 @@
     "stylelint": "18.2.0",
     "stylelint-config-standard-scss": "18.0.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.72.2",
+    "typescript-eslint": "8.75.0",
     "vitest": "5.1.2"
   },
   "allowScripts": {
@@ -98,5 +98,10 @@
     "*.{json,md,yml,yaml,js,mjs}": [
       "prettier --write"
     ]
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "8.1.7"
+    }
   }
 }
