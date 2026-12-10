@@ -1,4 +1,6 @@
-const TASK_KEY = /^PROVE-\d+ \S/;
+const TASK_FOOTER = /^Refs: PROVE-\d+(, PROVE-\d+)*$/m;
+const HOTFIX_FOOTER = /^Refs: NO-PROVE$/m;
+const TASK_KEY = /\b(NO-)?PROVE(-\d+)?\b/;
 
 const DEPENDENCY_BOT = /^(build|ci)\(deps(-dev)?\): bump /;
 
@@ -8,9 +10,13 @@ export default {
   plugins: [
     {
       rules: {
-        'subject-task-key': ({ subject }) => [
-          TASK_KEY.test(subject ?? ''),
-          'subject must start with the task key, for example "PROVE-12 add stock filters"',
+        'footer-task-key': ({ raw, type }) => [
+          TASK_FOOTER.test(raw ?? '') || (type === 'fix' && HOTFIX_FOOTER.test(raw ?? '')),
+          'end with the task key on its own line, for example "Refs: PROVE-12" (hotfixes of type fix may use "Refs: NO-PROVE")',
+        ],
+        'subject-no-task-key': ({ subject }) => [
+          !TASK_KEY.test(subject ?? ''),
+          'keep the task key out of the subject; put it in the "Refs: PROVE-<n>" footer',
         ],
       },
     },
@@ -37,6 +43,7 @@ export default {
     'scope-case': [2, 'always', 'lower-case'],
     'subject-case': [0],
     'header-max-length': [2, 'always', 100],
-    'subject-task-key': [2, 'always'],
+    'footer-task-key': [2, 'always'],
+    'subject-no-task-key': [2, 'always'],
   },
 };

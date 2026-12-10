@@ -39,6 +39,15 @@ npm 11 blocks dependency install scripts unless listed under `allowScripts` in `
 | `android:build:debug`           | Debug APK in `android/app/build/outputs/apk/debug`                                  |
 | `android:open`                  | Opens the Android project in Android Studio                                         |
 
+## One command
+
+- `npm run check` or `make check`: format, lint, typecheck, tooling tests, unit tests with the coverage gate, production build. Stops at the first failure. The pre-push hook runs it.
+- `npm run check:all` or `make check-all`: `check` plus E2E, accessibility and visual tests and the Android debug build.
+
+## Make
+
+The `Makefile` wraps the npm scripts with single-command recipes, so it works with GNU Make on Linux, macOS and Windows (for example `choco install make` or the make shipped with Git for Windows tools). Run `make` to list targets. `make clean` removes build, coverage and report output.
+
 ## Android
 
 `android/` is the Capacitor project and is committed. Launcher icons come from the approved icon set (adaptive, monochrome and legacy). Run `npm run android:build:debug`, then install with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`. Checks that need a physical phone (camera, secure storage, installer, notifications) are labelled `needs:device` on their tasks.

@@ -5,8 +5,10 @@ import { isValidBranchName } from './branch-name.mjs';
 
 describe('branch names', () => {
   it.each([
-    'feat/PROVE-12-stock-filters',
-    'fix/PROVE-142-duplicate-booking',
+    'feat/stock-filters-PROVE-12',
+    'fix/duplicate-booking-PROVE-142',
+    'test/e2e-smoke-PROVE-8',
+    'fix/crash-on-launch-NO-PROVE',
     'master',
     'dependabot/npm_and_yarn/vitest-5.1.3',
   ])('accepts %s', (name) => {
@@ -16,9 +18,13 @@ describe('branch names', () => {
   it.each([
     'feature/x',
     'feat/stock-filters',
-    'feat/PRV-12-stock',
+    'feat/PROVE-12-stock-filters',
+    'feat/stock-PRV-12',
     'feat/PROVE-12',
-    'feat/PROVE-12-Stock',
+    'feat/Stock-PROVE-12',
+    'feat/stock-prove-12',
+    'feat/new-thing-NO-PROVE',
+    'fix/NO-PROVE',
     'main',
   ])('rejects %s', (name) => {
     expect(isValidBranchName(name)).toBe(false);
@@ -40,12 +46,14 @@ describe('commit messages', () => {
     });
 
   it.each([
-    'chore(repo): PROVE-3 initialise Angular workspace',
-    'feat(stock): PROVE-101 add contextual product group creation',
-    'fix(scanner): PROVE-142 prevent duplicate stock bookings\n\nRefs: PROVE-142',
-    'test(e2e): PROVE-8 add smoke tests',
-    'fix(a11y): PROVE-65 label the scan button',
-    'feat(stock): PROVE-3 PROVE-5 shared change',
+    'chore(repo): initialise Angular workspace\n\nRefs: PROVE-3',
+    'feat(stock): add contextual product group creation\n\nRefs: PROVE-101',
+    'fix(scanner): prevent duplicate stock bookings\n\nKeep the pending booking while the request is in flight.\n\nRefs: PROVE-142',
+    'test(e2e): add smoke tests\n\nRefs: PROVE-8',
+    'fix(a11y): label the scan button\n\nRefs: PROVE-65',
+    'feat(stock): shared change\n\nRefs: PROVE-3, PROVE-5',
+    'fix(app): stop crash on launch\n\nRefs: NO-PROVE',
+    'fix(stock): IMPROVE rounding of amounts\n\nRefs: PROVE-40',
     'build(deps-dev): bump vitest from 5.1.2 to 5.1.3',
     'ci(deps): bump actions/checkout from 5 to 6',
   ])('accepts "%s"', async (message) => {
@@ -54,12 +62,17 @@ describe('commit messages', () => {
 
   it.each([
     'updates',
-    'feat: add x',
+    'feat: add x\n\nRefs: PROVE-1',
     'feat(stock): add x',
-    'feat(stock): PROVE add x',
-    'feature(stock): PROVE-1 add x',
-    'feat(Stock): PROVE-1 add x',
-    `feat(stock): PROVE-1 ${'x'.repeat(100)}`,
+    'feat(stock): add x\n\nRefs: PROVE',
+    'feat(stock): add x\n\nRefs: PROVE-1 PROVE-2',
+    'feat(stock): PROVE-1 add x\n\nRefs: PROVE-1',
+    'feat(stock): add x\n\nRefs: NO-PROVE',
+    'fix(app): NO-PROVE stop crash\n\nRefs: NO-PROVE',
+    'fix(app): stop crash\n\nRefs: NO-PROVE, PROVE-1',
+    'feature(stock): add x\n\nRefs: PROVE-1',
+    'feat(Stock): add x\n\nRefs: PROVE-1',
+    `feat(stock): ${'x'.repeat(100)}\n\nRefs: PROVE-1`,
   ])('rejects "%s"', async (message) => {
     expect((await check(message)).valid).toBe(false);
   });

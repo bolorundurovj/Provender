@@ -14,7 +14,19 @@
 
 Short-lived branches from `master`, one task per branch where practical, pull request to merge. `master` is protected and always releasable. Rebase on `master` before review; keep history linear.
 
-Commit messages: `<type>(<scope>): PROVE-<n> <description>`, for example `feat(stock): PROVE-32 add consume one action`. Add a body explaining why when it is not obvious. Commits are focused; unrelated changes go in separate commits.
+Branches: `<type>/<short-description>-PROVE-<n>`, for example `feat/consume-one-action-PROVE-32`.
+
+Commit messages: a Conventional Commits header, an optional body explaining why, and the task key as the last line:
+
+```
+feat(stock): add consume one action
+
+Refs: PROVE-32
+```
+
+A commit that serves several tasks lists them all: `Refs: PROVE-3, PROVE-5`. Commits are focused; unrelated changes go in separate commits.
+
+Hotfixes without a task use type `fix`, a `fix/<short-description>-NO-PROVE` branch and `Refs: NO-PROVE`; a tracker task recording the fix is created afterwards.
 
 ## Pull requests
 

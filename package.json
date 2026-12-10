@@ -17,6 +17,8 @@
     "test": "ng test --watch=false",
     "test:watch": "ng test",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.tools.json",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:tools && npm run test:coverage && npm run build",
+    "check:all": "npm run check && npm run e2e:visual && npm run android:build:debug",
     "lint": "ng lint && npm run lint:styles",
     "lint:fix": "ng lint --fix && stylelint \"src/**/*.scss\" --fix",
     "lint:styles": "stylelint \"src/**/*.scss\" --allow-empty-input",

@@ -56,7 +56,7 @@ See `docs/architecture.md`.
 
 1. Pick a task in Todo. If none fits, ask; do not invent work.
 2. Read the task, its references and dependencies. Confirm blockers are done.
-3. Move it to In Progress and create the branch `<type>/PROVE-<n>-<short-description>` from `master`.
+3. Move it to In Progress and create the branch `<type>/<short-description>-PROVE-<n>` from `master`.
 4. Stay in scope. Record out-of-scope findings as new tasks; never expand scope silently.
 5. Write tests with the code. Run every check below.
 6. Update docs named in the task.
@@ -69,14 +69,15 @@ Resuming: read this file, the task and its comments, `git log` on the branch, th
 ## Git and commits
 
 - Default branch `master` stays releasable. No direct work on `master`.
-- Branch: `<type>/PROVE-<n>-<short-description>`; types: feat, fix, refactor, test, docs, chore, ci, perf, build, style.
-- Commit: `<type>(<scope>): PROVE-<n> <description>`; body when useful; breaking changes use `!` and a `BREAKING CHANGE:` footer.
+- Branch: `<type>/<short-description>-PROVE-<n>`, for example `feat/consume-one-action-PROVE-32`; types: feat, fix, refactor, test, docs, chore, ci, perf, build, style.
+- Commit: `<type>(<scope>): <description>`, a body when useful, and the task key on the last line as `Refs: PROVE-<n>` (several tasks: `Refs: PROVE-3, PROVE-5`). Keep the key out of the subject. Breaking changes use `!` and a `BREAKING CHANGE:` footer.
+- Hotfix without a task: type `fix`, branch `fix/<short-description>-NO-PROVE`, footer `Refs: NO-PROVE`. Create a tracker task afterwards that records the fix. No other type may use `NO-PROVE`.
 - Never claim a commit, push or PR that did not happen.
 - Hooks: pre-commit (lint-staged), commit-msg (commitlint), pre-push (branch name, typecheck, unit tests). Do not bypass them.
 
 ## Quality gates
 
-All must pass before review: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run test:coverage` (85% statements, branches, functions, lines), `npm run coverage:changed` (85% of changed lines), `npm run test:tools`, `npm run e2e:visual`, `npm run build`, `npm run android:build:debug` when Android is touched, contract and integration tests when API code is touched.
+Run `npm run check` (or `make check`) before every commit; the pre-push hook runs it too. It covers format, lint, types, tooling tests, unit tests with the 85% coverage gate (statements, branches, functions, lines) and the production build. Before review also run `npm run check:all` (or `make check-all`), which adds E2E, accessibility and visual tests and the Android debug build, plus `npm run coverage:changed` (85% of changed lines) and contract and integration tests when API code is touched.
 
 Never lower thresholds, exclude files to pass, add ignore comments to hide failures, delete meaningful tests or update a visual baseline to hide a regression. A rule exception must be narrow and carry a comment with its reason. A temporary waiver needs owner approval on the task and a follow-up task.
 

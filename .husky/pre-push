@@ -1,3 +1,2 @@
 node scripts/branch-name.mjs
-npm run typecheck
-npm test
+npm run check
