@@ -52,6 +52,7 @@ describe('commit messages', () => {
     'feat(stock): add x',
     'feat(stock): PROVE add x',
     'feature(stock): PROVE-1 add x',
+    'feat(Stock): PROVE-1 add x',
     `feat(stock): PROVE-1 ${'x'.repeat(100)}`,
   ])('rejects "%s"', async (message) => {
     expect((await check(message)).valid).toBe(false);

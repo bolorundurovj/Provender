@@ -34,7 +34,7 @@ export default {
       ],
     ],
     'scope-empty': [2, 'never'],
-    'scope-case': [2, 'always', 'kebab-case'],
+    'scope-case': [2, 'always', 'lower-case'],
     'subject-case': [0],
     'header-max-length': [2, 'always', 100],
     'subject-task-key': [2, 'always'],
