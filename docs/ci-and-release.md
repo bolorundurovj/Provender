@@ -38,4 +38,6 @@ act push -j security -e push-event.json --env GITLEAKS_ENABLE_UPLOAD_ARTIFACT=fa
 
 ## Versioning and releases
 
+See the [release procedure](release.md) for changelog generation, publishing, upgrades and rollback.
+
 Semantic Versioning; web image and Android APK share one version. Tags `vX.Y.Z` (pre-releases `-alpha.n`, `-beta.n`, `-rc.n`) on `master`. Changelog and release notes are generated from Conventional Commits and list the task keys. No release is published or deployed without owner approval recorded on the release task. Rollback: redeploy the previous web image tag; previous APKs stay on GitHub Releases.
