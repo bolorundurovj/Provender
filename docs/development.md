@@ -50,6 +50,8 @@ The `Makefile` wraps the npm scripts with single-command recipes, so it works wi
 
 ## Android
 
+See [Android validation](android.md) for emulator setup and the launcher check.
+
 `android/` is the Capacitor project and is committed. Launcher icons come from the approved icon set (adaptive, monochrome and legacy). Run `npm run android:build:debug`, then install with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`. Checks that need a physical phone (camera, secure storage, installer, notifications) are labelled `needs:device` on their tasks.
 
 ## Test environment
