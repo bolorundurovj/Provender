@@ -10,7 +10,17 @@ const KEY_DESCRIPTION = 'provender-test';
 const DAY_MS = 86_400_000;
 
 export function assertTestEnvironment(url) {
-  if (!LOCAL_HOSTS.has(new URL(url).hostname)) {
+  const target = new URL(url);
+  if (
+    !LOCAL_HOSTS.has(target.hostname) ||
+    target.protocol !== 'http:' ||
+    !['9283', '9285'].includes(target.port) ||
+    target.pathname !== '/' ||
+    target.search ||
+    target.hash ||
+    target.username ||
+    target.password
+  ) {
     throw new Error(
       `Refusing to seed ${url}: only a local disposable test environment may be seeded.`,
     );
@@ -191,6 +201,15 @@ async function seed(client, plan) {
     ids.stores[store.name] = await client.ensure('shopping_locations', store);
   }
 
+  await client.ensure('shopping_lists', { name: 'Weekly shop' });
+  await client.ensure('batteries', { name: 'Kitchen scale', charge_interval_days: 30 });
+  await client.ensure('chores', { name: 'Clean the fridge', period_type: 'manually' });
+  await client.create('quantity_unit_conversions', {
+    from_qu_id: ids.units.Pack,
+    to_qu_id: ids.units.Piece,
+    factor: 6,
+  });
+
   for (const product of plan.products) {
     const unitId = ids.units[product.unit];
     const id = await client.create('products', {
@@ -221,6 +240,19 @@ async function seed(client, plan) {
     }
   }
 
+  const recipeId = await client.ensure('recipes', { name: 'Peas on toast' });
+  await client.create('recipes_pos', {
+    recipe_id: recipeId,
+    product_id: ids.products.Bread,
+    amount: 1,
+    qu_id: ids.units.Piece,
+  });
+  await client.create('recipes_pos', {
+    recipe_id: recipeId,
+    product_id: ids.products['Frozen peas'],
+    amount: 1,
+    qu_id: ids.units.Pack,
+  });
   await client.api('POST', 'stock/shoppinglist/add-product', {
     product_id: ids.products.Butter,
     list_id: 1,
@@ -232,12 +264,31 @@ async function seed(client, plan) {
 export async function verify(client) {
   const volatile = await client.api('GET', 'stock/volatile');
   const names = (list) => list.map((item) => item.product?.name ?? item.name).sort();
-  return {
+  const state = {
     expired: names(volatile.expired_products),
     overdue: names(volatile.overdue_products),
     dueSoon: names(volatile.due_products),
     belowMinStock: names(volatile.missing_products),
   };
+  checkSeededStock(state);
+  return state;
+}
+
+export function checkSeededStock(state) {
+  const expected = {
+    expired: ['Milk'],
+    overdue: ['Bread', 'Milk'],
+    dueSoon: ['Greek yoghurt'],
+    belowMinStock: ['Eggs'],
+  };
+  for (const [status, products] of Object.entries(expected)) {
+    const actual = state[status];
+    if (actual.length !== products.length || products.some((name) => !actual.includes(name))) {
+      throw new Error(
+        `Unexpected ${status} stock: expected ${products.join(', ')}, got ${actual.join(', ')}`,
+      );
+    }
+  }
 }
 
 async function main() {

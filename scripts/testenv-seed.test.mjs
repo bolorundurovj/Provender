@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertTestEnvironment, isoDate, seedPlan } from './testenv-seed.mjs';
+import { assertTestEnvironment, checkSeededStock, isoDate, seedPlan } from './testenv-seed.mjs';
 
 describe('test environment seed', () => {
   it.each(['http://127.0.0.1:9283', 'http://localhost:9283', 'http://[::1]:9283'])(
@@ -11,10 +11,29 @@ describe('test environment seed', () => {
     },
   );
 
-  it.each(['https://grocy.home.lan', 'http://192.168.1.20:9283'])('refuses %s', (url) => {
+  it.each([
+    'https://grocy.home.lan',
+    'http://192.168.1.20:9283',
+    'http://localhost:8080',
+    'http://localhost:9283/other',
+    'http://localhost:9284',
+  ])('refuses %s', (url) => {
     expect(() => {
       assertTestEnvironment(url);
     }).toThrow(/Refusing to seed/);
+  });
+
+  it('accepts the disposable proxy and verifies the recorded stock groups and counts', () => {
+    assertTestEnvironment('http://127.0.0.1:9285');
+    const stock = {
+      expired: ['Milk'],
+      overdue: ['Bread', 'Milk'],
+      dueSoon: ['Greek yoghurt'],
+      belowMinStock: ['Eggs'],
+    };
+    checkSeededStock(stock);
+    expect(() => checkSeededStock({ ...stock, overdue: ['Bread'] })).toThrow(/overdue/);
+    expect(() => checkSeededStock({ ...stock, expired: ['Bread'] })).toThrow(/expired/);
   });
 
   it('formats dates relative to today', () => {

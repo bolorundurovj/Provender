@@ -33,3 +33,5 @@ Baselines are rendered in the Linux Playwright image so local and CI output matc
 ## Test environment
 
 `docker/test/compose.yaml` runs pinned Grocy (linuxserver image v4.7.1) and Barcode Buddy (v1.8.1.8) on localhost with throwaway volumes. `npm run testenv:reset` recreates both and runs `scripts/testenv-seed.mjs`, which logs in as the default admin, creates an API key, seeds locations (including a freezer), units, groups, a store, products that are expired, overdue, due soon, below min. stock, in stock and out of stock, known barcodes and a shopping list item, then prints the `/stock/volatile` state. The key is written to `test/.testenv.json` (git-ignored). The seed refuses any host other than localhost. Tests that change stock must only target this environment.
+
+The same-origin proxy listens on `http://127.0.0.1:9285`. Use `/api/` for Grocy and `/barcodebuddy/api/` for Barcode Buddy. Direct service ports are 9283 and 9284 respectively. The seed accepts only the root of the local HTTP Grocy or proxy port and verifies the recorded product names and counts for all four volatile stock groups.
