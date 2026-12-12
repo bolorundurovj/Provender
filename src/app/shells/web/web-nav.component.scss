@@ -1,0 +1,69 @@
+// Web board sidebar .nav: 34 px rows, 8 px radius, secondary container when active.
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav__heading {
+  padding: var(--pv-space-3) calc(var(--pv-space-2) + 2px) var(--pv-space-1);
+  color: var(--pv-color-on-surface-variant);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nav__item {
+  display: flex;
+  gap: calc(var(--pv-space-2) + 2px);
+  align-items: center;
+  height: calc(var(--pv-space-8) + 2px);
+  padding: 0 calc(var(--pv-space-2) + 2px);
+  border-radius: var(--pv-radius-small);
+  color: var(--pv-color-on-surface);
+  font-size: var(--pv-type-item-size);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav__item:hover {
+  background: var(--pv-color-surface-container-high);
+}
+
+.nav__item:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+  outline-offset: -2px;
+}
+
+.nav__item--active,
+.nav__item--active:hover {
+  background: var(--pv-color-secondary-container);
+  color: var(--pv-color-on-secondary-container);
+  font-weight: 600;
+}
+
+.nav__label {
+  flex: 1;
+}
+
+.nav__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--pv-space-4) + var(--pv-space-1));
+  height: calc(var(--pv-space-4) + var(--pv-space-1));
+  padding: 0 calc(var(--pv-space-1) + 2px);
+  box-sizing: border-box;
+  border-radius: var(--pv-radius-full);
+  background: var(--pv-color-surface-container-high);
+  color: var(--pv-color-on-surface-variant);
+  font-size: 11px;
+  font-variant-numeric: var(--pv-font-numeric);
+  font-weight: 700;
+}
+
+.nav__badge--alert {
+  background: var(--pv-color-expired-container);
+  color: var(--pv-color-on-expired-container);
+}

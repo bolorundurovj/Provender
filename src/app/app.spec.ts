@@ -12,11 +12,12 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('renders the product name as the page heading', async () => {
+  it('renders the web shell with the main navigation', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const heading = (fixture.nativeElement as HTMLElement).querySelector('h1');
-    expect(heading?.textContent.trim()).toBe('Provender');
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('pv-web-shell nav[aria-label="Main"]')).not.toBeNull();
+    expect(element.querySelector('h1')).not.toBeNull();
   });
 
   it('registers the router from the application config', () => {

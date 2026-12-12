@@ -1,0 +1,204 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router, RouterOutlet, provideRouter } from '@angular/router';
+import user from '../../../../test/fixtures/grocy/4.7.1/user.json';
+import { expectNoSeriousA11yViolations } from '../../../testing/axe';
+import { FakeHttpPort, recordedOutcome } from '../../../testing/fixtures';
+import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
+import { CredentialStore } from '../../core/credentials/credential-store';
+import { ThemeService } from '../../core/theme/theme.service';
+import { PlaceholderPage } from '../../features/placeholder/placeholder.page';
+import { HTTP_PORT } from '../../platform/http/provide-http';
+import { SECRET_STORE } from '../../platform/secure-storage/secret-store';
+import { WEB_NAVIGATION } from '../navigation';
+import { ShellStore } from '../shell.store';
+import { WebShellComponent } from './web-shell.component';
+
+@Component({
+  imports: [RouterOutlet, WebShellComponent],
+  template: `<pv-web-shell>
+    @if (actions()) {
+      <button pvPageActions type="button">New product</button>
+    }
+    <router-outlet />
+  </pv-web-shell>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class HostComponent {
+  readonly actions = signal(false);
+}
+
+const paths = WEB_NAVIGATION.flatMap((group) => group.items);
+
+describe('WebShellComponent', () => {
+  let element: HTMLElement;
+  let settle: () => Promise<void>;
+  let router: Router;
+
+  beforeEach(async () => {
+    const http = new FakeHttpPort();
+    for (let i = 0; i < 5; i += 1) http.respond(recordedOutcome(user));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          ...paths.map((item) => ({
+            path: item.path.slice(1),
+            title: item.label,
+            component: PlaceholderPage,
+            ...(item.path === '/' ? { pathMatch: 'full' as const } : {}),
+          })),
+          { path: 'account', title: 'My account', component: PlaceholderPage },
+          { path: 'connect', title: 'Grocy server', component: PlaceholderPage },
+        ]),
+        { provide: HTTP_PORT, useValue: http },
+        { provide: CONNECTION_SOURCE, useExisting: CredentialStore },
+        {
+          provide: SECRET_STORE,
+          useValue: {
+            get: () =>
+              Promise.resolve(
+                JSON.stringify({
+                  grocy: { baseUrl: 'https://grocy.home.lan', apiKey: 'key-0123456789' },
+                  barcodeBuddy: null,
+                }),
+              ),
+            set: () => Promise.resolve(),
+            remove: () => Promise.resolve(),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(HostComponent);
+    router = TestBed.inject(Router);
+    element = fixture.nativeElement as HTMLElement;
+    settle = async () => {
+      for (let i = 0; i < 3; i += 1) {
+        await new Promise((resolve) => setTimeout(resolve));
+        await fixture.whenStable();
+      }
+    };
+    await router.navigateByUrl('/');
+    await settle();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  const links = (): HTMLAnchorElement[] => [
+    ...element.querySelectorAll<HTMLAnchorElement>('.sidebar nav a'),
+  ];
+
+  it('lists every navigation group and entry in order', () => {
+    expect(
+      [...element.querySelectorAll('.sidebar .nav__heading')].map((h) => h.textContent),
+    ).toEqual(['Stock', 'Household', 'Scanning', 'Administration']);
+    expect(links().map((link) => link.textContent.trim())).toEqual(paths.map((item) => item.label));
+  });
+
+  it.each(paths)('routes $label and marks it as the current page', async (item) => {
+    links()
+      .find((link) => link.textContent.trim() === item.label)
+      ?.click();
+    await settle();
+    expect(router.url).toBe(item.path);
+    const current = links().filter((link) => link.getAttribute('aria-current') === 'page');
+    expect(current.map((link) => link.textContent.trim())).toEqual([item.label]);
+    expect(element.querySelector('h1')?.textContent).toBe(item.label);
+  });
+
+  it('offers a skip link to the main content', () => {
+    const skip = element.querySelector<HTMLAnchorElement>('.skip-link');
+    expect(skip?.getAttribute('href')).toBe('#main-content');
+    expect(element.querySelector('main#main-content')).not.toBeNull();
+  });
+
+  it('shows the account, the Grocy host and the Ctrl K search placeholder', () => {
+    expect(element.querySelector('.account')?.textContent).toContain('admin');
+    expect(element.querySelector('.account__avatar')?.textContent).toBe('AD');
+    expect(element.querySelector('.status')?.textContent).toContain('Grocy at grocy.home.lan');
+    expect(element.querySelector('.search__button')?.getAttribute('aria-keyshortcuts')).toBe(
+      'Control+K',
+    );
+  });
+
+  it('switches the theme from the sidebar', async () => {
+    const dark = [...element.querySelectorAll<HTMLButtonElement>('.footer [role="radio"]')].find(
+      (radio) => radio.textContent.trim() === 'Dark',
+    );
+    dark?.click();
+    await settle();
+    expect(TestBed.inject(ThemeService).preference()).toBe('dark');
+  });
+
+  it('opens the account menu and follows its choices', async () => {
+    const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+    const signOut = vi.spyOn(TestBed.inject(ShellStore), 'signOut').mockResolvedValue();
+    const choose = async (label: string): Promise<void> => {
+      element.querySelector<HTMLButtonElement>('.account')?.click();
+      await settle();
+      const item = [...overlay.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+        (candidate) => candidate.textContent.trim() === label,
+      );
+      item?.click();
+      await settle();
+    };
+    await choose('Users and permissions');
+    expect(router.url).toBe('/users');
+    await choose('My account');
+    expect(router.url).toBe('/account');
+    await choose('Settings');
+    expect(router.url).toBe('/settings');
+    await choose('Sign out');
+    expect(signOut).toHaveBeenCalledOnce();
+    element.querySelector<HTMLButtonElement>('.account')?.click();
+    await settle();
+    overlay.querySelector<HTMLElement>('.pv-backdrop-clear')?.click();
+    await settle();
+    expect(router.url).toBe('/settings');
+  });
+
+  it('moves through the account menu with arrow keys', async () => {
+    const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+    element.querySelector<HTMLButtonElement>('.account')?.click();
+    await settle();
+    const items = [...overlay.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+    const press = (key: string): void => {
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    };
+    items[0]?.focus();
+    press('ArrowDown');
+    expect(document.activeElement).toBe(items[1]);
+    press('ArrowUp');
+    press('ArrowUp');
+    expect(document.activeElement).toBe(items.at(-1));
+    press('Home');
+    expect(document.activeElement).toBe(items[0]);
+    press('End');
+    expect(document.activeElement).toBe(items.at(-1));
+    press('a');
+    expect(document.activeElement).toBe(items.at(-1));
+  });
+
+  it('opens the menu drawer and closes it after navigating', async () => {
+    const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+    element.querySelector<HTMLButtonElement>('.topbar__button[aria-label="Menu"]')?.click();
+    await settle();
+    const drawer = overlay.querySelector('pv-overlay-panel');
+    expect(drawer?.className).toContain('panel--nav-drawer');
+    drawer?.querySelector<HTMLAnchorElement>('a[href="/stock"]')?.click();
+    await settle();
+    expect(router.url).toBe('/stock');
+    expect(overlay.querySelector('pv-overlay-panel')).toBeNull();
+  });
+
+  it('projects page actions into the header and passes axe', async () => {
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.componentInstance.actions.set(true);
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.page-header__actions button')?.textContent).toBe('New product');
+    await expectNoSeriousA11yViolations(host);
+  });
+});

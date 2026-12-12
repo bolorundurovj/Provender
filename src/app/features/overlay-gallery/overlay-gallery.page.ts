@@ -11,7 +11,6 @@ import { SamplePanelComponent } from './sample-panel.component';
   selector: 'pv-overlay-gallery',
   imports: [ButtonComponent],
   template: `<main class="gallery">
-    <h1 class="gallery__title">Overlays</h1>
     <div class="gallery__row">
       @for (kind of kinds; track kind) {
         <button type="button" pvButton="tonal" (click)="open(kind, $event)">Open {{ kind }}</button>

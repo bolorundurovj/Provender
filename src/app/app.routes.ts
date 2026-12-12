@@ -1,9 +1,32 @@
 import { isDevMode } from '@angular/core';
-import { type Routes } from '@angular/router';
+import { type Route, type Routes } from '@angular/router';
 import { requireConnection } from './core/connection/require-connection.guard';
 
+const placeholder = (path: string, title: string): Route => ({
+  path,
+  title,
+  canActivate: [requireConnection],
+  loadComponent: () =>
+    import('./features/placeholder/placeholder.page').then((m) => m.PlaceholderPage),
+});
+
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', canActivate: [requireConnection], children: [] },
+  { ...placeholder('', 'Dashboard'), pathMatch: 'full' },
+  placeholder('stock', 'Stock overview'),
+  placeholder('shopping-list', 'Shopping list'),
+  placeholder('recipes', 'Recipes'),
+  placeholder('meal-plan', 'Meal plan'),
+  placeholder('locations', 'Locations'),
+  placeholder('journal', 'Stock journal'),
+  placeholder('chores', 'Chores'),
+  placeholder('tasks', 'Tasks'),
+  placeholder('batteries', 'Batteries'),
+  placeholder('scan', 'Scan'),
+  placeholder('barcode-buddy', 'Barcode Buddy'),
+  placeholder('users', 'Users'),
+  placeholder('master-data', 'Master data'),
+  placeholder('settings', 'Settings'),
+  placeholder('account', 'My account'),
   {
     path: 'connect',
     title: 'Grocy server',
@@ -11,12 +34,14 @@ export const routes: Routes = [
   },
   {
     path: 'dev/tokens',
+    title: 'Design tokens',
     canMatch: [() => isDevMode()],
     loadComponent: () =>
       import('./features/token-reference/token-reference.page').then((m) => m.TokenReferencePage),
   },
   {
     path: 'dev/components',
+    title: 'Components',
     canMatch: [() => isDevMode()],
     loadComponent: () =>
       import('./features/component-gallery/component-gallery.page').then(
@@ -25,6 +50,7 @@ export const routes: Routes = [
   },
   {
     path: 'dev/overlays',
+    title: 'Overlays',
     canMatch: [() => isDevMode()],
     loadComponent: () =>
       import('./features/overlay-gallery/overlay-gallery.page').then((m) => m.OverlayGalleryPage),
