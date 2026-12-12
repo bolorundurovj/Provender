@@ -34,6 +34,7 @@
             "styles": [
               "@fontsource-variable/inter/wght.css",
               "@fontsource-variable/roboto-flex/wght.css",
+              "@angular/cdk/overlay-prebuilt.css",
               "src/styles.scss"
             ]
           },
