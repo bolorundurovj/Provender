@@ -12,7 +12,8 @@ export interface NativeHttpPlugin {
 
 export const NATIVE_HTTP_PLUGIN = new InjectionToken<NativeHttpPlugin>('NativeHttpPlugin', {
   providedIn: 'root',
-  factory: () => CapacitorHttp,
+  // Wrapped so Angular does not probe the plugin proxy for lifecycle hooks such as ngOnDestroy.
+  factory: () => ({ request: (options) => CapacitorHttp.request(options) }),
 });
 
 const TIMEOUT_PATTERN = /timeout|timed out/i;

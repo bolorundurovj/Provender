@@ -120,3 +120,11 @@ describe('NativeHttpAdapter', () => {
     expect(plugin.request).not.toHaveBeenCalled();
   });
 });
+
+describe('NATIVE_HTTP_PLUGIN', () => {
+  it('exposes only the request method of the Capacitor plugin', () => {
+    const plugin = TestBed.inject(NATIVE_HTTP_PLUGIN);
+    expect(Object.keys(plugin)).toEqual(['request']);
+    expect('ngOnDestroy' in plugin).toBe(false);
+  });
+});
