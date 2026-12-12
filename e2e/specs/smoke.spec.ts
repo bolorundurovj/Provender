@@ -21,7 +21,7 @@ test.describe('application shell', () => {
   test('counts trusted user interactions', async ({ page }) => {
     await page.goto('/');
     await startCountingInteractions(page);
-    await page.getByRole('heading', { level: 1 }).click();
+    await page.getByRole('heading', { level: 1, name: 'Provender' }).click();
     expect(await interactionCount(page)).toBe(1);
   });
 });
