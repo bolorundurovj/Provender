@@ -52,6 +52,7 @@
     "@angular/compiler": "22.3.3",
     "@angular/core": "22.3.3",
     "@angular/forms": "22.3.3",
+    "@angular/material": "22.3.0",
     "@angular/platform-browser": "22.3.3",
     "@angular/router": "22.3.3",
     "@capacitor/android": "9.1.1",
