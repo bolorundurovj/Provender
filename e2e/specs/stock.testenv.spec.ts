@@ -36,3 +36,33 @@ test.describe('stock workflows against the test Grocy', { tag: '@testenv' }, () 
     await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(before);
   });
 });
+
+test.describe('dashboard bookings against the test Grocy', { tag: '@testenv' }, () => {
+  test.beforeEach(async ({ page, baseURL }) => {
+    await connect(page, baseURL ?? '', testEnvironmentKey());
+    await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  });
+
+  test('Consume 1 and Spoiled from the dashboard book in Grocy and undo from the toast', async ({
+    page,
+  }) => {
+    const before = await grocyAmount(GREEK_YOGHURT);
+    await page.getByRole('button', { name: 'Consume 1 of Greek yoghurt', exact: true }).click();
+    await expect(page.locator('pv-snackbar')).toContainText('Consumed 1 Pot of Greek yoghurt');
+    expect(await grocyAmount(GREEK_YOGHURT)).toBe(before - 1);
+    await page.locator('pv-snackbar').getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(before);
+
+    await page.getByRole('button', { name: 'Consume 1 of Greek yoghurt as spoiled' }).click();
+    await expect(page.locator('pv-snackbar')).toContainText(
+      'Consumed 1 Pot of Greek yoghurt (spoiled)',
+    );
+    expect(await grocyAmount(GREEK_YOGHURT)).toBe(before - 1);
+    await expect(page.locator('.journal').first()).toContainText(
+      'Consume (spoiled) · 1 Pot of Greek yoghurt',
+    );
+    await page.locator('.journal').first().getByRole('button', { name: /^Undo/ }).click();
+    await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(before);
+    await expect(page.locator('.journal').first()).toContainText('Undone');
+  });
+});

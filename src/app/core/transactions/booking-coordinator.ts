@@ -131,6 +131,22 @@ export class BookingCoordinator {
     return { ok: true };
   }
 
+  async undoTransaction(transactionId: string, productId: number): Promise<UndoOutcome> {
+    const response = await this.api.request(undoTransaction(transactionId));
+    if (!response.ok) {
+      return response;
+    }
+    this.trackedState.update((list) =>
+      list.map((entry) =>
+        entry.state.status === 'saved' && entry.state.result.transactionId === transactionId
+          ? { ...entry, state: { status: 'undone', result: entry.state.result } }
+          : entry,
+      ),
+    );
+    this.emit({ productId, action: 'undo' });
+    return { ok: true };
+  }
+
   dismiss(bookingId: number): void {
     this.trackedState.update((list) => list.filter((entry) => entry.id !== bookingId));
   }

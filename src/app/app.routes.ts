@@ -11,7 +11,13 @@ const placeholder = (path: string, title: string): Route => ({
 });
 
 export const routes: Routes = [
-  { ...placeholder('', 'Dashboard'), pathMatch: 'full' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Dashboard',
+    canActivate: [requireConnection],
+    loadComponent: () => import('./features/dashboard/dashboard.page').then((m) => m.DashboardPage),
+  },
   {
     path: 'stock',
     title: 'Stock overview',

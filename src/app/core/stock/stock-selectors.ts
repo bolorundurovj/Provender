@@ -15,9 +15,11 @@ export interface StatusCounts {
   readonly belowMin: number;
 }
 
+export type StatusFilter = AttentionStatus | 'attention';
+
 export interface StockFilters {
   readonly text: string;
-  readonly status: AttentionStatus | null;
+  readonly status: StatusFilter | null;
   readonly locationId: number | null;
 }
 
@@ -26,6 +28,8 @@ export interface StockGroup {
   readonly name: string;
   readonly rows: readonly StockRow[];
 }
+
+const ATTENTION: ReadonlySet<StockStatus> = new Set(['expired', 'overdue', 'dueSoon']);
 
 export const NO_FILTERS: StockFilters = { text: '', status: null, locationId: null };
 
@@ -66,7 +70,9 @@ export function filterRows(rows: readonly StockRow[], filters: StockFilters): re
   return rows.filter(
     (row) =>
       (text === '' || row.item.product.name.toLocaleLowerCase().includes(text)) &&
-      (filters.status === null || row.status === filters.status) &&
+      (filters.status === null ||
+        row.status === filters.status ||
+        (filters.status === 'attention' && ATTENTION.has(row.status))) &&
       (filters.locationId === null || row.item.product.locationId === filters.locationId),
   );
 }

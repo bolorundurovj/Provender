@@ -1,0 +1,201 @@
+// Web board w-dash: four status cards (min. 200 px, 120 px tall, status container colours),
+// then the attention list beside the shopping list and stock journal cards (min. 460 px).
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-4);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--pv-space-8) * 6.25), 100%), 1fr));
+  gap: var(--pv-space-3);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-1);
+  min-height: calc(var(--pv-space-8) * 3.75);
+  padding: var(--pv-space-4);
+  border: 0;
+  border-radius: var(--pv-radius-medium);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+  outline-offset: 2px;
+}
+
+@each $status,
+  $token in (expired: expired, overdue: overdue, dueSoon: due-soon, belowMin: below-min)
+{
+  .card--#{$status} {
+    background: var(--pv-color-#{$token}-container);
+    color: var(--pv-color-on-#{$token}-container);
+  }
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.card__label {
+  font-size: var(--pv-type-item-size);
+  font-weight: 600;
+}
+
+.card__count {
+  font-size: var(--pv-type-figure-size);
+  font-variant-numeric: var(--pv-font-numeric);
+  font-weight: var(--pv-type-figure-weight);
+  line-height: 1.15;
+}
+
+.card__names {
+  font-size: var(--pv-type-supporting-size);
+  opacity: 0.9;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--pv-space-8) * 14.375), 100%), 1fr));
+  gap: var(--pv-space-4);
+  align-items: start;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-4);
+}
+
+.panel {
+  overflow: hidden;
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-medium);
+  background: var(--pv-color-surface-container-low);
+}
+
+.panel__head {
+  display: flex;
+  gap: var(--pv-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--pv-space-3) + 2px) var(--pv-space-4);
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+}
+
+.panel__head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.panel__link {
+  height: calc(var(--pv-space-6) + var(--pv-space-1));
+  padding: 0 calc(var(--pv-space-1) + 2px);
+}
+
+.panel__empty {
+  margin: 0;
+  padding: var(--pv-space-8);
+  color: var(--pv-color-on-surface-variant);
+  text-align: center;
+}
+
+.attention,
+.journal {
+  display: flex;
+  gap: var(--pv-space-3);
+  align-items: center;
+  padding: calc(var(--pv-space-2) + 2px) var(--pv-space-4);
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+}
+
+.attention__tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--pv-space-8) + var(--pv-space-2));
+  height: calc(var(--pv-space-8) + var(--pv-space-2));
+  border-radius: calc(var(--pv-radius-small) + 2px);
+  background: var(--pv-color-secondary-container);
+  color: var(--pv-color-on-secondary-container);
+}
+
+.attention__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.attention__text:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+  outline-offset: 2px;
+}
+
+.attention__name {
+  font-weight: 600;
+}
+
+.attention__meta,
+.journal__meta,
+.shopping__summary,
+.journal__undone {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-supporting-size);
+  font-variant-numeric: var(--pv-font-numeric);
+}
+
+.attention__action {
+  height: calc(var(--pv-space-8) - 2px);
+  padding: 0 calc(var(--pv-space-2) + 2px);
+}
+
+.shopping {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pv-space-1) + 2px);
+  padding: var(--pv-space-3) var(--pv-space-4);
+}
+
+.shopping__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--pv-space-1) + 2px);
+}
+
+.shopping__item {
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--pv-space-8) - 2px);
+  padding: 0 calc(var(--pv-space-2) + 2px);
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-full);
+  font-size: var(--pv-type-supporting-size);
+  font-weight: 500;
+}
+
+.journal__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+@media (width <= 820px) {
+  .attention__chip {
+    display: none;
+  }
+}

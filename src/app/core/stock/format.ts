@@ -11,3 +11,20 @@ export function formatAmount(amount: number, unit: UnitName | undefined): string
   const name = amount === 1 ? unit.name : (unit.namePlural ?? unit.name);
   return `${value} ${name}`;
 }
+
+const DAY_MS = 86_400_000;
+
+// Board wording for how far a due date is from today; empty beyond two weeks.
+export function relativeDue(date: string | null, today: string): string {
+  if (!date) {
+    return '';
+  }
+  const days = Math.round(
+    (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY_MS,
+  );
+  if (days < -1) return `${String(-days)} days ago`;
+  if (days === -1) return 'yesterday';
+  if (days === 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  return days <= 14 ? `in ${String(days)} days` : '';
+}

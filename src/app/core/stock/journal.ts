@@ -1,0 +1,141 @@
+import { Injectable, inject } from '@angular/core';
+import * as v from 'valibot';
+import { Api } from '../../api/core/api.service';
+import { type ApiError } from '../../api/core/api-error';
+import { products } from '../../api/grocy/master-data';
+import { listObjects } from '../../api/grocy/objects';
+import { getStockLog } from '../../api/grocy/stock';
+import { type StockLogEntry, type StockTransactionType } from '../../api/grocy/stock.models';
+import { getCurrentUser } from '../../api/grocy/user';
+import { localIsoDate } from '../clock/clock';
+import { formatAmount, type UnitName } from './format';
+
+export interface JournalEntry {
+  readonly transactionId: string;
+  readonly productId: number;
+  readonly title: string;
+  readonly meta: string;
+  readonly undone: boolean;
+  readonly canUndo: boolean;
+}
+
+export interface JournalNames {
+  readonly products: ReadonlyMap<number, { name: string; unitId: number }>;
+  readonly units: ReadonlyMap<number, UnitName>;
+  readonly users: ReadonlyMap<number, string>;
+}
+
+const TYPE_LABELS: Readonly<Partial<Record<StockTransactionType, string>>> = {
+  purchase: 'Purchase',
+  consume: 'Consume',
+  'product-opened': 'Product opened',
+  transfer_from: 'Transfer',
+  'inventory-correction': 'Inventory correction',
+  'self-production': 'Purchase',
+};
+
+function when(timestamp: string, now: Date): string {
+  const [date = '', time = ''] = timestamp.split(' ');
+  const today = localIsoDate(now);
+  const yesterday = localIsoDate(new Date(now.getTime() - 86_400_000));
+  const clock = time.slice(0, 5);
+  if (date === today) return `Today ${clock}`;
+  if (date === yesterday) return `Yesterday ${clock}`;
+  const day = new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+  return `${day} ${clock}`;
+}
+
+export function journalEntries(
+  rows: readonly StockLogEntry[],
+  names: JournalNames,
+  now: Date,
+): readonly JournalEntry[] {
+  const transactions = new Map<string, StockLogEntry[]>();
+  for (const row of rows) {
+    if (TYPE_LABELS[row.type]) {
+      transactions.set(row.transactionId, [...(transactions.get(row.transactionId) ?? []), row]);
+    }
+  }
+  const entries = [...transactions.values()].flatMap((group) => {
+    const first = group[0];
+    if (!first) {
+      return [];
+    }
+    const amount = group.reduce((sum, row) => sum + row.amount, 0);
+    const product = names.products.get(first.productId);
+    const unit = product ? names.units.get(product.unitId) : undefined;
+    const label =
+      first.type === 'consume' && first.spoiled
+        ? 'Consume (spoiled)'
+        : (TYPE_LABELS[first.type] ?? '');
+    const what = product ? ` · ${formatAmount(Math.abs(amount), unit)} of ${product.name}` : '';
+    const user = names.users.get(first.userId) ?? `User ${String(first.userId)}`;
+    const change =
+      first.type === 'inventory-correction' ? (amount > 0 ? ' · added' : ' · removed') : '';
+    return [
+      {
+        transactionId: first.transactionId,
+        productId: first.productId,
+        title: `${label}${what}`,
+        meta: `${when(first.createdAt, now)} · ${user}${change}`,
+        undone: first.undone,
+        canUndo: false,
+      },
+    ];
+  });
+  const latest = entries.findIndex((entry) => !entry.undone);
+  return entries.map((entry, index) => (index === latest ? { ...entry, canUndo: true } : entry));
+}
+
+const usersSchema = v.array(
+  v.object({ id: v.number(), username: v.string(), display_name: v.nullable(v.string()) }),
+);
+
+@Injectable({ providedIn: 'root' })
+export class JournalReader {
+  private readonly api = inject(Api);
+
+  async read(
+    limit: number,
+    units: ReadonlyMap<number, UnitName>,
+    now: Date,
+  ): Promise<{ ok: true; value: readonly JournalEntry[] } | { ok: false; error: ApiError }> {
+    const [log, productList, users, current] = await Promise.all([
+      this.api.request(getStockLog({ limit: limit * 4 })),
+      this.api.request(listObjects(products)),
+      this.api.request({
+        service: 'grocy',
+        method: 'GET',
+        path: 'users',
+        schema: usersSchema,
+      }),
+      this.api.request(getCurrentUser()),
+    ]);
+    if (!log.ok) {
+      return log;
+    }
+    const userNames = new Map<number, string>();
+    if (users.ok) {
+      for (const user of users.value) {
+        userNames.set(user.id, user.display_name ?? user.username);
+      }
+    } else if (current.ok) {
+      userNames.set(current.value.id, current.value.displayName);
+    }
+    const names: JournalNames = {
+      products: new Map(
+        (productList.ok ? productList.value : []).map((product) => [
+          product.id,
+          { name: product.name, unitId: product.quantityUnitStockId },
+        ]),
+      ),
+      units,
+      users: userNames,
+    };
+    return { ok: true, value: journalEntries(log.value, names, now).slice(0, limit) };
+  }
+}

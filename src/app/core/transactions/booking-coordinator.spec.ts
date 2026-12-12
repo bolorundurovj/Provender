@@ -172,6 +172,21 @@ describe('BookingCoordinator', () => {
     expect(await coordinator.undo(999)).toMatchObject({ ok: false });
   });
 
+  it('undoes a journal transaction and marks a tracked booking undone', async () => {
+    http.respond(detailsWith(2), baselineLog, recordedOutcome(consumeFixture));
+    await coordinator.book(consume());
+    http.respond(recordedOutcome(undoAgain));
+    expect(await coordinator.undoTransaction('unknown', 3)).toMatchObject({ ok: false });
+    http.respond(recordedOutcome(undoOk), recordedOutcome(undoOk));
+    expect(await coordinator.undoTransaction('6b1d3796426af', 3)).toEqual({ ok: true });
+    expect(coordinator.bookings()[0]?.state.status).toBe('undone');
+    expect(await coordinator.undoTransaction('from-the-journal', 5)).toEqual({ ok: true });
+    expect(changes.slice(-2)).toEqual([
+      { productId: 3, action: 'undo' },
+      { productId: 5, action: 'undo' },
+    ]);
+  });
+
   it('dismisses tracked bookings and stops notifying removed listeners', async () => {
     const stop = coordinator.onChange(() => {
       throw new Error('should not be called');

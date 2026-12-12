@@ -18,6 +18,10 @@ const ROUTES: Readonly<Record<string, string>> = {
   'objects/product_groups': 'objects-product-groups',
   'objects/locations': 'objects-locations',
   'objects/quantity_units': 'objects-quantity-units',
+  'objects/stock_log': 'stock-log',
+  'objects/products': 'objects-products',
+  'objects/shopping_list': 'objects-shopping-list',
+  users: 'users-list',
 };
 
 export async function mockGrocy(page: Page): Promise<void> {

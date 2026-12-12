@@ -55,6 +55,11 @@ describe('stock selectors', () => {
       'Eggs',
     ]);
     expect(filterRows(rows, { text: 'e', status: 'overdue', locationId: 2 })).toEqual([]);
+    expect(names(filterRows(rows, { ...NO_FILTERS, status: 'attention' }))).toEqual([
+      'Milk',
+      'Bread',
+      'Greek yoghurt',
+    ]);
   });
 
   it('groups by product group name with products sorted and unknown groups last', () => {
