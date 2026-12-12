@@ -2,18 +2,20 @@
 
 ## Layers
 
-| Layer                     | Tool                                        | Location                      | Command                               |
-| ------------------------- | ------------------------------------------- | ----------------------------- | ------------------------------------- |
-| Unit and component        | Vitest via Angular unit-test builder, jsdom | `src/**/*.spec.ts`            | `npm test`, `npm run test:coverage`   |
-| Component accessibility   | axe-core helper `src/testing/axe.ts`        | in component specs            | part of `npm test`                    |
-| Tooling                   | Vitest (node)                               | `scripts/**/*.test.mjs`       | `npm run test:tools`                  |
-| API contract              | Vitest against the test environment         | `test/contract` (PROVE-10)    | `npm run test:contract` (PROVE-10)    |
-| Integration               | Vitest against the test environment         | `test/integration` (PROVE-10) | `npm run test:integration` (PROVE-10) |
-| End-to-end, accessibility | Playwright, `@axe-core/playwright`          | `e2e/specs`                   | `npm run e2e`                         |
-| Visual regression         | Playwright screenshots                      | `e2e/specs/__screenshots__`   | `npm run e2e:visual`                  |
-| Android platform          | Emulator and physical device checklists     | tasks labelled `needs:device` | manual, recorded on the task          |
+| Layer                     | Tool                                        | Location                           | Command                               |
+| ------------------------- | ------------------------------------------- | ---------------------------------- | ------------------------------------- |
+| Unit and component        | Vitest via Angular unit-test builder, jsdom | `src/**/*.spec.ts`                 | `npm test`, `npm run test:coverage`   |
+| Component accessibility   | axe-core helper `src/testing/axe.ts`        | in component specs                 | part of `npm test`                    |
+| Tooling                   | Vitest (node)                               | `scripts/**/*.test.mjs`            | `npm run test:tools`                  |
+| API contract              | Vitest against the test environment         | `test/contract/*.contract.test.ts` | `npm run test:contract`               |
+| Integration               | Vitest against the test environment         | `test/integration` (PROVE-10)      | `npm run test:integration` (PROVE-10) |
+| End-to-end, accessibility | Playwright, `@axe-core/playwright`          | `e2e/specs`                        | `npm run e2e`                         |
+| Visual regression         | Playwright screenshots                      | `e2e/specs/__screenshots__`        | `npm run e2e:visual`                  |
+| Android platform          | Emulator and physical device checklists     | tasks labelled `needs:device`      | manual, recorded on the task          |
 
 Playwright projects cover desktop (1440x900), tablet (1024x768) and mobile web (412x915), each in light and dark. `e2e/support/interactions.ts` counts trusted clicks to verify the interaction targets of each workflow.
+
+Contract tests run the real `ApiClient` in Node with a fetch transport (`test/support`) against the seeded test environment (`npm run testenv:reset` first). They read `test/.testenv.json` and refuse non-local hosts.
 
 ## Coverage policy
 

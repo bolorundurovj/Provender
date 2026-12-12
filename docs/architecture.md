@@ -12,4 +12,4 @@ Summary of the accepted core decisions. Full decision records are kept in the pr
 - **UI.** Angular Material (Material 3) on Android, Angular CDK with custom components on the web, both on the same design tokens.
 - **Toolchain.** Node 24, npm, Angular 22, TypeScript 6, Vitest, Playwright, GitHub Actions; default branch `master`.
 
-Verified API behaviour: [Grocy API](architecture/grocy-api.md), [Barcode Buddy](architecture/barcode-buddy.md).
+Verified API behaviour: [Grocy API](architecture/grocy-api.md), [Barcode Buddy](architecture/barcode-buddy.md). API client decision: [API client](architecture/api-client.md).
