@@ -16,4 +16,10 @@ export const routes: Routes = [
         (m) => m.ComponentGalleryPage,
       ),
   },
+  {
+    path: 'dev/overlays',
+    canMatch: [() => isDevMode()],
+    loadComponent: () =>
+      import('./features/overlay-gallery/overlay-gallery.page').then((m) => m.OverlayGalleryPage),
+  },
 ];
