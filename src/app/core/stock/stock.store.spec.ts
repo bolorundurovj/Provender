@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import consumeFixture from '../../../../test/fixtures/grocy/4.7.1/booking-consume.json';
+import configFixture from '../../../../test/fixtures/grocy/4.7.1/system-config.json';
 import unitsFixture from '../../../../test/fixtures/grocy/4.7.1/objects-quantity-units.json';
 import locationsFixture from '../../../../test/fixtures/grocy/4.7.1/objects-locations.json';
 import groupsFixture from '../../../../test/fixtures/grocy/4.7.1/objects-product-groups.json';
@@ -29,6 +30,7 @@ const fullLoad = (): HttpOutcome[] => [
   recordedOutcome(groupsFixture),
   recordedOutcome(locationsFixture),
   recordedOutcome(unitsFixture),
+  recordedOutcome(configFixture),
 ];
 
 const yoghurtWith = (amount: number): HttpOutcome =>
@@ -67,6 +69,7 @@ describe('StockStore', () => {
     expect(store.counts()).toEqual({ expired: 1, overdue: 1, dueSoon: 1, belowMin: 1 });
     expect(store.locations().get(2)).toBe('Fridge');
     expect(store.units().get(4)).toEqual({ name: 'Pot', namePlural: 'Pots' });
+    expect(store.currency()).toBe('USD');
     expect(store.groupedRows().map((group) => group.name)).toEqual(['Bakery', 'Dairy', 'Frozen']);
     expect(store.lastUpdated()).toEqual(now);
     expect(store.loading()).toBe(false);
@@ -86,7 +89,7 @@ describe('StockStore', () => {
   it('shares one load between overlapping refreshes', async () => {
     http.respond(...fullLoad());
     await Promise.all([store.refresh(), store.refresh()]);
-    expect(http.requests).toHaveLength(6);
+    expect(http.requests).toHaveLength(7);
   });
 
   it('keeps the last data and marks it stale when a refresh fails', async () => {
@@ -99,6 +102,7 @@ describe('StockStore', () => {
       json([]),
       json([]),
       json([]),
+      json({}),
     );
     await store.refresh();
     expect(store.error()?.kind).toBe('Network');
@@ -114,6 +118,7 @@ describe('StockStore', () => {
       json([]),
       json([]),
       json([]),
+      json({}),
     );
     await store.refresh();
     expect(store.error()?.kind).toBe('Timeout');
@@ -126,6 +131,7 @@ describe('StockStore', () => {
       recordedOutcome(dueSoon),
       recordedOutcome(stockFixture),
       recordedOutcome(volatileFixture),
+      { kind: 'network' },
       { kind: 'network' },
       { kind: 'network' },
       { kind: 'network' },
@@ -189,16 +195,16 @@ describe('StockStore', () => {
     http.respond(...fullLoad());
     await store.refresh();
     document.dispatchEvent(new Event('visibilitychange'));
-    expect(http.requests).toHaveLength(6);
+    expect(http.requests).toHaveLength(7);
     now = new Date(now.getTime() + FOCUS_REFRESH_AFTER_MS + 1);
     http.respond(...fullLoad());
     document.dispatchEvent(new Event('visibilitychange'));
     await vi.waitFor(() => {
-      expect(http.requests).toHaveLength(12);
+      expect(http.requests).toHaveLength(14);
     });
     visibility.mockReturnValue('hidden');
     document.dispatchEvent(new Event('visibilitychange'));
-    expect(http.requests).toHaveLength(12);
+    expect(http.requests).toHaveLength(14);
     visibility.mockRestore();
   });
 
@@ -221,6 +227,7 @@ describe('StockStore', () => {
     expect(offline.items()).toHaveLength(5);
     expect(offline.counts().expired).toBe(1);
     expect(offline.locations().get(2)).toBe('Fridge');
+    expect(offline.currency()).toBe('USD');
     expect(offline.stale()).toBe(true);
     expect(offline.lastUpdated()?.toISOString()).toBe(snapshot.savedAt);
   });

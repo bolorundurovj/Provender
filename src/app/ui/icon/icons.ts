@@ -3,6 +3,7 @@ export const ICONS = {
   clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2',
   hist: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4M12 8v4l3 2',
   low: 'M12 5v14M6 13l6 6 6-6',
+  consume: 'M8 12h8M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   minus: 'M5 12h14',
   plus: 'M12 5v14M5 12h14',
   open: 'M4 9h16M6 9v10h12V9M9 5h6',

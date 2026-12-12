@@ -60,11 +60,64 @@ export class QuickActions {
     return outcome;
   }
 
-  private report(item: StockItem, outcome: BookingState, options: ConsumeOptions): void {
+  openAvailability(item: StockItem): Availability {
+    if (!this.connectivity.online()) {
+      return { enabled: false, reason: OFFLINE_REASON };
+    }
+    if (item.amount - item.amountOpened < item.product.quickOpenAmount) {
+      return { enabled: false, reason: `No unopened ${item.product.name} in stock` };
+    }
+    return { enabled: true };
+  }
+
+  async openOne(item: StockItem): Promise<BookingState | null> {
+    if (!this.openAvailability(item).enabled) {
+      return null;
+    }
+    const amount = item.product.quickOpenAmount;
+    const outcome = await this.coordinator.book({
+      command: bookingCommand('open', item.productId, { amount }),
+      label: `Mark ${String(amount)} as opened`,
+      expectedAmount: item.amount,
+    });
+    if (outcome.status === 'duplicate') {
+      return null;
+    }
+    const unit = this.store.units().get(item.product.quantityUnitStockId);
+    if (outcome.status === 'saved') {
+      const transactionId = outcome.result.transactionId;
+      const booking = this.coordinator
+        .bookings()
+        .find(
+          (entry) =>
+            entry.state.status === 'saved' && entry.state.result.transactionId === transactionId,
+        );
+      this.notifier.show({
+        message: `Marked ${formatAmount(amount, unit)} of ${item.product.name} as opened`,
+        undo: () => {
+          if (booking) {
+            void this.undo(booking.id);
+          }
+        },
+      });
+    } else if (outcome.status === 'failed' && outcome.error.kind === 'InsufficientStock') {
+      void this.store.refreshProduct(item.productId);
+      this.notifier.show({ message: `No unopened ${item.product.name} in stock` });
+    } else {
+      this.report(item, outcome, {}, `Mark ${String(amount)} as opened`);
+    }
+    return outcome;
+  }
+
+  private report(
+    item: StockItem,
+    outcome: BookingState,
+    options: ConsumeOptions,
+    label = this.consumeLabel(item),
+  ): void {
     const name = item.product.name;
     const unit = this.store.units().get(item.product.quantityUnitStockId);
     const amount = formatAmount(item.product.quickConsumeAmount, unit);
-    const label = this.consumeLabel(item);
     switch (outcome.status) {
       case 'saved': {
         const transactionId = outcome.result.transactionId;

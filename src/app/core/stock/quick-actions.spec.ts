@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import * as v from 'valibot';
+import openFixture from '../../../../test/fixtures/grocy/4.7.1/booking-open.json';
+import openInsufficient from '../../../../test/fixtures/grocy/4.7.1/booking-open-insufficient.json';
 import consumeFixture from '../../../../test/fixtures/grocy/4.7.1/booking-consume.json';
 import insufficient from '../../../../test/fixtures/grocy/4.7.1/booking-consume-insufficient.json';
 import restricted from '../../../../test/fixtures/grocy/4.7.1/restricted-consume.json';
@@ -164,5 +166,65 @@ describe('QuickActions', () => {
     http.respond(detailsWith(2), { kind: 'network' }, { kind: 'timeout' });
     expect((await actions.consumeOne(yoghurt))?.status).toBe('uncertain');
     expect(notifications[0]?.message).toContain('Grocy did not confirm “Consume 1”');
+  });
+
+  it('marks the quick open amount as opened with Undo', async () => {
+    http.respond(...booked(), recordedOutcome(openFixture), detailsWith(2), json({}));
+    expect((await actions.openOne(yoghurt))?.status).toBe('saved');
+    expect(http.requests[2]?.url).toBe('/api/stock/products/3/open');
+    expect(notifications[0]?.message).toBe('Marked 1 Pot of Greek yoghurt as opened');
+    http.respond(recordedOutcome(undoOk), detailsWith(2), json({}));
+    notifications[0]?.undo?.();
+    await vi.waitFor(() => {
+      expect(http.requests.some((r) => r.url.endsWith('/undo'))).toBe(true);
+    });
+  });
+
+  it('is unavailable when nothing unopened is left or offline', async () => {
+    const allOpen = { ...yoghurt, amountOpened: 2 };
+    expect(actions.openAvailability(allOpen)).toEqual({
+      enabled: false,
+      reason: 'No unopened Greek yoghurt in stock',
+    });
+    expect(await actions.openOne(allOpen)).toBeNull();
+    online.set(false);
+    expect(actions.openAvailability(yoghurt)).toEqual({ enabled: false, reason: OFFLINE_REASON });
+    expect(actions.openAvailability(yoghurt).enabled).toBe(false);
+    online.set(true);
+    expect(actions.openAvailability(yoghurt)).toEqual({ enabled: true });
+  });
+
+  it('explains open failures with the open label', async () => {
+    http.respond(
+      ...booked(),
+      recordedOutcome(openInsufficient),
+      detailsWith(0),
+      detailsWith(0),
+      json({}),
+    );
+    await actions.openOne(yoghurt);
+    expect(notifications.at(-1)?.message).toBe('No unopened Greek yoghurt in stock');
+    http.respond(...booked(), recordedOutcome(restricted));
+    await actions.openOne(yoghurt);
+    expect(notifications.at(-1)?.message).toBe('Greek yoghurt: “Mark 1 as opened” was not saved');
+  });
+
+  it('ignores a second open tap while the first is in flight', async () => {
+    let release: (outcome: HttpOutcome) => void = () => undefined;
+    http.respond(
+      ...booked(),
+      new Promise<HttpOutcome>((resolve) => {
+        release = resolve;
+      }),
+      detailsWith(2),
+      json({}),
+    );
+    const first = actions.openOne(yoghurt);
+    await vi.waitFor(() => {
+      expect(http.requests).toHaveLength(3);
+    });
+    expect(await actions.openOne(yoghurt)).toBeNull();
+    release(recordedOutcome(openFixture));
+    await first;
   });
 });

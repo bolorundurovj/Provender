@@ -19,3 +19,23 @@ export const systemInfoSchema = v.pipe(
 export function getSystemInfo(): ApiRequest<GrocySystemInfo> {
   return { service: 'grocy', method: 'GET', path: 'system/info', schema: systemInfoSchema };
 }
+
+export interface GrocyConfig {
+  readonly currency: string | null;
+  readonly barcodeLookupPlugin: string;
+}
+
+export const systemConfigSchema = v.pipe(
+  v.object({
+    CURRENCY: v.optional(v.string(), ''),
+    STOCK_BARCODE_LOOKUP_PLUGIN: v.optional(v.string(), ''),
+  }),
+  v.transform((config): GrocyConfig => ({
+    currency: /^[A-Z]{3}$/.test(config.CURRENCY) ? config.CURRENCY : null,
+    barcodeLookupPlugin: config.STOCK_BARCODE_LOOKUP_PLUGIN,
+  })),
+);
+
+export function getSystemConfig(): ApiRequest<GrocyConfig> {
+  return { service: 'grocy', method: 'GET', path: 'system/config', schema: systemConfigSchema };
+}

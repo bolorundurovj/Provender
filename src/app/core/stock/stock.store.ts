@@ -10,6 +10,7 @@ import {
   type StockItem,
   type VolatileStock,
 } from '../../api/grocy/stock.models';
+import { getSystemConfig } from '../../api/grocy/system';
 import { DEFAULT_DUE_SOON_DAYS, getDueSoonDays } from '../../api/grocy/user';
 import { CLOCK, localIsoDate } from '../clock/clock';
 import { TransactionCoordinator } from '../transactions/transaction-coordinator';
@@ -33,6 +34,7 @@ export interface StockSnapshot {
   readonly groups: readonly (readonly [number, string])[];
   readonly locations: readonly (readonly [number, string])[];
   readonly units: readonly (readonly [number, UnitName])[];
+  readonly currency?: string | null;
   readonly dueSoonDays: number;
   readonly savedAt: string;
 }
@@ -47,6 +49,7 @@ export class StockStore {
   private readonly groupNames = signal<ReadonlyMap<number, string>>(new Map());
   private readonly locationNames = signal<ReadonlyMap<number, string>>(new Map());
   private readonly unitNames = signal<ReadonlyMap<number, UnitName>>(new Map());
+  private readonly currencyState = signal<string | null>(null);
   private readonly dueSoonDaysState = signal(DEFAULT_DUE_SOON_DAYS);
   private readonly loadingState = signal(false);
   private readonly errorState = signal<ApiError | null>(null);
@@ -68,6 +71,7 @@ export class StockStore {
   readonly locations = this.locationNames.asReadonly();
   readonly productGroups = this.groupNames.asReadonly();
   readonly units = this.unitNames.asReadonly();
+  readonly currency = this.currencyState.asReadonly();
   readonly dueSoonDays = this.dueSoonDaysState.asReadonly();
   readonly loading = this.loadingState.asReadonly();
   readonly error = this.errorState.asReadonly();
@@ -148,6 +152,7 @@ export class StockStore {
       groups: [...this.groupNames()],
       locations: [...this.locationNames()],
       units: [...this.unitNames()],
+      currency: this.currencyState(),
       dueSoonDays: this.dueSoonDaysState(),
       savedAt: updated.toISOString(),
     };
@@ -159,6 +164,7 @@ export class StockStore {
     this.groupNames.set(new Map(snapshot.groups));
     this.locationNames.set(new Map(snapshot.locations));
     this.unitNames.set(new Map(snapshot.units));
+    this.currencyState.set(snapshot.currency ?? null);
     this.dueSoonDaysState.set(snapshot.dueSoonDays);
     this.lastUpdatedState.set(new Date(snapshot.savedAt));
     this.fromSnapshotState.set(true);
@@ -169,12 +175,13 @@ export class StockStore {
     try {
       const days = await this.api.request(getDueSoonDays());
       const dueSoonDays = days.ok ? days.value : this.dueSoonDaysState();
-      const [stock, volatile, groups, places, units] = await Promise.all([
+      const [stock, volatile, groups, places, units, config] = await Promise.all([
         this.api.request(getStock()),
         this.api.request(getVolatileStock(dueSoonDays)),
         this.api.request(listObjects(productGroups)),
         this.api.request(listObjects(locations)),
         this.api.request(listObjects(quantityUnits)),
+        this.api.request(getSystemConfig()),
       ]);
       if (!stock.ok || !volatile.ok) {
         this.errorState.set(stock.ok ? (volatile.ok ? null : volatile.error) : stock.error);
@@ -195,6 +202,9 @@ export class StockStore {
             units.value.map((unit) => [unit.id, { name: unit.name, namePlural: unit.namePlural }]),
           ),
         );
+      }
+      if (config.ok) {
+        this.currencyState.set(config.value.currency);
       }
       this.errorState.set(null);
       this.fromSnapshotState.set(false);
