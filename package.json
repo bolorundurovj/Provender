@@ -43,7 +43,8 @@
     "testenv:seed": "node scripts/testenv-seed.mjs",
     "test:contract": "vitest run --config vitest.contract.config.mjs",
     "design:tokens": "node scripts/extract-design-tokens.mjs",
-    "e2e:testenv": "node scripts/e2e-testenv.mjs"
+    "e2e:testenv": "node scripts/e2e-testenv.mjs",
+    "test:integration": "vitest run --config vitest.integration.config.mjs"
   },
   "dependencies": {
     "@angular/cdk": "22.3.0",
