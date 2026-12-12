@@ -179,7 +179,7 @@ describe('design tokens', () => {
       return page.includes(name);
     };
     expect([...declared].filter((token) => !shown(token))).toEqual([]);
-    expect(declared.size).toBe(77);
+    expect(declared.size).toBe(82);
   });
 
   it('parses colour blocks of the Android and Web boards', () => {

@@ -25,7 +25,15 @@ export const STATUS_TOKENS = ['expired', 'overdue', 'due-soon', 'below-min', 'in
 
 export const TYPE_ROLES = ['page-title', 'figure', 'item', 'supporting', 'label'] as const;
 
-export const RADIUS_TOKENS = ['field', 'small', 'medium', 'large', 'extra-large', 'full'] as const;
+export const RADIUS_TOKENS = [
+  'field',
+  'small',
+  'medium',
+  'large',
+  'extra-large',
+  'full',
+  'badge',
+] as const;
 
 export const SPACE_TOKENS = ['1', '2', '3', '4', '6', '8'] as const;
 
@@ -33,6 +41,10 @@ export const ELEVATION_TOKENS = ['0', '1', '3', '5'] as const;
 
 export const SIZE_TOKENS = [
   'touch-target',
+  'icon-badge',
+  'icon-small',
+  'icon-medium',
+  'icon-large',
   'row-min-android',
   'row-max-android',
   'row-min-web',

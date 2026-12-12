@@ -6,6 +6,7 @@
   --pv-radius-large: 16px;
   --pv-radius-extra-large: 28px;
   --pv-radius-full: 999px;
+  --pv-radius-badge: 6px;
   --pv-space-1: 4px;
   --pv-space-2: 8px;
   --pv-space-3: 12px;
@@ -13,6 +14,10 @@
   --pv-space-6: 24px;
   --pv-space-8: 32px;
   --pv-touch-target: 48px;
+  --pv-icon-badge: 14px;
+  --pv-icon-small: 16px;
+  --pv-icon-medium: 20px;
+  --pv-icon-large: 24px;
   --pv-row-min-android: 56px;
   --pv-row-max-android: 72px;
   --pv-row-min-web: 44px;
@@ -24,5 +29,7 @@
 }
 
 :root[data-platform='android'] {
+  --pv-icon-small: 18px;
+  --pv-icon-medium: 24px;
   --pv-elevation-3: 0 3px 8px rgb(0 0 0 / 18%), 0 1px 3px rgb(0 0 0 / 20%);
 }
