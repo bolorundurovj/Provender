@@ -1,11 +1,20 @@
 import { Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { CONNECT_PATH } from '../../core/connection/require-connection.guard';
 import { PageTitle } from '../../core/navigation/page-title.service';
+import { SYSTEM_BACK } from '../../platform/system/system-back';
 import { IconComponent } from '../../ui/icon/icon.component';
+import { OverlayService } from '../../ui/overlay/overlay.service';
 import { ANDROID_MORE, ANDROID_TABS, FAB_PATHS } from '../navigation';
 import { type NavBadge } from '../web/web-nav.component';
 import { ShellStore } from '../shell.store';
@@ -33,6 +42,8 @@ export class AndroidShellComponent {
   protected readonly tabs = ANDROID_TABS;
   private readonly router = inject(Router);
   private readonly location = inject(Location);
+  private readonly overlays = inject(OverlayService);
+  private readonly systemBack = inject(SYSTEM_BACK);
   private readonly path = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
@@ -46,6 +57,13 @@ export class AndroidShellComponent {
   protected readonly canGoBack = computed(() => !NO_BACK_PATHS.has(this.path()));
   protected readonly avatar = computed(() => this.shell.initials().charAt(0) || 'P');
 
+  constructor() {
+    const stop = this.systemBack.listen(() => {
+      this.onSystemBack();
+    });
+    inject(DestroyRef).onDestroy(stop);
+  }
+
   protected isTabActive(path: string): boolean {
     const current = this.path();
     if (path === '/more') {
@@ -56,5 +74,17 @@ export class AndroidShellComponent {
 
   protected back(): void {
     this.location.back();
+  }
+
+  // Android convention: close overlays and pages first, then return to the start tab,
+  // and from the Dashboard send the app to the background instead of leaving it.
+  private onSystemBack(): void {
+    if (this.overlays.count() > 0 || this.canGoBack()) {
+      this.location.back();
+    } else if (!this.isDashboard() && this.path() !== CONNECT_PATH) {
+      void this.router.navigateByUrl('/', { replaceUrl: true });
+    } else {
+      void this.systemBack.minimize();
+    }
   }
 }

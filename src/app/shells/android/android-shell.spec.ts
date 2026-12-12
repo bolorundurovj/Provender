@@ -9,6 +9,8 @@ import { CredentialStore } from '../../core/credentials/credential-store';
 import { PlaceholderPage } from '../../features/placeholder/placeholder.page';
 import { HTTP_PORT } from '../../platform/http/provide-http';
 import { SECRET_STORE } from '../../platform/secure-storage/secret-store';
+import { SYSTEM_BACK } from '../../platform/system/system-back';
+import { OverlayService } from '../../ui/overlay/overlay.service';
 import { ANDROID_MORE } from '../navigation';
 import { type NavBadge } from '../web/web-nav.component';
 import { AndroidShellComponent } from './android-shell.component';
@@ -34,10 +36,24 @@ describe('AndroidShellComponent', () => {
   let host: HostComponent;
   let router: Router;
   let settle: () => Promise<void>;
+  let pressBack: () => void;
+  let minimize: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
+    pressBack = () => undefined;
+    minimize = vi.fn(() => Promise.resolve());
     TestBed.configureTestingModule({
       providers: [
+        {
+          provide: SYSTEM_BACK,
+          useValue: {
+            listen: (handler: () => void) => {
+              pressBack = handler;
+              return () => undefined;
+            },
+            minimize,
+          },
+        },
         provideRouter([
           { ...page('', 'Dashboard'), pathMatch: 'full' },
           page('stock', 'Stock overview'),
@@ -153,6 +169,30 @@ describe('AndroidShellComponent', () => {
 
   it('shows the account initial or P in the search bar', () => {
     expect(element.querySelector('.search-bar__avatar')?.textContent.trim()).toBe('P');
+  });
+
+  it('sends system back to the page, then the Dashboard, then the background', async () => {
+    const back = vi.spyOn(TestBed.inject(Location), 'back').mockImplementation(() => undefined);
+    await router.navigateByUrl('/locations');
+    await settle();
+    pressBack();
+    expect(back).toHaveBeenCalledTimes(1);
+    await router.navigateByUrl('/stock');
+    await settle();
+    pressBack();
+    await settle();
+    expect(router.url).toBe('/');
+    pressBack();
+    expect(minimize).toHaveBeenCalledTimes(1);
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes an open overlay with system back before anything else', () => {
+    const back = vi.spyOn(TestBed.inject(Location), 'back').mockImplementation(() => undefined);
+    vi.spyOn(TestBed.inject(OverlayService), 'count').mockReturnValue(1);
+    pressBack();
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(minimize).not.toHaveBeenCalled();
   });
 
   it('has no serious accessibility violations', async () => {
