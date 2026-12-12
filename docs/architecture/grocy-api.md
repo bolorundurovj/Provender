@@ -111,6 +111,8 @@ The client wraps bookings in `sendBooking` (`src/app/api/grocy/bookings.ts`): wh
 
 Entities Provender uses (`products`, `product_groups`, `locations`, `shopping_locations`, `quantity_units`, `quantity_unit_conversions`, `product_barcodes`, `shopping_lists`, `shopping_list`, `stock_log`) are exposed. `api_keys` is not exposed for listing, reading or creating (`api-key-create-via-objects.json`, `error-api-keys-listing.json`).
 
+`DELETE /objects/{entity}/{id}` does not check references: deleting the location that seeded products use returned 204 and left the products pointing at a missing location (observed while probing for PROVE-20; the environment was reset afterwards). The confirmation for deleting master data (P5) must look up dependants itself before deleting. Creating a product needs at least `name`, `location_id`, `qu_id_stock` and `qu_id_purchase`; the client also sends `qu_id_consume` and `qu_id_price` equal to the stock unit. Duplicate names, barcodes and conversions fail with SQLite constraint messages that the client turns into field errors (`fieldErrorFrom`).
+
 Recipes, chores, batteries and tasks endpoints exist in `openapi.json`; they are verified with their milestones.
 
 ## Answers to the open questions

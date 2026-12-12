@@ -1,9 +1,7 @@
 import * as v from 'valibot';
 import {
-  type DueType,
   type ExternalProduct,
   type MissingProduct,
-  NEVER_DUE_DATE,
   type ProductDetails,
   type ProductSummary,
   type QuantityUnit,
@@ -13,20 +11,7 @@ import {
   type StockLogEntry,
   type VolatileStock,
 } from './stock.models';
-
-const id = v.pipe(v.number(), v.integer());
-const nullableId = v.nullable(id);
-const flag = v.pipe(
-  v.picklist([0, 1]),
-  v.transform((value) => value === 1),
-);
-const date = v.pipe(v.string(), v.isoDate());
-const dueDate = v.pipe(
-  v.nullable(date),
-  v.transform((value) => (value === NEVER_DUE_DATE ? null : value)),
-);
-
-const DUE_TYPES: Readonly<Record<1 | 2, DueType>> = { 1: 'bestBefore', 2: 'expiration' };
+import { DUE_TYPES, date, dueDate, flag, id, nullableId } from './schema-helpers';
 
 export const productSchema = v.pipe(
   v.object({
