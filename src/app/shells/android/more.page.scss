@@ -1,0 +1,61 @@
+// Android board a-more: sections with 64 px rows and 40 px tonal icon tiles.
+:host {
+  display: block;
+  padding-bottom: calc(var(--pv-space-8) * 3.75);
+}
+
+.more__heading {
+  margin: 0;
+  padding: var(--pv-space-4) var(--pv-space-4) var(--pv-space-2);
+  color: var(--pv-color-on-surface-variant);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.more__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.more__item {
+  display: flex;
+  gap: var(--pv-space-4);
+  align-items: center;
+  min-height: calc(var(--pv-space-8) * 2);
+  padding: var(--pv-space-2) var(--pv-space-4);
+  color: var(--pv-color-on-surface);
+  text-decoration: none;
+}
+
+.more__item:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+  outline-offset: -2px;
+}
+
+.more__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--pv-space-8) + var(--pv-space-2));
+  height: calc(var(--pv-space-8) + var(--pv-space-2));
+  border-radius: var(--pv-radius-medium);
+  background: var(--pv-color-surface-container-high);
+  color: var(--pv-color-on-surface-variant);
+}
+
+.more__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.more__label {
+  font-size: 16px;
+}
+
+.more__description {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-supporting-size);
+}

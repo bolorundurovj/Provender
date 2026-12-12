@@ -1,0 +1,64 @@
+<div class="shell">
+  @if (isDashboard()) {
+    <h1 class="visually-hidden">{{ title() }}</h1>
+    <div class="search-bar">
+      <div class="search-bar__field">
+        <button type="button" class="search-bar__button">
+          <pv-icon name="search" />
+          Search Provender
+        </button>
+        <a class="search-bar__avatar" routerLink="/settings" aria-label="Settings and household">
+          {{ avatar() }}
+        </a>
+      </div>
+    </div>
+  } @else {
+    <header class="app-bar">
+      @if (canGoBack()) {
+        <button type="button" class="icon-button" aria-label="Back" (click)="back()">
+          <pv-icon name="back" />
+        </button>
+      } @else {
+        <span class="app-bar__spacer"></span>
+      }
+      <h1 class="app-bar__title">{{ title() }}</h1>
+      <span class="app-bar__actions"><ng-content select="[pvBarActions]" /></span>
+    </header>
+  }
+
+  <main id="main-content" class="main" tabindex="-1"><ng-content /></main>
+
+  @if (showFab()) {
+    <a class="fab" routerLink="/scan">
+      <pv-icon name="scan" />
+      Scan
+    </a>
+  }
+
+  <nav aria-label="Main" class="nav-bar">
+    @for (tab of tabs; track tab.path) {
+      <a
+        class="nav-bar__item"
+        [routerLink]="tab.path"
+        [replaceUrl]="true"
+        [class.nav-bar__item--active]="isTabActive(tab.path)"
+        [attr.aria-current]="isTabActive(tab.path) ? 'page' : null"
+      >
+        <span class="nav-bar__pill">
+          <pv-icon [name]="tab.icon" />
+          @if (badges()[tab.path]; as badge) {
+            @if (badge.count > 0) {
+              <span class="nav-bar__badge" aria-hidden="true">{{ badge.count }}</span>
+            }
+          }
+        </span>
+        {{ tab.label }}
+        @if (badges()[tab.path]; as badge) {
+          @if (badge.count > 0) {
+            <span class="visually-hidden">, {{ badge.count }} need attention</span>
+          }
+        }
+      </a>
+    }
+  </nav>
+</div>

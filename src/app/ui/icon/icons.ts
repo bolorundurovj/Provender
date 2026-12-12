@@ -30,6 +30,7 @@ export const ICONS = {
   task: 'M5 5h14v14H5zM9 12l2 2 4-4',
   battery: 'M4 8h14v8H4zM20 11v2',
   check: 'm5 12 5 5 9-10',
+  back: 'M19 12H5M11 6l-6 6 6 6',
   close: 'M6 6l12 12M18 6 6 18',
   more: 'M12 5h.01M12 12h.01M12 19h.01',
   users:

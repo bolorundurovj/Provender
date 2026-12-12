@@ -1,1 +1,5 @@
-<pv-web-shell><router-outlet /></pv-web-shell>
+@if (platform === 'android') {
+  <pv-android-shell><router-outlet /></pv-android-shell>
+} @else {
+  <pv-web-shell><router-outlet /></pv-web-shell>
+}

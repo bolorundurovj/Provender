@@ -1,0 +1,194 @@
+// Android board a-dash frame: search bar on the Dashboard (56 px, full radius), 64 px top app
+// bar elsewhere, 80 px navigation bar with 64 x 32 indicator pills, extended Scan FAB above it.
+// Edge to edge: the status bar and gesture area are kept clear with safe-area insets.
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-top: env(safe-area-inset-top, 0);
+  box-sizing: border-box;
+  background: var(--pv-color-background);
+}
+
+.search-bar {
+  flex: none;
+  padding: var(--pv-space-2) var(--pv-space-4);
+}
+
+.search-bar__field {
+  display: flex;
+  gap: var(--pv-space-1);
+  align-items: center;
+  height: calc(var(--pv-space-8) + var(--pv-space-6));
+  padding: 0 var(--pv-space-1);
+  border-radius: var(--pv-radius-extra-large);
+  background: var(--pv-color-surface-container-high);
+}
+
+.search-bar__button {
+  display: flex;
+  flex: 1;
+  gap: var(--pv-space-3);
+  align-items: center;
+  height: 100%;
+  padding: 0 var(--pv-space-3);
+  border: 0;
+  background: none;
+  color: var(--pv-color-on-surface-variant);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-bar__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--pv-space-8) + var(--pv-space-2));
+  height: calc(var(--pv-space-8) + var(--pv-space-2));
+  margin-right: var(--pv-space-2);
+  border-radius: var(--pv-radius-full);
+  background: var(--pv-color-primary);
+  color: var(--pv-color-on-primary);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-bar {
+  display: flex;
+  flex: none;
+  gap: var(--pv-space-1);
+  align-items: center;
+  height: calc(var(--pv-space-8) * 2);
+  padding: 0 var(--pv-space-1);
+}
+
+.app-bar__spacer {
+  width: var(--pv-space-3);
+}
+
+.app-bar__title {
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--pv-type-page-title-size);
+  font-weight: var(--pv-type-page-title-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-bar__actions {
+  display: flex;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--pv-touch-target);
+  height: var(--pv-touch-target);
+  border: 0;
+  border-radius: var(--pv-radius-full);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.main {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  outline: none;
+}
+
+.fab {
+  position: absolute;
+  right: var(--pv-space-4);
+  bottom: calc(var(--pv-space-8) * 2.5 + var(--pv-space-4) + env(safe-area-inset-bottom, 0));
+  z-index: 4;
+  display: flex;
+  gap: var(--pv-space-3);
+  align-items: center;
+  height: calc(var(--pv-space-8) + var(--pv-space-6));
+  padding: 0 calc(var(--pv-space-4) + var(--pv-space-1)) 0 var(--pv-space-4);
+  border-radius: var(--pv-radius-large);
+  background: var(--pv-color-primary-container);
+  color: var(--pv-color-on-primary-container);
+  box-shadow: var(--pv-elevation-3);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-bar {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: calc(var(--pv-space-8) * 2.5);
+  padding: var(--pv-space-3) 0 calc(var(--pv-space-4) + env(safe-area-inset-bottom, 0));
+  box-sizing: border-box;
+  background: var(--pv-color-surface-container);
+}
+
+.nav-bar__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-1);
+  align-items: center;
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-label-size);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-bar__item--active {
+  color: var(--pv-color-on-surface);
+}
+
+.nav-bar__pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--pv-space-8) * 2);
+  height: var(--pv-space-8);
+  border-radius: var(--pv-radius-large);
+}
+
+.nav-bar__item--active .nav-bar__pill {
+  background: var(--pv-color-secondary-container);
+  color: var(--pv-color-on-secondary-container);
+}
+
+.nav-bar__badge {
+  position: absolute;
+  top: 0;
+  left: calc(var(--pv-space-8) + var(--pv-space-1));
+  min-width: var(--pv-space-4);
+  height: var(--pv-space-4);
+  padding: 0 var(--pv-space-1);
+  box-sizing: border-box;
+  border-radius: var(--pv-radius-full);
+  background: var(--pv-color-expired);
+  color: var(--pv-color-surface-container-lowest);
+  font-size: 11px;
+  font-variant-numeric: var(--pv-font-numeric);
+  line-height: var(--pv-space-4);
+}
+
+.search-bar__button:focus-visible,
+.search-bar__avatar:focus-visible,
+.icon-button:focus-visible,
+.fab:focus-visible,
+.nav-bar__item:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+  outline-offset: 2px;
+}

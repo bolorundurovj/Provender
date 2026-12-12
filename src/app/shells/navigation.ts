@@ -48,3 +48,50 @@ export const WEB_NAVIGATION: readonly NavGroup[] = [
   { heading: 'Scanning', items: [PAGES.scan, PAGES.barcodeBuddy] },
   { heading: 'Administration', items: [PAGES.users, PAGES.masterData, PAGES.settings] },
 ];
+
+export const ANDROID_TABS: readonly NavItem[] = [
+  PAGES.dashboard,
+  item('Stock', 'stock', '/stock'),
+  item('Shopping', 'cart', '/shopping-list'),
+  PAGES.recipes,
+  item('More', 'menu', '/more'),
+];
+
+export interface MoreItem extends NavItem {
+  readonly description: string | null;
+}
+
+export interface MoreSection {
+  readonly heading: string;
+  readonly items: readonly MoreItem[];
+}
+
+const more = (page: NavItem, description: string | null = null): MoreItem => ({
+  ...page,
+  description,
+});
+
+export const ANDROID_MORE: readonly MoreSection[] = [
+  {
+    heading: 'Household',
+    items: [
+      more(PAGES.locations),
+      more(PAGES.chores),
+      more(PAGES.tasks),
+      more(PAGES.batteries),
+      more(PAGES.journal, 'Every purchase, consumption and correction'),
+    ],
+  },
+  { heading: 'Barcode scanning', items: [more(PAGES.barcodeBuddy)] },
+  {
+    heading: 'Administration',
+    items: [
+      more(item('My account', 'users', '/account'), 'Profile, password, API keys'),
+      more(PAGES.users),
+      more(PAGES.masterData, 'Products, locations, quantity units and more'),
+      more(PAGES.settings, 'Server, Barcode Buddy, appearance, scanner'),
+    ],
+  },
+];
+
+export const FAB_PATHS: readonly string[] = ['/', '/stock'];

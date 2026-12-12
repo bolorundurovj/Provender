@@ -28,6 +28,12 @@ export const routes: Routes = [
   placeholder('settings', 'Settings'),
   placeholder('account', 'My account'),
   {
+    path: 'more',
+    title: 'More',
+    canActivate: [requireConnection],
+    loadComponent: () => import('./shells/android/more.page').then((m) => m.MorePage),
+  },
+  {
     path: 'connect',
     title: 'Grocy server',
     loadComponent: () => import('./features/connect/connect.page').then((m) => m.ConnectPage),
