@@ -1,7 +1,14 @@
 import { isDevMode } from '@angular/core';
 import { type Routes } from '@angular/router';
+import { requireConnection } from './core/connection/require-connection.guard';
 
 export const routes: Routes = [
+  { path: '', pathMatch: 'full', canActivate: [requireConnection], children: [] },
+  {
+    path: 'connect',
+    title: 'Grocy server',
+    loadComponent: () => import('./features/connect/connect.page').then((m) => m.ConnectPage),
+  },
   {
     path: 'dev/tokens',
     canMatch: [() => isDevMode()],

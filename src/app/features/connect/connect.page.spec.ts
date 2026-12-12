@@ -1,0 +1,180 @@
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import config from '../../../../test/fixtures/grocy/4.7.1/system-config.json';
+import unauthorized from '../../../../test/fixtures/grocy/4.7.1/error-unauthorized.json';
+import systemInfo from '../../../../test/fixtures/grocy/4.7.1/system-info.json';
+import { expectNoSeriousA11yViolations } from '../../../testing/axe';
+import { FakeHttpPort, recordedOutcome } from '../../../testing/fixtures';
+import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
+import { requireConnection } from '../../core/connection/require-connection.guard';
+import { CredentialStore } from '../../core/credentials/credential-store';
+import { HTTP_PORT } from '../../platform/http/provide-http';
+import { SECRET_STORE } from '../../platform/secure-storage/secret-store';
+import { SnackbarService } from '../../ui/overlay/snackbar.service';
+import { ConnectPage } from './connect.page';
+
+describe('ConnectPage', () => {
+  let http: FakeHttpPort;
+  let stored: Map<string, string>;
+  let failSave: boolean;
+
+  beforeEach(() => {
+    http = new FakeHttpPort();
+    stored = new Map();
+    failSave = false;
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: '', canActivate: [requireConnection], children: [] },
+          { path: 'connect', component: ConnectPage },
+        ]),
+        { provide: HTTP_PORT, useValue: http },
+        { provide: CONNECTION_SOURCE, useExisting: CredentialStore },
+        {
+          provide: SECRET_STORE,
+          useValue: {
+            get: (key: string) => Promise.resolve(stored.get(key) ?? null),
+            set: (key: string, value: string) => {
+              if (failSave) return Promise.reject(new Error('storage full'));
+              stored.set(key, value);
+              return Promise.resolve();
+            },
+            remove: (key: string) => {
+              stored.delete(key);
+              return Promise.resolve();
+            },
+          },
+        },
+      ],
+    });
+  });
+
+  async function render(): Promise<{ element: HTMLElement; settle: () => Promise<void> }> {
+    const fixture = TestBed.createComponent(ConnectPage);
+    await fixture.whenStable();
+    return {
+      element: fixture.nativeElement as HTMLElement,
+      settle: async () => {
+        await fixture.whenStable();
+      },
+    };
+  }
+
+  function type(element: HTMLElement, selector: string, value: string): void {
+    const input = element.querySelector<HTMLInputElement>(selector);
+    if (!input) throw new Error(`Missing ${selector}`);
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('blur'));
+  }
+
+  function button(element: HTMLElement, name: string): HTMLButtonElement {
+    const found = [...element.querySelectorAll('button')].find(
+      (candidate) => candidate.textContent.trim() === name,
+    );
+    if (!found) throw new Error(`Missing ${name}`);
+    return found;
+  }
+
+  it('shows the States board message for an address that is not a web address', async () => {
+    const { element, settle } = await render();
+    type(element, '#server-address', 'grocy.lan');
+    await settle();
+    const input = element.querySelector('#server-address');
+    expect(element.querySelector('#server-address-error')?.textContent).toBe(
+      "That isn't a web address. Try something like http://192.168.1.20:9283",
+    );
+    expect(input?.getAttribute('aria-invalid')).toBe('true');
+    button(element, 'Test connection').click();
+    await settle();
+    expect(http.requests).toHaveLength(0);
+  });
+
+  it('keeps Save disabled until the key is accepted, then saves through the credential store', async () => {
+    const { element, settle } = await render();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
+    const snack = vi
+      .spyOn(TestBed.inject(SnackbarService), 'show')
+      .mockImplementation(() => undefined);
+    expect(button(element, 'Save and continue').disabled).toBe(true);
+    type(element, '#server-address', 'http://grocy.lan:9283/');
+    type(element, '#api-key', 'wrong-key');
+    http.respond(recordedOutcome(unauthorized));
+    button(element, 'Test connection').click();
+    await settle();
+    expect(element.querySelector('[role="status"]')?.textContent).toContain(
+      'API key rejected (401)',
+    );
+    expect(button(element, 'Save and continue').disabled).toBe(true);
+    type(element, '#api-key', 'right-key-0123456789');
+    await settle();
+    expect(element.querySelector('[role="status"]')).toBeNull();
+    http.respond(recordedOutcome(systemInfo), recordedOutcome(config));
+    button(element, 'Test connection').click();
+    await settle();
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('Grocy 4.7.1 found');
+    expect(button(element, 'Save and continue').disabled).toBe(false);
+    button(element, 'Save and continue').click();
+    await settle();
+    await settle();
+    expect(JSON.parse(stored.get('provender.connection') ?? '{}')).toEqual({
+      grocy: { baseUrl: 'http://grocy.lan:9283', apiKey: 'right-key-0123456789' },
+      barcodeBuddy: null,
+    });
+    expect(snack).toHaveBeenCalledWith({ message: 'Connected to grocy.lan:9283' });
+    expect(navigate).toHaveBeenCalledWith('/');
+  });
+
+  it('shows an error and stays on the page when saving fails', async () => {
+    const { element, settle } = await render();
+    type(element, '#server-address', 'http://grocy.lan');
+    type(element, '#api-key', 'key-0123456789');
+    http.respond(recordedOutcome(systemInfo), recordedOutcome(config));
+    button(element, 'Test connection').click();
+    await settle();
+    failSave = true;
+    button(element, 'Save and continue').click();
+    await settle();
+    await settle();
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('could not be saved');
+    expect(stored.size).toBe(0);
+  });
+
+  it('shows the unreachable message with what to check', async () => {
+    const { element, settle } = await render();
+    type(element, '#server-address', 'https://grocy.home.lan');
+    type(element, '#api-key', 'key-0123456789');
+    http.respond({ kind: 'network' });
+    button(element, 'Test connection').click();
+    await settle();
+    expect(element.querySelector('[role="status"]')?.textContent).toContain(
+      "Can't reach grocy.home.lan",
+    );
+  });
+
+  it('labels its fields and passes axe with a result shown', async () => {
+    const { element, settle } = await render();
+    type(element, '#server-address', 'http://grocy.lan');
+    type(element, '#api-key', 'key-0123456789');
+    http.respond(recordedOutcome(systemInfo), recordedOutcome(config));
+    button(element, 'Test connection').click();
+    await settle();
+    expect(element.querySelector('label[for="server-address"]')?.textContent).toBe('Server URL');
+    expect(element.querySelector('label[for="api-key"]')?.textContent).toBe('API key');
+    await expectNoSeriousA11yViolations(element);
+  });
+
+  it('sends users without a connection to the connect page', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    expect(router.url).toBe('/connect');
+    stored.set(
+      'provender.connection',
+      JSON.stringify({ grocy: { baseUrl: 'http://g', apiKey: 'key' }, barcodeBuddy: null }),
+    );
+    TestBed.inject(CredentialStore);
+    const fresh = TestBed.inject(Router);
+    await fresh.navigateByUrl('/connect');
+    expect(fresh.url).toBe('/connect');
+  });
+});

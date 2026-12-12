@@ -1,0 +1,237 @@
+// Web board: Grocy server page, card up to 560 px with the test result below the buttons.
+// Android board a-connect: first-run screen with logo, full-width Test connection (48 px),
+// the result card, then Save and continue (56 px).
+
+.connect {
+  padding: var(--pv-space-6);
+}
+
+.connect__page-title {
+  margin: 0 0 var(--pv-space-6);
+  font-size: var(--pv-type-page-title-size);
+  font-weight: var(--pv-type-page-title-weight);
+  line-height: var(--pv-type-page-title-line);
+}
+
+.connect__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-4);
+  box-sizing: border-box;
+  max-width: calc(var(--pv-space-8) * 17.5);
+  padding: var(--pv-space-6);
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-medium);
+  background: var(--pv-color-surface-container-low);
+}
+
+.connect__logo,
+.connect__heading {
+  display: none;
+}
+
+.connect__description {
+  margin: 0;
+  color: var(--pv-color-on-surface-variant);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pv-space-1) + 2px);
+}
+
+.field__label {
+  font-size: var(--pv-type-supporting-size);
+  font-weight: 600;
+}
+
+.field__row {
+  display: flex;
+  gap: var(--pv-space-2);
+}
+
+.field__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(var(--pv-space-8) + 6px);
+  padding: 0 var(--pv-space-3);
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-small);
+  background: var(--pv-color-surface-container-low);
+  color: var(--pv-color-on-surface);
+  font: inherit;
+  font-size: var(--pv-type-item-size);
+}
+
+.field__input:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+  outline-offset: -1px;
+}
+
+.field__input--invalid {
+  border-color: var(--pv-color-expired);
+}
+
+.field__error {
+  color: var(--pv-color-expired);
+  font-size: var(--pv-type-label-size);
+}
+
+.connect__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pv-space-2);
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pv-space-1) + 2px);
+  margin: 0;
+  padding: var(--pv-space-3) calc(var(--pv-space-3) + 2px);
+  border-radius: var(--pv-radius-small);
+  background: var(--pv-color-surface-container);
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  gap: var(--pv-space-2);
+  align-items: flex-start;
+}
+
+.check--ok {
+  color: var(--pv-color-in-stock);
+}
+
+.check--failed {
+  color: var(--pv-color-expired);
+}
+
+.check--warning {
+  color: var(--pv-color-due-soon);
+}
+
+.check__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.check__detail {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-supporting-size);
+}
+
+.connect__error {
+  margin: 0;
+  padding: var(--pv-space-3) var(--pv-space-4);
+  border-radius: var(--pv-radius-medium);
+  background: var(--pv-color-expired-container);
+  color: var(--pv-color-on-expired-container);
+}
+
+.logo__tile {
+  fill: var(--pv-brand-tile);
+}
+
+.logo__lid {
+  fill: var(--pv-brand-lid);
+}
+
+.logo__fill {
+  fill: var(--pv-brand-fill);
+}
+
+.logo__stroke {
+  stroke: var(--pv-brand-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:host-context([data-platform='android']) {
+  .connect {
+    padding: var(--pv-space-2) var(--pv-space-6) calc(var(--pv-space-8) * 3.75);
+  }
+
+  .connect__page-title {
+    display: none;
+  }
+
+  .connect__card {
+    gap: calc(var(--pv-space-4) + var(--pv-space-1));
+    max-width: none;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .connect__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pv-space-2);
+  }
+
+  .connect__logo {
+    display: block;
+    width: calc(var(--pv-space-8) * 2);
+    height: calc(var(--pv-space-8) * 2);
+  }
+
+  .connect__heading {
+    display: block;
+    margin: 0;
+    font-size: 28px;
+    font-weight: 400;
+  }
+
+  .field {
+    gap: var(--pv-space-1);
+  }
+
+  .field__label {
+    padding-left: var(--pv-space-1);
+    color: var(--pv-color-on-surface-variant);
+    font-size: var(--pv-type-label-size);
+    font-weight: 400;
+  }
+
+  .field__input {
+    height: calc(var(--pv-space-8) + var(--pv-space-6));
+    padding: 0 var(--pv-space-4);
+    border-color: var(--pv-color-outline);
+    border-radius: var(--pv-radius-field);
+    background: transparent;
+    font-size: 16px;
+  }
+
+  .connect__actions {
+    display: contents;
+  }
+
+  .connect__test {
+    order: 10;
+    height: var(--pv-touch-target);
+  }
+
+  .checks-region {
+    order: 11;
+  }
+
+  .checks {
+    gap: calc(var(--pv-space-2) + 2px);
+    padding: var(--pv-space-4);
+    border-radius: var(--pv-radius-large);
+    background: var(--pv-color-surface-container-low);
+  }
+
+  .connect__save {
+    order: 12;
+    height: calc(var(--pv-space-8) + var(--pv-space-6));
+    font-size: 16px;
+  }
+
+  .connect__error {
+    order: 13;
+  }
+}

@@ -1,0 +1,110 @@
+<main class="connect">
+  <h1 class="connect__page-title">Grocy server</h1>
+  <div class="connect__card">
+    <div class="connect__intro">
+      <svg class="connect__logo" viewBox="0 0 108 108" role="img" aria-label="Provender">
+        <rect width="108" height="108" rx="28" class="logo__tile" />
+        <g transform="translate(54 54) scale(.86) translate(-54 -53)">
+          <path d="M41 36h26" class="logo__stroke" stroke-width="4.5" opacity=".9" />
+          <rect x="38" y="21" width="32" height="12" rx="4.5" class="logo__lid" />
+          <path
+            d="M34.5 63.5c4.2-2.6 8.5-2.6 12.7 0s8.5 2.6 12.7 0 8.5-2.6 12.7 0c.5.3 1 .5 1.4.7V73a8 8 0 0 1-8 8H42a8 8 0 0 1-8-8v-9.2z"
+            class="logo__fill"
+          />
+          <path
+            d="M43 38h22c0 3.6 3 5.4 7 7.2 3.8 1.7 6 4.6 6 8.8v19a12 12 0 0 1-12 12H42a12 12 0 0 1-12-12V54c0-4.2 2.2-7.1 6-8.8 4-1.8 7-3.6 7-7.2z"
+            fill="none"
+            class="logo__stroke"
+            stroke-width="4.5"
+          />
+        </g>
+      </svg>
+      <h2 class="connect__heading">Connect Provender to Grocy</h2>
+      <p class="connect__description">
+        Enter the address of your Grocy server and an API key. Create the key in Grocy under
+        Settings › Manage API keys.
+      </p>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="server-address">Server URL</label>
+      <input
+        id="server-address"
+        class="field__input"
+        [class.field__input--invalid]="store.addressError()"
+        type="url"
+        inputmode="url"
+        autocomplete="off"
+        [value]="store.address()"
+        [attr.aria-invalid]="store.addressError() ? 'true' : null"
+        [attr.aria-describedby]="store.addressError() ? 'server-address-error' : null"
+        (input)="onAddress($event)"
+        (blur)="store.touchedAddress.set(true)"
+      />
+      @if (store.addressError(); as error) {
+        <span id="server-address-error" class="field__error">{{ error }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="api-key">API key</label>
+      <span class="field__row">
+        <input
+          id="api-key"
+          class="field__input"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          [value]="store.apiKey()"
+          (input)="onKey($event)"
+        />
+        @if (scanQrEnabled) {
+          <button type="button" pvButton="outlined" class="connect__scan">Scan QR code</button>
+        }
+      </span>
+    </div>
+
+    <div class="connect__actions">
+      <button
+        type="button"
+        pvButton="tonal"
+        class="connect__test"
+        [disabled]="store.testing()"
+        (click)="store.test()"
+      >
+        {{ store.testing() ? 'Testing…' : 'Test connection' }}
+      </button>
+      <button
+        type="button"
+        pvButton="filled"
+        class="connect__save"
+        [disabled]="!store.canSave()"
+        (click)="save()"
+      >
+        Save and continue
+      </button>
+    </div>
+
+    @if (store.lines().length > 0) {
+      <div class="checks-region" role="status" aria-label="Connection test">
+        <ul class="checks">
+          @for (line of store.lines(); track line.text) {
+            <li [class]="'check check--' + line.state">
+              <pv-icon [name]="line.icon" size="small" />
+              <span class="check__text">
+                {{ line.text }}
+                @if (line.detail; as detail) {
+                  <span class="check__detail">{{ detail }}</span>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (store.saveError(); as error) {
+      <p class="connect__error" role="alert">{{ error }}</p>
+    }
+  </div>
+</main>
