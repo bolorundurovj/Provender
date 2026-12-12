@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { type StockItem } from '../../api/grocy/stock.models';
 import { formatAmount } from '../../core/stock/format';
 import { QuickActions } from '../../core/stock/quick-actions';
-import { type StatusFilter, type StockRow } from '../../core/stock/stock-selectors';
+import { type StockRow } from '../../core/stock/stock-selectors';
+import { UI_PLATFORM } from '../../platform/platform';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { type IconName } from '../../ui/icon/icons';
 import { StatusChipComponent, type StatusKind } from '../../ui/status-chip/status-chip.component';
+import { AndroidDashboardComponent } from './android-dashboard.component';
 import { DashboardStore } from './dashboard.store';
 
 const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
@@ -19,7 +21,13 @@ const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
 
 @Component({
   selector: 'pv-dashboard-page',
-  imports: [ButtonComponent, IconComponent, RouterLink, StatusChipComponent],
+  imports: [
+    AndroidDashboardComponent,
+    ButtonComponent,
+    IconComponent,
+    RouterLink,
+    StatusChipComponent,
+  ],
   templateUrl: './dashboard.page.html',
   styleUrl: './dashboard.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,15 +37,10 @@ export class DashboardPage {
   protected readonly dashboard = inject(DashboardStore);
   protected readonly actions = inject(QuickActions);
   protected readonly icons = CARD_ICONS;
-  private readonly router = inject(Router);
+  protected readonly android = inject(UI_PLATFORM) === 'android';
 
   constructor() {
     void this.dashboard.load();
-  }
-
-  protected async openStock(status: StatusFilter | null): Promise<void> {
-    this.dashboard.stock.filters.set({ text: '', status, locationId: null });
-    await this.router.navigateByUrl('/stock');
   }
 
   protected amount(item: StockItem): string {

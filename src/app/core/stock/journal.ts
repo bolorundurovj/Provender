@@ -10,8 +10,11 @@ import { getCurrentUser } from '../../api/grocy/user';
 import { localIsoDate } from '../clock/clock';
 import { formatAmount, type UnitName } from './format';
 
+export type JournalKind = 'purchase' | 'consume' | 'spoiled' | 'opened' | 'transfer' | 'inventory';
+
 export interface JournalEntry {
   readonly transactionId: string;
+  readonly kind: JournalKind;
   readonly productId: number;
   readonly title: string;
   readonly meta: string;
@@ -25,13 +28,22 @@ export interface JournalNames {
   readonly users: ReadonlyMap<number, string>;
 }
 
-const TYPE_LABELS: Readonly<Partial<Record<StockTransactionType, string>>> = {
+const TYPE_KINDS: Readonly<Partial<Record<StockTransactionType, JournalKind>>> = {
+  purchase: 'purchase',
+  consume: 'consume',
+  'product-opened': 'opened',
+  transfer_from: 'transfer',
+  'inventory-correction': 'inventory',
+  'self-production': 'purchase',
+};
+
+const KIND_LABELS: Readonly<Record<JournalKind, string>> = {
   purchase: 'Purchase',
   consume: 'Consume',
-  'product-opened': 'Product opened',
-  transfer_from: 'Transfer',
-  'inventory-correction': 'Inventory correction',
-  'self-production': 'Purchase',
+  spoiled: 'Consume (spoiled)',
+  opened: 'Product opened',
+  transfer: 'Transfer',
+  inventory: 'Inventory correction',
 };
 
 function when(timestamp: string, now: Date): string {
@@ -56,22 +68,20 @@ export function journalEntries(
 ): readonly JournalEntry[] {
   const transactions = new Map<string, StockLogEntry[]>();
   for (const row of rows) {
-    if (TYPE_LABELS[row.type]) {
+    if (TYPE_KINDS[row.type]) {
       transactions.set(row.transactionId, [...(transactions.get(row.transactionId) ?? []), row]);
     }
   }
   const entries = [...transactions.values()].flatMap((group) => {
     const first = group[0];
-    if (!first) {
+    const typeKind = first ? TYPE_KINDS[first.type] : undefined;
+    if (!first || !typeKind) {
       return [];
     }
     const amount = group.reduce((sum, row) => sum + row.amount, 0);
     const product = names.products.get(first.productId);
     const unit = product ? names.units.get(product.unitId) : undefined;
-    const label =
-      first.type === 'consume' && first.spoiled
-        ? 'Consume (spoiled)'
-        : (TYPE_LABELS[first.type] ?? '');
+    const kind = typeKind === 'consume' && first.spoiled ? 'spoiled' : typeKind;
     const what = product ? ` · ${formatAmount(Math.abs(amount), unit)} of ${product.name}` : '';
     const user = names.users.get(first.userId) ?? `User ${String(first.userId)}`;
     const change =
@@ -80,7 +90,8 @@ export function journalEntries(
       {
         transactionId: first.transactionId,
         productId: first.productId,
-        title: `${label}${what}`,
+        kind,
+        title: `${KIND_LABELS[kind]}${what}`,
         meta: `${when(first.createdAt, now)} · ${user}${change}`,
         undone: first.undone,
         canUndo: false,

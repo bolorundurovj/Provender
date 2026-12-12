@@ -2,6 +2,16 @@ import { expect, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
 import { connect, mockGrocy } from '../support/grocy';
 
+const card = (label: string, names: string): RegExp =>
+  new RegExp(`^${label}\\W+1\\s+product\\W+${names}$`);
+
+const CARDS = [
+  card('Expired', 'Milk'),
+  card('Overdue', 'Bread'),
+  card('Due soon', 'Greek yoghurt'),
+  card('Below min\\. stock', 'Eggs'),
+];
+
 test.describe('web dashboard', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
@@ -12,10 +22,9 @@ test.describe('web dashboard', () => {
   });
 
   test('shows status card counts from /stock/volatile', async ({ page }) => {
-    await expect(page.getByRole('button', { name: /^Expired\W+1\W+Milk/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Overdue\W+1\W+Bread/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Due soon\W+1\W+Greek yoghurt/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Below min. stock\W+1\W+Eggs/ })).toBeVisible();
+    for (const name of CARDS) {
+      await expect(page.getByRole('button', { name })).toBeVisible();
+    }
   });
 
   test('reaches every attention row action with the keyboard in order', async ({ page }) => {
@@ -56,5 +65,44 @@ test.describe('web dashboard', () => {
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('pv-snackbar')).toBeHidden({ timeout: 10_000 });
     await expect(page).toHaveScreenshot('dashboard.png');
+  });
+});
+
+test.describe('Android dashboard', () => {
+  test.beforeEach(async ({ page }) => {
+    test.skip(page.viewportSize()?.width !== 412, 'The Android dashboard is checked at phone size');
+    await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+    await mockGrocy(page);
+    await connect(page, 'https://grocy.home.lan', 'recorded-key', 'android');
+    await expect(page.getByRole('heading', { level: 2, name: 'Stock', exact: true })).toBeVisible();
+    await expect(page.getByText('No bookings yet.')).toBeHidden();
+  });
+
+  test('reads each status card as count and names from /stock/volatile', async ({ page }) => {
+    for (const name of CARDS) {
+      await expect(page.getByRole('button', { name })).toBeVisible();
+    }
+    await expect(page.getByRole('link', { name: /Shopping list\s+1 item to buy/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Undo Purchase/ })).toHaveCount(1);
+  });
+
+  test('opens the stock overview filtered from a status card', async ({ page }) => {
+    await page.getByRole('button', { name: card('Expired', 'Milk') }).click();
+    await expect(page).toHaveURL(/\/stock$/);
+    await expect(page.getByRole('rowheader')).toHaveText([/Milk/]);
+  });
+
+  test('has no serious accessibility violations', async ({ page }) => {
+    await expectNoSeriousA11yViolations(page);
+  });
+
+  test('matches the a-dash baselines', { tag: '@visual' }, async ({ page }) => {
+    await page.evaluate(() => document.fonts.ready);
+    const connected = page.locator('.snackbar__message', {
+      hasText: 'Connected to grocy.home.lan',
+    });
+    await expect(connected).toBeVisible();
+    await expect(connected).toBeHidden({ timeout: 10_000 });
+    await expect(page).toHaveScreenshot('android-dashboard.png');
   });
 });

@@ -1,4 +1,5 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import * as v from 'valibot';
 import { Api } from '../../api/core/api.service';
 import { products } from '../../api/grocy/master-data';
@@ -7,7 +8,11 @@ import { CLOCK, localIsoDate } from '../../core/clock/clock';
 import { NOTIFIER } from '../../core/notifications/notifier';
 import { relativeDue } from '../../core/stock/format';
 import { type JournalEntry, JournalReader } from '../../core/stock/journal';
-import { type AttentionStatus, type StockRow } from '../../core/stock/stock-selectors';
+import {
+  type AttentionStatus,
+  type StatusFilter,
+  type StockRow,
+} from '../../core/stock/stock-selectors';
 import { StockStore } from '../../core/stock/stock.store';
 import { TransactionCoordinator } from '../../core/transactions/transaction-coordinator';
 
@@ -19,6 +24,7 @@ export interface StatusCard {
   readonly status: AttentionStatus;
   readonly label: string;
   readonly count: number;
+  readonly noun: string;
   readonly names: string;
 }
 
@@ -61,6 +67,7 @@ export class DashboardStore {
   private readonly coordinator = inject(TransactionCoordinator);
   private readonly notifier = inject(NOTIFIER);
   private readonly now = inject(CLOCK);
+  private readonly router = inject(Router);
   private readonly journalState = signal<readonly JournalEntry[]>([]);
   private readonly shoppingState = signal<ShoppingSummary | null>(null);
 
@@ -81,6 +88,7 @@ export class DashboardStore {
       status,
       label: LABELS[status],
       count: lists[status].length,
+      noun: lists[status].length === 1 ? 'product' : 'products',
       names: namesText(lists[status]),
     }));
   });
@@ -104,6 +112,11 @@ export class DashboardStore {
   async load(): Promise<void> {
     await this.stock.refresh();
     await Promise.all([this.loadJournal(), this.loadShopping()]);
+  }
+
+  async openStock(status: StatusFilter | null): Promise<void> {
+    this.stock.filters.set({ text: '', status, locationId: null });
+    await this.router.navigateByUrl('/stock');
   }
 
   statusDetail(row: StockRow): string | null {

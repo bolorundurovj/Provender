@@ -1,0 +1,69 @@
+<div class="dashboard">
+  <h2 class="heading">Stock</h2>
+  <div class="cards">
+    @for (card of dashboard.cards(); track card.status) {
+      <button
+        type="button"
+        [class]="'card card--' + card.status"
+        (click)="dashboard.openStock(card.status)"
+      >
+        <span class="card__head">
+          <span class="card__label">{{ card.label }}<span class="visually-hidden">, </span></span>
+          <pv-icon [name]="cardIcons[card.status]" size="small" />
+        </span>
+        <span class="card__count"
+          >{{ card.count }}<span class="visually-hidden"> {{ card.noun }}: </span></span
+        >
+        <span class="card__names">{{ card.names }}</span>
+      </button>
+    }
+  </div>
+
+  @if (dashboard.shopping(); as shopping) {
+    <a class="shopping" routerLink="/shopping-list">
+      <span class="shopping__tile"><pv-icon name="cart" size="small" /></span>
+      <span class="shopping__text">
+        <span class="shopping__title">Shopping list</span>
+        <span class="shopping__summary">
+          {{ shopping.pending }} {{ shopping.pending === 1 ? 'item' : 'items' }} to buy
+          @if (shopping.done > 0) {
+            · {{ shopping.done }} done
+          }
+        </span>
+      </span>
+      <pv-icon class="shopping__chevron" name="chevron" />
+    </a>
+  }
+
+  <div class="heading heading--action">
+    <h2 id="journal-heading">Stock journal</h2>
+    <a class="heading__link" routerLink="/journal">View all</a>
+  </div>
+  <section class="journal" aria-labelledby="journal-heading">
+    @for (entry of dashboard.journal(); track entry.transactionId) {
+      <div class="journal__row">
+        <span class="journal__icon"
+          ><pv-icon [name]="journalIcons[entry.kind]" size="small"
+        /></span>
+        <span class="journal__text">
+          <span class="journal__title">{{ entry.title }}</span>
+          <span class="journal__meta">{{ entry.meta }}</span>
+        </span>
+        @if (entry.canUndo) {
+          <button
+            type="button"
+            class="journal__undo"
+            [attr.aria-label]="'Undo ' + entry.title"
+            (click)="dashboard.undo(entry)"
+          >
+            Undo
+          </button>
+        } @else if (entry.undone) {
+          <span class="journal__undone">Undone</span>
+        }
+      </div>
+    } @empty {
+      <p class="journal__empty">No bookings yet.</p>
+    }
+  </section>
+</div>

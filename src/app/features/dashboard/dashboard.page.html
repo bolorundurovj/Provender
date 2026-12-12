@@ -1,115 +1,130 @@
-<div class="dashboard">
-  <div class="cards">
-    @for (card of dashboard.cards(); track card.status) {
-      <button type="button" [class]="'card card--' + card.status" (click)="openStock(card.status)">
-        <span class="card__head">
-          <span class="card__label">{{ card.label }}<span class="visually-hidden">, </span></span>
-          <pv-icon [name]="icons[card.status]" />
-        </span>
-        <span class="card__count">{{ card.count }}<span class="visually-hidden">: </span></span>
-        <span class="card__names">{{ card.names }}</span>
-      </button>
-    }
-  </div>
-
-  <div class="columns">
-    <section class="panel" aria-labelledby="attention-heading">
-      <div class="panel__head">
-        <h2 id="attention-heading">Due soon, overdue and expired</h2>
-        <button type="button" pvButton="text" class="panel__link" (click)="openStock('attention')">
-          Open in stock overview
-        </button>
-      </div>
-      @for (row of dashboard.attention(); track row.item.productId) {
-        <div class="attention">
-          <span class="attention__tile"><pv-icon name="stock" size="small" /></span>
-          <a class="attention__text" [routerLink]="['/stock', row.item.productId]">
-            <span class="attention__name">{{ row.item.product.name }}</span>
-            <span class="attention__meta">{{ amount(row.item) }} · {{ location(row.item) }}</span>
-          </a>
-          <pv-status-chip
-            class="attention__chip"
-            [status]="chip(row)"
-            [detail]="dashboard.statusDetail(row)"
-          />
-          <button
-            type="button"
-            pvButton="outlined"
-            class="attention__action"
-            [disabled]="!actions.consumeAvailability(row.item).enabled"
-            [attr.aria-label]="'Consume 1 of ' + row.item.product.name"
-            (click)="actions.consumeOne(row.item)"
+@if (android) {
+  <pv-android-dashboard />
+} @else {
+  <div class="dashboard">
+    <div class="cards">
+      @for (card of dashboard.cards(); track card.status) {
+        <button
+          type="button"
+          [class]="'card card--' + card.status"
+          (click)="dashboard.openStock(card.status)"
+        >
+          <span class="card__head">
+            <span class="card__label">{{ card.label }}<span class="visually-hidden">, </span></span>
+            <pv-icon [name]="icons[card.status]" />
+          </span>
+          <span class="card__count"
+            >{{ card.count }}<span class="visually-hidden"> {{ card.noun }}: </span></span
           >
-            Consume 1
-          </button>
+          <span class="card__names">{{ card.names }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="columns">
+      <section class="panel" aria-labelledby="attention-heading">
+        <div class="panel__head">
+          <h2 id="attention-heading">Due soon, overdue and expired</h2>
           <button
             type="button"
             pvButton="text"
-            class="attention__action"
-            title="Consume as spoiled"
-            [disabled]="!actions.consumeAvailability(row.item).enabled"
-            [attr.aria-label]="'Consume 1 of ' + row.item.product.name + ' as spoiled'"
-            (click)="actions.consumeOne(row.item, { spoiled: true })"
+            class="panel__link"
+            (click)="dashboard.openStock('attention')"
           >
-            Spoiled
+            Open in stock overview
           </button>
         </div>
-      } @empty {
-        <p class="panel__empty">Nothing here right now.</p>
-      }
-    </section>
+        @for (row of dashboard.attention(); track row.item.productId) {
+          <div class="attention">
+            <span class="attention__tile"><pv-icon name="stock" size="small" /></span>
+            <a class="attention__text" [routerLink]="['/stock', row.item.productId]">
+              <span class="attention__name">{{ row.item.product.name }}</span>
+              <span class="attention__meta">{{ amount(row.item) }} · {{ location(row.item) }}</span>
+            </a>
+            <pv-status-chip
+              class="attention__chip"
+              [status]="chip(row)"
+              [detail]="dashboard.statusDetail(row)"
+            />
+            <button
+              type="button"
+              pvButton="outlined"
+              class="attention__action"
+              [disabled]="!actions.consumeAvailability(row.item).enabled"
+              [attr.aria-label]="'Consume 1 of ' + row.item.product.name"
+              (click)="actions.consumeOne(row.item)"
+            >
+              Consume 1
+            </button>
+            <button
+              type="button"
+              pvButton="text"
+              class="attention__action"
+              title="Consume as spoiled"
+              [disabled]="!actions.consumeAvailability(row.item).enabled"
+              [attr.aria-label]="'Consume 1 of ' + row.item.product.name + ' as spoiled'"
+              (click)="actions.consumeOne(row.item, { spoiled: true })"
+            >
+              Spoiled
+            </button>
+          </div>
+        } @empty {
+          <p class="panel__empty">Nothing here right now.</p>
+        }
+      </section>
 
-    <div class="side">
-      <section class="panel" aria-labelledby="shopping-heading">
-        <div class="panel__head">
-          <h2 id="shopping-heading">Shopping list</h2>
-          <a pvButton="text" class="panel__link" routerLink="/shopping-list">Open</a>
-        </div>
-        @if (dashboard.shopping(); as shopping) {
-          <div class="shopping">
-            <span class="shopping__summary">
-              {{ shopping.pending }} {{ shopping.pending === 1 ? 'item' : 'items' }} to buy
-              @if (shopping.done > 0) {
-                · {{ shopping.done }} done
-              }
-            </span>
-            <div class="shopping__items">
-              @for (name of shopping.preview; track $index) {
-                <span class="shopping__item">{{ name }}</span>
+      <div class="side">
+        <section class="panel" aria-labelledby="shopping-heading">
+          <div class="panel__head">
+            <h2 id="shopping-heading">Shopping list</h2>
+            <a pvButton="text" class="panel__link" routerLink="/shopping-list">Open</a>
+          </div>
+          @if (dashboard.shopping(); as shopping) {
+            <div class="shopping">
+              <span class="shopping__summary">
+                {{ shopping.pending }} {{ shopping.pending === 1 ? 'item' : 'items' }} to buy
+                @if (shopping.done > 0) {
+                  · {{ shopping.done }} done
+                }
+              </span>
+              <div class="shopping__items">
+                @for (name of shopping.preview; track $index) {
+                  <span class="shopping__item">{{ name }}</span>
+                }
+              </div>
+            </div>
+          }
+        </section>
+
+        <section class="panel" aria-labelledby="journal-heading">
+          <div class="panel__head">
+            <h2 id="journal-heading">Stock journal</h2>
+            <a pvButton="text" class="panel__link" routerLink="/journal">View all</a>
+          </div>
+          @for (entry of dashboard.journal(); track entry.transactionId) {
+            <div class="journal">
+              <pv-icon name="journal" size="small" />
+              <span class="journal__text">
+                <span>{{ entry.title }}</span>
+                <span class="journal__meta">{{ entry.meta }}</span>
+              </span>
+              @if (entry.canUndo) {
+                <button
+                  type="button"
+                  pvButton="text"
+                  class="panel__link"
+                  [attr.aria-label]="'Undo ' + entry.title"
+                  (click)="dashboard.undo(entry)"
+                >
+                  Undo
+                </button>
+              } @else if (entry.undone) {
+                <span class="journal__undone">Undone</span>
               }
             </div>
-          </div>
-        }
-      </section>
-
-      <section class="panel" aria-labelledby="journal-heading">
-        <div class="panel__head">
-          <h2 id="journal-heading">Stock journal</h2>
-          <a pvButton="text" class="panel__link" routerLink="/journal">View all</a>
-        </div>
-        @for (entry of dashboard.journal(); track entry.transactionId) {
-          <div class="journal">
-            <pv-icon name="journal" size="small" />
-            <span class="journal__text">
-              <span>{{ entry.title }}</span>
-              <span class="journal__meta">{{ entry.meta }}</span>
-            </span>
-            @if (entry.canUndo) {
-              <button
-                type="button"
-                pvButton="text"
-                class="panel__link"
-                [attr.aria-label]="'Undo ' + entry.title"
-                (click)="dashboard.undo(entry)"
-              >
-                Undo
-              </button>
-            } @else if (entry.undone) {
-              <span class="journal__undone">Undone</span>
-            }
-          </div>
-        }
-      </section>
+          }
+        </section>
+      </div>
     </div>
   </div>
-</div>
+}

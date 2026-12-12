@@ -36,13 +36,17 @@ describe('journalEntries', () => {
     const entries = journalEntries(rows, names, NOW);
     expect(entries[0]).toEqual({
       transactionId: spoiled.transactionId,
+      kind: 'spoiled',
       productId: 5,
       title: 'Consume (spoiled) · 1 Pack of Frozen peas',
       meta: 'Today 12:01 · admin',
       undone: false,
       canUndo: true,
     });
-    expect(entries[1]?.title).toBe('Transfer · 1 Pack of Frozen peas');
+    expect(entries[1]).toMatchObject({
+      kind: 'transfer',
+      title: 'Transfer · 1 Pack of Frozen peas',
+    });
     expect(entries.filter((entry) => entry.canUndo)).toHaveLength(1);
     expect(entries.find((entry) => entry.productId === 3)?.title).toBe(
       'Purchase · 2 Pots of Greek yoghurt',

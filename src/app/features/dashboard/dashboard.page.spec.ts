@@ -82,10 +82,10 @@ describe('DashboardPage', () => {
   it('shows the four status cards with counts equal to /stock/volatile', () => {
     const cards = [...element.querySelectorAll('.card')];
     expect(cards.map((card) => card.textContent)).toEqual([
-      'Expired, 1: Milk',
-      'Overdue, 1: Bread',
-      'Due soon, 1: Greek yoghurt',
-      'Below min. stock, 1: Eggs',
+      'Expired, 1 product: Milk',
+      'Overdue, 1 product: Bread',
+      'Due soon, 1 product: Greek yoghurt',
+      'Below min. stock, 1 product: Eggs',
     ]);
   });
 
@@ -212,6 +212,6 @@ describe('DashboardPage without data', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('.panel__empty')?.textContent).toBe('Nothing here right now.');
     expect(element.querySelector('.shopping')).toBeNull();
-    expect(element.querySelector('.card--expired')?.textContent).toBe('Expired, 0: None');
+    expect(element.querySelector('.card--expired')?.textContent).toBe('Expired, 0 products: None');
   });
 });
