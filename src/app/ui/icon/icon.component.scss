@@ -1,0 +1,26 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  width: var(--pv-icon-medium);
+  height: var(--pv-icon-medium);
+}
+
+:host(.pv-icon--small) {
+  width: var(--pv-icon-small);
+  height: var(--pv-icon-small);
+}
+
+:host(.pv-icon--large) {
+  width: var(--pv-icon-large);
+  height: var(--pv-icon-large);
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

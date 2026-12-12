@@ -1,0 +1,17 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-3);
+  align-items: center;
+  padding: var(--pv-space-8) var(--pv-space-6);
+  color: var(--pv-color-on-surface-variant);
+  text-align: center;
+}
+
+.empty-state__message {
+  margin: 0;
+}
+
+.empty-state__actions:empty {
+  display: none;
+}

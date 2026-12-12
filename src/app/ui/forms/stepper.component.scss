@@ -1,0 +1,39 @@
+@use 'field';
+@include field.field;
+
+.stepper {
+  padding: 0;
+}
+
+.stepper__button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--pv-touch-target);
+  height: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.stepper__button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.stepper__button:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+  outline-offset: -2px;
+}
+
+.stepper__value {
+  flex: 1;
+  font-variant-numeric: var(--pv-font-numeric);
+  text-align: center;
+}
+
+:host-context([data-platform='android']) .stepper__value {
+  font-size: 18px;
+}

@@ -1,0 +1,52 @@
+:host {
+  display: inline-grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  overflow: hidden;
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-small);
+}
+
+:host-context([data-platform='android']) {
+  border-color: var(--pv-color-outline);
+  border-radius: var(--pv-radius-full);
+}
+
+.segment {
+  display: inline-flex;
+  gap: var(--pv-space-1);
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--pv-space-8) + var(--pv-space-1));
+  padding: 0 var(--pv-space-3);
+  border: 0;
+  background: none;
+  color: var(--pv-color-on-surface);
+  font: inherit;
+  font-size: var(--pv-type-item-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:host-context([data-platform='android']) .segment {
+  min-height: var(--pv-touch-target);
+}
+
+.segment + .segment {
+  border-left: 1px solid var(--pv-color-outline-variant);
+}
+
+.segment[aria-checked='true'] {
+  background: var(--pv-color-secondary-container);
+  color: var(--pv-color-on-secondary-container);
+}
+
+.segment:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+  outline-offset: -2px;
+}
+
+.segment:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

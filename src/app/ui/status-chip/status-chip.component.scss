@@ -1,0 +1,25 @@
+:host {
+  display: inline-flex;
+  gap: var(--pv-space-1);
+  align-items: center;
+  align-self: flex-start;
+  height: var(--pv-space-6);
+  padding: 0 var(--pv-space-2);
+  border-radius: var(--pv-radius-badge);
+  font-size: var(--pv-type-label-size);
+  font-weight: 600;
+  line-height: var(--pv-type-label-line);
+  white-space: nowrap;
+}
+
+.status-chip__icon {
+  width: var(--pv-icon-badge);
+  height: var(--pv-icon-badge);
+}
+
+@each $status in expired, overdue, due-soon, below-min {
+  :host(.status-chip--#{$status}) {
+    background: var(--pv-color-#{$status}-container);
+    color: var(--pv-color-on-#{$status}-container);
+  }
+}

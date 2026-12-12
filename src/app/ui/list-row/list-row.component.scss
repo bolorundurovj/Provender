@@ -1,0 +1,60 @@
+// Android board .li: 56-72 px rows, 16 px gaps, trailing Consume 1 and More actions.
+:host {
+  display: flex;
+  gap: var(--pv-space-2);
+  align-items: center;
+  min-height: var(--pv-row-max-android);
+  padding-right: var(--pv-space-2);
+}
+
+.list-row__main {
+  display: flex;
+  flex: 1;
+  gap: var(--pv-space-4);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--pv-row-min-android);
+  padding: var(--pv-space-2) 0 var(--pv-space-2) var(--pv-space-4);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.list-row__main:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+  outline-offset: -2px;
+}
+
+.list-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.list-row__title {
+  overflow: hidden;
+  font-size: var(--pv-type-item-size);
+  font-weight: var(--pv-type-item-weight);
+  line-height: var(--pv-type-item-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-row__supporting {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-supporting-size);
+  font-variant-numeric: var(--pv-font-numeric);
+  line-height: var(--pv-type-supporting-line);
+}
+
+.list-row__trailing {
+  display: flex;
+  flex: none;
+  gap: var(--pv-space-1);
+  align-items: center;
+}

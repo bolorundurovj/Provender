@@ -1,0 +1,77 @@
+// Web board .btn: 36 px high, 8 px radius. Android board .btn: 40 px high, full radius,
+// inside a 48 px touch target.
+:host {
+  position: relative;
+  display: inline-flex;
+  gap: var(--pv-space-2);
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: calc(var(--pv-space-8) + var(--pv-space-1));
+  padding: 0 calc(var(--pv-space-3) + 2px);
+  border: 1px solid transparent;
+  border-radius: var(--pv-radius-small);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--pv-type-item-size);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+:host-context([data-platform='android']) {
+  height: calc(var(--pv-space-8) + var(--pv-space-2));
+  padding: 0 var(--pv-space-6);
+  border-radius: var(--pv-radius-full);
+  font-size: 14px;
+}
+
+:host-context([data-platform='android'])::before {
+  position: absolute;
+  inset: calc((var(--pv-touch-target) - 100%) / -2) 0;
+  content: '';
+}
+
+:host:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+  outline-offset: 2px;
+}
+
+:host(.pv-button--filled) {
+  background: var(--pv-color-primary);
+  color: var(--pv-color-on-primary);
+}
+
+:host(.pv-button--tonal) {
+  background: var(--pv-color-secondary-container);
+  color: var(--pv-color-on-secondary-container);
+}
+
+:host(.pv-button--outlined) {
+  border-color: var(--pv-color-outline-variant);
+  background: var(--pv-color-surface-container-low);
+  color: var(--pv-color-on-surface);
+}
+
+:host(.pv-button--outlined:where([data-platform='android'] *)) {
+  border-color: var(--pv-color-outline);
+  background: none;
+  color: var(--pv-color-primary);
+}
+
+:host(.pv-button--text) {
+  padding: 0 var(--pv-space-3);
+  color: var(--pv-color-primary);
+}
+
+:host:disabled,
+:host[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+:host(:disabled:where([data-platform='android'] *)) {
+  opacity: 0.38;
+}

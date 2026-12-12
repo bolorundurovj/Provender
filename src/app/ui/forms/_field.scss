@@ -1,0 +1,73 @@
+// Web board .fld/.inp: 38 px, 8 px radius, outline-variant border, 13 px semibold label.
+// Android board .fld/.inp: 56 px, 4 px radius, outline border, 12 px label.
+@mixin field {
+  :host {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--pv-space-1) + 2px);
+  }
+
+  :host-context([data-platform='android']) {
+    gap: var(--pv-space-1);
+  }
+
+  .field__label {
+    font-size: var(--pv-type-supporting-size);
+    font-weight: 600;
+  }
+
+  :host-context([data-platform='android']) .field__label {
+    padding-left: var(--pv-space-1);
+    color: var(--pv-color-on-surface-variant);
+    font-size: var(--pv-type-label-size);
+    font-weight: 400;
+  }
+
+  .field__box {
+    display: flex;
+    gap: var(--pv-space-2);
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: calc(var(--pv-space-8) + 6px);
+    padding: 0 var(--pv-space-3);
+    border: 1px solid var(--pv-color-outline-variant);
+    border-radius: var(--pv-radius-small);
+    background: var(--pv-color-surface-container-low);
+    color: var(--pv-color-on-surface);
+    font: inherit;
+    font-size: var(--pv-type-item-size);
+  }
+
+  :host-context([data-platform='android']) .field__box {
+    height: calc(var(--pv-space-8) + var(--pv-space-6));
+    padding: 0 var(--pv-space-4);
+    border-color: var(--pv-color-outline);
+    border-radius: var(--pv-radius-field);
+    background: transparent;
+    font-size: 16px;
+  }
+
+  .field__box:focus-within {
+    outline: 2px solid var(--pv-color-primary);
+    outline-offset: -1px;
+  }
+
+  .field__box--invalid {
+    border-color: var(--pv-color-expired);
+  }
+
+  .field__hint {
+    color: var(--pv-color-on-surface-variant);
+    font-size: var(--pv-type-label-size);
+  }
+
+  .field__error {
+    color: var(--pv-color-expired);
+    font-size: var(--pv-type-label-size);
+  }
+
+  :host(.field--disabled) {
+    opacity: 0.4;
+  }
+}

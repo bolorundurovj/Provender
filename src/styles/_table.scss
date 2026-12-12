@@ -1,0 +1,43 @@
+// Web board .t: dense stock table, 44-52 px rows.
+.pv-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--pv-type-item-size);
+}
+
+.pv-table th,
+.pv-table td {
+  height: var(--pv-row-min-web);
+  padding: var(--pv-space-2) var(--pv-space-3);
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.pv-table thead th {
+  height: auto;
+  padding: calc(var(--pv-space-2) + 2px) var(--pv-space-3);
+  background: var(--pv-color-surface-container);
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-label-size);
+  font-weight: 600;
+}
+
+.pv-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.pv-table tbody tr:hover {
+  background: var(--pv-color-surface-container);
+}
+
+.pv-table .pv-table__numeric {
+  font-variant-numeric: var(--pv-font-numeric);
+  text-align: right;
+}
+
+.pv-table-scroll {
+  overflow-x: auto;
+}

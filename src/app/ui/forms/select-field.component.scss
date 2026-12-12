@@ -1,0 +1,12 @@
+@use 'field';
+@include field.field;
+
+.field__select {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
