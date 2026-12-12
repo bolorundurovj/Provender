@@ -40,7 +40,8 @@
     "testenv:up": "docker compose -f docker/test/compose.yaml up -d --wait",
     "testenv:down": "docker compose -f docker/test/compose.yaml down -v",
     "testenv:reset": "npm run testenv:down && npm run testenv:up && npm run testenv:seed",
-    "testenv:seed": "node scripts/testenv-seed.mjs"
+    "testenv:seed": "node scripts/testenv-seed.mjs",
+    "test:contract": "vitest run --config vitest.contract.config.mjs"
   },
   "dependencies": {
     "@angular/common": "22.3.3",
@@ -52,7 +53,8 @@
     "@capacitor/android": "9.1.1",
     "@capacitor/core": "9.1.1",
     "rxjs": "7.8.2",
-    "tslib": "2.9.1"
+    "tslib": "2.9.1",
+    "valibot": "1.5.0"
   },
   "devDependencies": {
     "@angular/build": "22.3.1",
