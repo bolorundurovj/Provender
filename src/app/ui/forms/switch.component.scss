@@ -72,3 +72,8 @@
   height: var(--pv-space-6);
   background: var(--pv-color-on-primary);
 }
+
+.switch--material {
+  display: flex;
+  min-height: var(--pv-touch-target);
+}

@@ -67,6 +67,10 @@
     font-size: var(--pv-type-label-size);
   }
 
+  .field--material {
+    width: 100%;
+  }
+
   :host(.field--disabled) {
     opacity: 0.4;
   }

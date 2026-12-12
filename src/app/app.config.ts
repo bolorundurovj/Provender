@@ -13,6 +13,8 @@ import { RedactingErrorHandler } from './core/logging/redacting-error-handler';
 import { NOTIFIER } from './core/notifications/notifier';
 import { ThemeService } from './core/theme/theme.service';
 import { provideHttp } from './platform/http/provide-http';
+import { UI_PLATFORM } from './platform/platform';
+import { MaterialSnackbarService } from './ui/overlay/material-snackbar.service';
 import { SnackbarService } from './ui/overlay/snackbar.service';
 
 export const appConfig: ApplicationConfig = {
@@ -22,7 +24,13 @@ export const appConfig: ApplicationConfig = {
     provideHttp(),
     { provide: CONNECTION_SOURCE, useExisting: CredentialStore },
     { provide: ErrorHandler, useClass: RedactingErrorHandler },
-    { provide: NOTIFIER, useExisting: SnackbarService },
+    {
+      provide: NOTIFIER,
+      useFactory: () =>
+        inject(UI_PLATFORM) === 'android'
+          ? inject(MaterialSnackbarService)
+          : inject(SnackbarService),
+    },
     provideAppInitializer(() => {
       inject(ThemeService);
     }),
