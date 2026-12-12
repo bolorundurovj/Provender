@@ -109,7 +109,7 @@ module.exports = defineConfig([
               message: 'features must not depend on platform shells.',
             },
             {
-              regex: '^\\.\\./\\.\\./[^/]+/',
+              regex: '^\\.\\./[^./][^/]*/',
               message: 'features must not import another feature; move shared code to core or ui.',
             },
           ],
