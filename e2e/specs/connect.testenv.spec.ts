@@ -3,9 +3,10 @@ import { expect, test } from '@playwright/test';
 
 // Needs `npm run testenv:reset`; the dev server proxies /api to the test Grocy, so the
 // app's own origin is the server address, as in a same-origin deployment.
-const { grocyApiKey } = JSON.parse(readFileSync('test/.testenv.json', 'utf8')) as {
-  grocyApiKey: string;
-};
+function testKey(): string {
+  const file = JSON.parse(readFileSync('test/.testenv.json', 'utf8')) as { grocyApiKey: string };
+  return file.grocyApiKey;
+}
 
 test.describe('connect to the test Grocy', { tag: '@testenv' }, () => {
   test('reports the real connection checks and saves', async ({ page, baseURL }) => {
@@ -18,7 +19,7 @@ test.describe('connect to the test Grocy', { tag: '@testenv' }, () => {
     await expect(checks).toContainText('API key rejected (401)');
     await expect(page.getByRole('button', { name: 'Save and continue' })).toBeDisabled();
 
-    await page.getByLabel('API key').fill(grocyApiKey);
+    await page.getByLabel('API key').fill(testKey());
     await page.getByRole('button', { name: 'Test connection' }).click();
     await expect(checks).toContainText('Grocy 4.7.1 found');
     await expect(checks).toContainText('API key accepted');
@@ -32,7 +33,7 @@ test.describe('connect to the test Grocy', { tag: '@testenv' }, () => {
   test('reports a server that cannot be reached', async ({ page }) => {
     await page.goto('/connect');
     await page.getByLabel('Server URL').fill('http://127.0.0.1:9');
-    await page.getByLabel('API key').fill(grocyApiKey);
+    await page.getByLabel('API key').fill(testKey());
     await page.getByRole('button', { name: 'Test connection' }).click();
     await expect(page.getByRole('status', { name: 'Connection test' })).toContainText(
       "Can't reach 127.0.0.1:9",

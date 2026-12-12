@@ -18,6 +18,7 @@ if (process.platform === 'win32') {
     'package.json',
     'package-lock.json',
     'angular.json',
+    'proxy.conf.json',
     'tsconfig.json',
     'tsconfig.app.json',
     'playwright.config.ts',
