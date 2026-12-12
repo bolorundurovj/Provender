@@ -33,6 +33,10 @@ export interface ApiRequest<T> {
   readonly onSlow?: () => void;
 }
 
+export interface ApiRequester {
+  request<T>(request: ApiRequest<T>): Promise<ApiResult<T>>;
+}
+
 export interface ApiClientOptions {
   readonly onSlowCountChange?: (count: number) => void;
 }
@@ -44,7 +48,7 @@ const barcodeBuddyEnvelopeSchema = v.object({
   result: v.object({ result: v.string(), http_code: v.number() }),
 });
 
-export class ApiClient {
+export class ApiClient implements ApiRequester {
   private slowCount = 0;
 
   constructor(

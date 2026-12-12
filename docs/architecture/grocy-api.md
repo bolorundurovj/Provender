@@ -78,6 +78,10 @@ Booking errors (all 400 with `error_message`):
 - Amount 0 or less: `Amount can't be <= 0`.
 - Undo of an unknown or already undone booking or transaction: `Booking does not exist or was already undone` or `This transaction was not found or already undone`.
 
+Undoing a consume puts the amount back as a new stock entry with a new `id` (the `stock_id` is kept), so entry lists can change shape after an undo (`test/contract/bookings.contract.test.ts`).
+
+The client wraps bookings in `sendBooking` (`src/app/api/grocy/bookings.ts`): when Grocy rejects a consume, open or transfer for insufficient stock it reads the product (or the amount at the location) and returns a typed `InsufficientStock` error with the available amount (R-TX-4).
+
 ### Shopping list
 
 | Method and path                                                                                 | Request                                                       | Response | Permission                | Fixture                            |

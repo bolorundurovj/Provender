@@ -7,6 +7,7 @@ import {
   type ProductDetails,
   type ProductSummary,
   type QuantityUnit,
+  type StockAtLocation,
   type StockEntry,
   type StockItem,
   type StockLogEntry,
@@ -265,5 +266,22 @@ export const externalProductSchema = v.pipe(
         quantityUnitStockId: p.qu_id_stock,
         imageUrl: p.__image_url,
       },
+  ),
+);
+
+export const stockLocationsSchema = v.array(
+  v.pipe(
+    v.object({
+      location_id: id,
+      location_name: v.string(),
+      amount: v.number(),
+      location_is_freezer: flag,
+    }),
+    v.transform((row): StockAtLocation => ({
+      locationId: row.location_id,
+      locationName: row.location_name,
+      amount: row.amount,
+      isFreezer: row.location_is_freezer,
+    })),
   ),
 );

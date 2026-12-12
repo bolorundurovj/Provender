@@ -117,4 +117,11 @@ export interface ExternalProduct {
   readonly imageUrl: string | null;
 }
 
+export interface StockAtLocation {
+  readonly locationId: number;
+  readonly locationName: string;
+  readonly amount: number;
+  readonly isFreezer: boolean;
+}
+
 export const NEVER_DUE_DATE = '2999-12-31';

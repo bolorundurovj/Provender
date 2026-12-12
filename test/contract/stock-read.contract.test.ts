@@ -110,8 +110,8 @@ describe('stock read contracts against the test Grocy', () => {
 
   it('GET /stock/products/{id}/entries returns entries with stock ids', async () => {
     const entries = await value(client, getProductEntries(idOf('Greek yoghurt')));
-    expect(entries).toHaveLength(1);
-    expect(entries[0]?.stockId).toMatch(/^[0-9a-f]+$/);
+    expect(entries.reduce((sum, entry) => sum + entry.amount, 0)).toBe(2);
+    expect(entries.every((entry) => /^[0-9a-f]+$/.test(entry.stockId))).toBe(true);
   });
 
   it('GET /stock/products/by-barcode/{barcode} finds a known barcode', async () => {
@@ -140,6 +140,6 @@ describe('stock read contracts against the test Grocy', () => {
     expect(all.map((row) => row.id)).toEqual([...all.map((row) => row.id)].sort((a, b) => b - a));
     const yoghurt = await value(client, getStockLog({ productId: idOf('Greek yoghurt') }));
     expect(yoghurt.every((row) => row.productId === idOf('Greek yoghurt'))).toBe(true);
-    expect(yoghurt[0]?.type).toBe('purchase');
+    expect(yoghurt.some((row) => row.type === 'purchase' && !row.undone)).toBe(true);
   });
 });

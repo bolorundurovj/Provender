@@ -2,6 +2,7 @@ import { type ApiRequest } from '../core/api-client';
 import {
   type ExternalProduct,
   type ProductDetails,
+  type StockAtLocation,
   type StockEntry,
   type StockItem,
   type StockLogEntry,
@@ -11,6 +12,7 @@ import {
   externalProductSchema,
   productDetailsSchema,
   stockEntriesSchema,
+  stockLocationsSchema,
   stockLogSchema,
   stockSchema,
   volatileStockSchema,
@@ -47,6 +49,15 @@ export function getProductEntries(productId: number): ApiRequest<readonly StockE
     method: 'GET',
     path: `stock/products/${String(productId)}/entries`,
     schema: stockEntriesSchema,
+  };
+}
+
+export function getProductLocations(productId: number): ApiRequest<readonly StockAtLocation[]> {
+  return {
+    service: 'grocy',
+    method: 'GET',
+    path: `stock/products/${String(productId)}/locations`,
+    schema: stockLocationsSchema,
   };
 }
 
