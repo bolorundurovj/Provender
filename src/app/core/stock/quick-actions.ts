@@ -40,11 +40,22 @@ export class QuickActions {
   }
 
   async consumeOne(item: StockItem, options: ConsumeOptions = {}): Promise<BookingState | null> {
+    return this.consume(item, item.product.quickConsumeAmount, this.consumeLabel(item), options);
+  }
+
+  async consumeAll(item: StockItem, options: ConsumeOptions = {}): Promise<BookingState | null> {
+    return this.consume(item, item.amount, 'Consume all', options);
+  }
+
+  private async consume(
+    item: StockItem,
+    amount: number,
+    label: string,
+    options: ConsumeOptions,
+  ): Promise<BookingState | null> {
     if (!this.consumeAvailability(item).enabled) {
       return null;
     }
-    const amount = item.product.quickConsumeAmount;
-    const label = this.consumeLabel(item);
     const outcome = await this.coordinator.book({
       command: bookingCommand('consume', item.productId, {
         amount,
@@ -56,7 +67,7 @@ export class QuickActions {
     if (outcome.status === 'duplicate') {
       return null;
     }
-    this.report(item, outcome, options);
+    this.report(item, outcome, options, label, amount);
     return outcome;
   }
 
@@ -104,7 +115,7 @@ export class QuickActions {
       void this.store.refreshProduct(item.productId);
       this.notifier.show({ message: `No unopened ${item.product.name} in stock` });
     } else {
-      this.report(item, outcome, {}, `Mark ${String(amount)} as opened`);
+      this.report(item, outcome, {}, `Mark ${String(amount)} as opened`, amount);
     }
     return outcome;
   }
@@ -113,11 +124,12 @@ export class QuickActions {
     item: StockItem,
     outcome: BookingState,
     options: ConsumeOptions,
-    label = this.consumeLabel(item),
+    label: string,
+    booked: number,
   ): void {
     const name = item.product.name;
     const unit = this.store.units().get(item.product.quantityUnitStockId);
-    const amount = formatAmount(item.product.quickConsumeAmount, unit);
+    const amount = formatAmount(booked, unit);
     switch (outcome.status) {
       case 'saved': {
         const transactionId = outcome.result.transactionId;

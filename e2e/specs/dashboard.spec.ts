@@ -51,10 +51,22 @@ test.describe('web dashboard', () => {
     }
   });
 
-  test('opens the stock overview filtered from a status card', async ({ page }) => {
-    await page.getByRole('button', { name: /^Expired\W+1/ }).click();
+  test('opens the status drawer from a card with the first action one click away', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: card('Expired', 'Milk') }).click();
+    const drawer = page.getByRole('dialog', { name: 'Expired' });
+    await expect(drawer.getByRole('button', { name: 'Consume (spoiled), Milk' })).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole('button', { name: card('Expired', 'Milk') })).toBeFocused();
+  });
+
+  test('opens the stock overview with every attention item', async ({ page }) => {
+    await page.getByRole('button', { name: 'Open in stock overview' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Stock overview' })).toBeVisible();
-    await expect(page.getByRole('rowheader')).toHaveText([/Milk/]);
+    await expect(page.getByRole('rowheader')).toHaveText([/Bread/, /Greek yoghurt/, /Milk/]);
   });
 
   test('has no serious accessibility violations', async ({ page }) => {
@@ -86,10 +98,25 @@ test.describe('Android dashboard', () => {
     await expect(page.getByRole('button', { name: /^Undo Purchase/ })).toHaveCount(1);
   });
 
-  test('opens the stock overview filtered from a status card', async ({ page }) => {
-    await page.getByRole('button', { name: card('Expired', 'Milk') }).click();
-    await expect(page).toHaveURL(/\/stock$/);
-    await expect(page.getByRole('rowheader')).toHaveText([/Milk/]);
+  test('opens the status sheet from a card and closes it with back', async ({ page }) => {
+    await page.getByRole('button', { name: card('Due soon', 'Greek yoghurt') }).click();
+    const sheet = page.getByRole('dialog', { name: 'Due soon' });
+    await expect(sheet.getByRole('button', { name: 'Consume 1, Greek yoghurt' })).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+    await page.goBack();
+    await expect(sheet).toBeHidden();
+  });
+
+  test('matches the a-status baselines', { tag: '@visual' }, async ({ page }) => {
+    await page.evaluate(() => document.fonts.ready);
+    const connected = page.locator('.snackbar__message', {
+      hasText: 'Connected to grocy.home.lan',
+    });
+    await expect(connected).toBeVisible();
+    await expect(connected).toBeHidden({ timeout: 10_000 });
+    await page.getByRole('button', { name: card('Due soon', 'Greek yoghurt') }).click();
+    await expect(page.getByRole('dialog', { name: 'Due soon' })).toBeVisible();
+    await expect(page).toHaveScreenshot('android-status.png', { animations: 'disabled' });
   });
 
   test('has no serious accessibility violations', async ({ page }) => {

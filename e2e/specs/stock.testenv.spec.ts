@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connect, grocyAmount, testEnvironmentKey } from '../support/grocy';
+import { connect, grocyAmount, shoppingListAmount, testEnvironmentKey } from '../support/grocy';
 import { interactionCount, startCountingInteractions } from '../support/interactions';
 
 const GREEK_YOGHURT = 3;
@@ -64,5 +64,24 @@ test.describe('dashboard bookings against the test Grocy', { tag: '@testenv' }, 
     await page.locator('.journal').first().getByRole('button', { name: /^Undo/ }).click();
     await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(before);
     await expect(page.locator('.journal').first()).toContainText('Undone');
+  });
+});
+
+test.describe('status drawer against the test Grocy', { tag: '@testenv' }, () => {
+  test('adds a below-min product to the shopping list and Undo removes it', async ({
+    page,
+    baseURL,
+  }) => {
+    const EGGS = 4;
+    await connect(page, baseURL ?? '', testEnvironmentKey());
+    const before = await shoppingListAmount(EGGS);
+    await page.getByRole('button', { name: /^Below min\. stock\W+1/ }).click();
+    const drawer = page.getByRole('dialog', { name: 'Below min. stock amount' });
+    await drawer.getByRole('button', { name: 'Add to shopping list, Eggs' }).click();
+    await expect(page.locator('pv-snackbar')).toContainText('of Eggs to the shopping list');
+    await expect(drawer.getByRole('button', { name: 'On the list, Eggs' })).toBeDisabled();
+    expect(await shoppingListAmount(EGGS)).toBeGreaterThan(before);
+    await page.locator('pv-snackbar').getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(() => shoppingListAmount(EGGS)).toBe(before);
   });
 });

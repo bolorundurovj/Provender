@@ -1,4 +1,4 @@
-import { formatAmount, relativeDue } from './format';
+import { formatAmount, formatDueDate, relativeDue } from './format';
 
 describe('formatAmount', () => {
   const pot = { name: 'Pot', namePlural: 'Pots' };
@@ -28,5 +28,14 @@ describe('relativeDue', () => {
     [null, ''],
   ])('describes %s', (date, text) => {
     expect(relativeDue(date, '2026-12-12')).toBe(text);
+  });
+});
+
+describe('formatDueDate', () => {
+  it('formats due dates near and far and missing ones', () => {
+    const today = new Date(2026, 11, 12);
+    expect(formatDueDate('2026-12-14', today)).toBe('Mon 14 Dec');
+    expect(formatDueDate('2027-06-01', today)).toBe('Jun 2027');
+    expect(formatDueDate(null, today)).toBe('—');
   });
 });

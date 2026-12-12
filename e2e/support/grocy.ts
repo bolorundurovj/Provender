@@ -58,3 +58,12 @@ export async function grocyAmount(productId: number): Promise<number> {
   const body = (await response.json()) as { stock_amount: number };
   return body.stock_amount;
 }
+
+export async function shoppingListAmount(productId: number): Promise<number> {
+  const response = await fetch(
+    `http://127.0.0.1:9283/api/objects/shopping_list?query%5B%5D=product_id%3D${String(productId)}`,
+    { headers: { 'GROCY-API-KEY': testEnvironmentKey() } },
+  );
+  const rows = (await response.json()) as { amount: number; done: number }[];
+  return rows.filter((row) => row.done === 0).reduce((sum, row) => sum + row.amount, 0);
+}

@@ -22,6 +22,7 @@ import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
 import { type Notification, NOTIFIER } from '../../core/notifications/notifier';
 import { QuickActions } from '../../core/stock/quick-actions';
 import { StockStore } from '../../core/stock/stock.store';
+import { OverlayService } from '../../ui/overlay/overlay.service';
 import { DashboardPage } from './dashboard.page';
 import { namesText } from './dashboard.store';
 
@@ -89,16 +90,19 @@ describe('DashboardPage', () => {
     ]);
   });
 
-  it('opens the stock overview filtered by the chosen card or all attention items', async () => {
+  it('opens the status drawer from a card and the stock overview for all attention items', async () => {
     const router = TestBed.inject(Router);
     element.querySelector<HTMLButtonElement>('.card--overdue')?.click();
     await settle();
-    expect(router.url).toBe('/stock');
-    expect(TestBed.inject(StockStore).filters().status).toBe('overdue');
+    const panel = document.querySelector('pv-overlay-panel');
+    expect(panel?.classList).toContain('panel--drawer');
+    expect(panel?.getAttribute('aria-label')).toBe('Overdue');
+    TestBed.inject(OverlayService).closeTop();
     [...element.querySelectorAll<HTMLButtonElement>('button')]
       .find((b) => b.textContent.includes('Open in stock overview'))
       ?.click();
     await settle();
+    expect(router.url).toBe('/stock');
     expect(TestBed.inject(StockStore).filters().status).toBe('attention');
   });
 

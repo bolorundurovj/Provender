@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import configFixture from '../../../../test/fixtures/grocy/4.7.1/system-config.json';
 import locationsFixture from '../../../../test/fixtures/grocy/4.7.1/objects-locations.json';
 import groupsFixture from '../../../../test/fixtures/grocy/4.7.1/objects-product-groups.json';
@@ -20,8 +20,8 @@ import { UI_PLATFORM } from '../../platform/platform';
 import { CLOCK } from '../../core/clock/clock';
 import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
 import { NOTIFIER } from '../../core/notifications/notifier';
-import { StockStore } from '../../core/stock/stock.store';
 import { ICONS } from '../../ui/icon/icons';
+import { OverlayService } from '../../ui/overlay/overlay.service';
 import { DashboardPage } from './dashboard.page';
 
 const json = (body: unknown): HttpOutcome => ({
@@ -94,11 +94,14 @@ describe('Android dashboard', () => {
     expect(cards.every((card) => !card.hasAttribute('aria-label'))).toBe(true);
   });
 
-  it('opens the stock overview filtered by the tapped card', async () => {
+  it('opens the status sheet for the tapped card', async () => {
     element.querySelector<HTMLButtonElement>('.card--dueSoon')?.click();
     await new Promise((resolve) => setTimeout(resolve));
-    expect(TestBed.inject(Router).url).toBe('/stock');
-    expect(TestBed.inject(StockStore).filters().status).toBe('dueSoon');
+    const panel = document.querySelector('pv-overlay-panel');
+    expect(panel?.classList).toContain('panel--sheet');
+    expect(panel?.getAttribute('aria-label')).toBe('Due soon');
+    expect(panel?.querySelector('.status__name')?.textContent).toBe('Greek yoghurt');
+    TestBed.inject(OverlayService).closeTop();
   });
 
   it('links the shopping list card with its summary', () => {

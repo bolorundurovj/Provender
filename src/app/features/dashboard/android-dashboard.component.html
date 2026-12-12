@@ -5,7 +5,7 @@
       <button
         type="button"
         [class]="'card card--' + card.status"
-        (click)="dashboard.openStock(card.status)"
+        (click)="openStatus(card.status, $event)"
       >
         <span class="card__head">
           <span class="card__label">{{ card.label }}<span class="visually-hidden">, </span></span>

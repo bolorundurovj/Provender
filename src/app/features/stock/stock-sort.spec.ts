@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import stockFixture from '../../../../test/fixtures/grocy/4.7.1/stock.json';
 import { getStock } from '../../api/grocy/stock';
 import { stockRows } from '../../core/stock/stock-selectors';
-import { DEFAULT_SORT, formatDueDate, formatMoney, nextSort, sortRows } from './stock-sort';
+import { DEFAULT_SORT, formatMoney, nextSort, sortRows } from './stock-sort';
 
 const rows = stockRows(
   v.parse(getStock().schema, stockFixture.response.body),
@@ -41,13 +41,6 @@ describe('stock sorting', () => {
     expect(descending).toEqual({ column: 'product', direction: 'descending' });
     expect(nextSort(descending, 'product').direction).toBe('ascending');
     expect(nextSort(descending, 'value')).toEqual({ column: 'value', direction: 'ascending' });
-  });
-
-  it('formats due dates near and far and missing ones', () => {
-    const today = new Date(2026, 11, 12);
-    expect(formatDueDate('2026-12-14', today)).toBe('Mon 14 Dec');
-    expect(formatDueDate('2027-06-01', today)).toBe('Jun 2027');
-    expect(formatDueDate(null, today)).toBe('—');
   });
 
   it('formats values in the Grocy currency with tabular-friendly digits', () => {

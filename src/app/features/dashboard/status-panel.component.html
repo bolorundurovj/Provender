@@ -1,0 +1,65 @@
+<div class="status">
+  <div class="status__head">
+    <div class="status__titles">
+      <h2 class="status__title">{{ title }}</h2>
+      <p class="status__sub">{{ subtitle() }}</p>
+    </div>
+    @if (!android) {
+      <button type="button" class="status__close" aria-label="Close" (click)="handle.close()">
+        <pv-icon name="close" size="small" />
+      </button>
+    }
+  </div>
+
+  <div class="status__rows">
+    @for (row of rows(); track row.productId) {
+      <div class="status__row">
+        <a
+          class="status__product"
+          [routerLink]="['/stock', row.productId]"
+          (click)="handle.close()"
+        >
+          <span class="status__tile"><pv-icon name="stock" /></span>
+          <span class="status__text">
+            <span class="status__name">{{ row.name }}</span>
+            <span class="status__amount">{{ row.amountText }}</span>
+            <span [class]="'status__detail status__detail--' + status">{{ row.detail }}</span>
+            @if (failure(row); as failure) {
+              <span class="status__failure">{{ failure }}</span>
+            }
+          </span>
+        </a>
+        <div class="status__actions">
+          @for (action of actions(row); track action.label) {
+            <button
+              type="button"
+              class="status__action"
+              [pvButton]="action.primary ? 'filled' : 'outlined'"
+              [disabled]="action.disabled"
+              [attr.aria-label]="action.label + ', ' + row.name"
+              (click)="action.run()"
+            >
+              {{ action.label }}
+            </button>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="status__empty">Nothing here right now.</p>
+    }
+  </div>
+
+  @if (bulk()) {
+    <div class="status__bulk">
+      <button
+        type="button"
+        pvButton
+        class="status__bulk-button"
+        [disabled]="!dashboard.online()"
+        (click)="addAll()"
+      >
+        Add all missing products to the shopping list
+      </button>
+    </div>
+  }
+</div>

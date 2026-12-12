@@ -1,0 +1,78 @@
+import * as v from 'valibot';
+import { type ApiRequest } from '../core/api-client';
+
+export const DEFAULT_SHOPPING_LIST = 1;
+
+export interface ShoppingListItem {
+  readonly id: number;
+  readonly productId: number | null;
+  readonly note: string | null;
+  readonly amount: number;
+  readonly listId: number;
+  readonly done: boolean;
+}
+
+const itemSchema = v.pipe(
+  v.object({
+    id: v.number(),
+    product_id: v.nullable(v.number()),
+    note: v.nullable(v.string()),
+    amount: v.number(),
+    shopping_list_id: v.number(),
+    done: v.picklist([0, 1]),
+  }),
+  v.transform((row): ShoppingListItem => ({
+    id: row.id,
+    productId: row.product_id,
+    note: row.note,
+    amount: row.amount,
+    listId: row.shopping_list_id,
+    done: row.done === 1,
+  })),
+);
+
+export function shoppingListItems(
+  listId = DEFAULT_SHOPPING_LIST,
+): ApiRequest<readonly ShoppingListItem[]> {
+  return {
+    service: 'grocy',
+    method: 'GET',
+    path: 'objects/shopping_list',
+    query: { 'query[]': [`shopping_list_id=${String(listId)}`] },
+    schema: v.array(itemSchema),
+  };
+}
+
+export function addProductToShoppingList(
+  productId: number,
+  amount: number,
+  listId = DEFAULT_SHOPPING_LIST,
+): ApiRequest<null> {
+  return {
+    service: 'grocy',
+    method: 'POST',
+    path: 'stock/shoppinglist/add-product',
+    body: {
+      type: 'json',
+      value: { product_id: productId, list_id: listId, product_amount: amount },
+    },
+    schema: v.null(),
+  };
+}
+
+export function removeProductFromShoppingList(
+  productId: number,
+  amount: number,
+  listId = DEFAULT_SHOPPING_LIST,
+): ApiRequest<null> {
+  return {
+    service: 'grocy',
+    method: 'POST',
+    path: 'stock/shoppinglist/remove-product',
+    body: {
+      type: 'json',
+      value: { product_id: productId, list_id: listId, product_amount: amount },
+    },
+    schema: v.null(),
+  };
+}

@@ -28,3 +28,14 @@ export function relativeDue(date: string | null, today: string): string {
   if (days === 1) return 'tomorrow';
   return days <= 14 ? `in ${String(days)} days` : '';
 }
+
+export function formatDueDate(date: string | null, today: Date): string {
+  if (!date) {
+    return '—';
+  }
+  const value = new Date(`${date}T00:00:00`);
+  const days = Math.abs(value.getTime() - today.getTime()) / 86_400_000;
+  return days > 120
+    ? value.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
+    : value.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+}

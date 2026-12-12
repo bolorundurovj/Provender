@@ -1,0 +1,191 @@
+// Web board STATUS DRAWER (20 px padding, 40 px tiles, 30 px buttons) and Android board
+// a-status bottom sheet (24 px title 400, 48 px tiles, 36 px buttons, full-width bulk button).
+.status {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.status__head {
+  display: flex;
+  gap: var(--pv-space-3);
+  align-items: flex-start;
+  padding: calc(var(--pv-space-4) + var(--pv-space-1)) calc(var(--pv-space-4) + var(--pv-space-1))
+    var(--pv-space-3);
+}
+
+.status__titles {
+  flex: 1;
+}
+
+.status__title {
+  margin: 0;
+  font-size: calc(var(--pv-space-4) + var(--pv-space-1));
+  font-weight: 600;
+}
+
+.status__sub {
+  margin: var(--pv-space-1) 0 0;
+  color: var(--pv-color-on-surface-variant);
+}
+
+.status__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--pv-space-8) + 2px);
+  height: calc(var(--pv-space-8) + 2px);
+  border: 0;
+  border-radius: var(--pv-radius-small);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.status__rows {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.status__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-2);
+  padding: var(--pv-space-3) calc(var(--pv-space-4) + var(--pv-space-1));
+  border-top: 1px solid var(--pv-color-outline-variant);
+}
+
+.status__product {
+  display: flex;
+  gap: var(--pv-space-3);
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.status__tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--pv-space-8) + var(--pv-space-2));
+  height: calc(var(--pv-space-8) + var(--pv-space-2));
+  border-radius: calc(var(--pv-radius-small) + 2px);
+  background: var(--pv-color-secondary-container);
+  color: var(--pv-color-on-secondary-container);
+}
+
+.status__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.status__name {
+  font-weight: 600;
+}
+
+.status__amount {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-supporting-size);
+  font-variant-numeric: var(--pv-font-numeric);
+}
+
+.status__detail,
+.status__failure {
+  font-size: var(--pv-type-label-size);
+  font-variant-numeric: var(--pv-font-numeric);
+  font-weight: 600;
+}
+
+@each $status,
+  $token in (expired: expired, overdue: overdue, dueSoon: due-soon, belowMin: below-min)
+{
+  .status__detail--#{$status} {
+    color: var(--pv-color-#{$token});
+  }
+}
+
+.status__failure {
+  color: var(--pv-color-expired);
+}
+
+.status__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--pv-space-1) + 2px);
+  padding-left: calc(var(--pv-space-8) * 1.625);
+}
+
+.status__action {
+  height: calc(var(--pv-space-8) - 2px);
+}
+
+.status__empty {
+  margin: 0;
+  padding: var(--pv-space-8);
+  color: var(--pv-color-on-surface-variant);
+  text-align: center;
+}
+
+.status__bulk {
+  padding: calc(var(--pv-space-3) + 2px) calc(var(--pv-space-4) + var(--pv-space-1));
+  border-top: 1px solid var(--pv-color-outline-variant);
+}
+
+.status__bulk-button {
+  width: 100%;
+}
+
+.status__product:focus-visible,
+.status__close:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+  outline-offset: 2px;
+}
+
+:host-context([data-platform='android']) {
+  .status__head {
+    padding: var(--pv-space-2) var(--pv-space-6);
+  }
+
+  .status__title {
+    font-size: var(--pv-space-6);
+    font-weight: 400;
+  }
+
+  .status__row {
+    padding: var(--pv-space-3) var(--pv-space-4) var(--pv-space-3) var(--pv-space-6);
+    border-top: 0;
+    border-bottom: 1px solid var(--pv-color-outline-variant);
+  }
+
+  .status__product {
+    gap: var(--pv-space-4);
+  }
+
+  .status__tile {
+    width: calc(var(--pv-space-8) + var(--pv-space-4));
+    height: calc(var(--pv-space-8) + var(--pv-space-4));
+    border-radius: var(--pv-radius-medium);
+  }
+
+  .status__name {
+    font-size: var(--pv-type-item-size);
+    font-weight: 400;
+  }
+
+  .status__actions {
+    gap: var(--pv-space-2);
+    padding-left: calc(var(--pv-space-8) * 2);
+  }
+
+  .status__bulk {
+    padding: var(--pv-space-4) var(--pv-space-6) 0;
+    border-top: 0;
+  }
+
+  .status__bulk-button {
+    height: var(--pv-touch-target);
+  }
+}

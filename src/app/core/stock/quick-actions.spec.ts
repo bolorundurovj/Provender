@@ -101,6 +101,13 @@ describe('QuickActions', () => {
     expect(notifications[0]?.message).toBe('Consumed 1 Pot of Greek yoghurt (spoiled)');
   });
 
+  it('consumes the whole stock amount as spoiled', async () => {
+    http.respond(...booked(), recordedOutcome(consumeFixture), detailsWith(0), json({}));
+    await actions.consumeAll(yoghurt, { spoiled: true });
+    expect(http.requests[2]?.body).toEqual({ type: 'json', value: { amount: 2, spoiled: true } });
+    expect(notifications[0]?.message).toBe('Consumed 2 Pots of Greek yoghurt (spoiled)');
+  });
+
   it('is disabled offline and when nothing is in stock, without sending anything', async () => {
     online.set(false);
     expect(actions.consumeAvailability(yoghurt)).toEqual({
