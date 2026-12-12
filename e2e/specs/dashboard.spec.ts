@@ -19,6 +19,7 @@ test.describe('web dashboard', () => {
     await connect(page, 'https://grocy.home.lan', 'recorded-key');
     await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
     await expect(page.getByText('Nothing here right now.')).toBeHidden();
+    await expect(page.getByText('No entries yet.')).toBeHidden();
   });
 
   test('shows status card counts from /stock/volatile', async ({ page }) => {
@@ -87,7 +88,7 @@ test.describe('Android dashboard', () => {
     await mockGrocy(page);
     await connect(page, 'https://grocy.home.lan', 'recorded-key', 'android');
     await expect(page.getByRole('heading', { level: 2, name: 'Stock', exact: true })).toBeVisible();
-    await expect(page.getByText('No bookings yet.')).toBeHidden();
+    await expect(page.getByText('No entries yet.')).toBeHidden();
   });
 
   test('reads each status card as count and names from /stock/volatile', async ({ page }) => {

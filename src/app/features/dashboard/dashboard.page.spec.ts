@@ -216,6 +216,7 @@ describe('DashboardPage without data', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('.panel__empty')?.textContent).toBe('Nothing here right now.');
     expect(element.querySelector('.shopping')).toBeNull();
+    expect(element.querySelector('.journal__empty')?.textContent).toBe('No entries yet.');
     expect(element.querySelector('.card--expired')?.textContent).toBe('Expired, 0 products: None');
   });
 });

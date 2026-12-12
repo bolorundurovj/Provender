@@ -155,7 +155,7 @@ describe('Android dashboard without data', () => {
     expect(element.querySelector('.card--belowMin')?.textContent).toBe(
       'Below min. stock, 0 products: None',
     );
-    expect(element.querySelector('.journal__empty')?.textContent).toBe('No bookings yet.');
+    expect(element.querySelector('.journal__empty')?.textContent).toBe('No entries yet.');
     expect(element.querySelector('.shopping')).toBeNull();
   });
 });
