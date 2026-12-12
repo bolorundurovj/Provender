@@ -24,3 +24,7 @@ All stock-changing actions go through `TransactionCoordinator` (`src/app/core/tr
 
 - A booking made on another device between the baseline read and the reconcile read can be mistaken for ours after a timeout; the window is a few seconds and the journal shows the truth.
 - Users without Grocy's STOCK_EDIT permission can book but not undo (see [Grocy API](grocy-api.md)); the undo failure is reported, not hidden.
+
+## Stock store (PROVE-31)
+
+`StockStore` (`src/app/core/stock`) is the single source of stock state for the dashboard, stock overview, product page and search. It loads `/stock`, `/stock/volatile` (with the user's due soon days, limited on the client because Grocy treats 0 as 5), product groups and locations; derives one status per product; filters by text, status and location; groups by product group. It refreshes on demand (pull to refresh), when the app returns to the foreground after 30 s, and for the affected product after every coordinator booking or undo, without reloading everything. `snapshot()` and `restore()` keep the last overview for offline reading (PROVE-26); restored data is marked stale and keeps its time.
