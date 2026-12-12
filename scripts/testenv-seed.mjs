@@ -7,6 +7,9 @@ export const CREDENTIALS_FILE = resolve('test/.testenv.json');
 const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
 const ADMIN = { username: 'admin', password: 'admin' };
 const KEY_DESCRIPTION = 'provender-test';
+export const DEFAULT_BARCODE_BUDDY_URL = 'http://127.0.0.1:9284';
+const BB_ADMIN = { username: 'admin', password: 'admin-test' };
+const BB_GROCY_API_URL = 'http://grocy/api/';
 const DAY_MS = 86_400_000;
 
 export function assertTestEnvironment(url) {
@@ -181,6 +184,73 @@ class GrocyClient {
   }
 }
 
+export function assertBarcodeBuddyTestEnvironment(url) {
+  const target = new URL(url);
+  if (
+    !LOCAL_HOSTS.has(target.hostname) ||
+    target.protocol !== 'http:' ||
+    target.port !== '9284' ||
+    target.pathname !== '/'
+  ) {
+    throw new Error(
+      `Refusing to configure ${url}: only the local test Barcode Buddy may be set up.`,
+    );
+  }
+}
+
+export function readBarcodeBuddyKeys(page) {
+  return [...page.matchAll(/showQrCode\('([A-Za-z0-9]+)'\)/g)].map((match) => match[1]);
+}
+
+class BarcodeBuddyClient {
+  constructor(baseUrl) {
+    this.baseUrl = baseUrl.replace(/\/$/, '');
+    this.cookies = new Map();
+  }
+
+  async request(path, body) {
+    const response = await fetch(`${this.baseUrl}/${path}`, {
+      method: body ? 'POST' : 'GET',
+      headers: { cookie: [...this.cookies].map(([name, value]) => `${name}=${value}`).join('; ') },
+      ...(body ? { body: new URLSearchParams(body) } : {}),
+      redirect: 'manual',
+    });
+    for (const cookie of response.headers.getSetCookie()) {
+      const [pair] = cookie.split(';');
+      const separator = pair.indexOf('=');
+      this.cookies.set(pair.slice(0, separator), pair.slice(separator + 1));
+    }
+    return response;
+  }
+
+  async setUp(grocyApiKey) {
+    await this.request('login.php');
+    const created = await this.request('login.php', {
+      button_create: '1',
+      username: BB_ADMIN.username,
+      password: BB_ADMIN.password,
+      password_r: BB_ADMIN.password,
+    });
+    if (created.status !== 302) {
+      throw new Error(`Barcode Buddy user creation failed with status ${String(created.status)}.`);
+    }
+    const setup = await this.request('setup.php', {
+      GROCY_API_URL: BB_GROCY_API_URL,
+      GROCY_API_KEY: grocyApiKey,
+    });
+    if (setup.status !== 302) {
+      throw new Error('Barcode Buddy could not connect to the test Grocy.');
+    }
+    await this.request('menu/apimanagement.php', { generate: '1' });
+    const page = await (await this.request('menu/apimanagement.php')).text();
+    const key = readBarcodeBuddyKeys(page).at(-1);
+    if (!key) {
+      throw new Error('Could not read the created Barcode Buddy API key.');
+    }
+    return key;
+  }
+}
+
 async function seed(client, plan) {
   const existing = await client.api('GET', 'objects/products');
   if (existing.length > 0) {
@@ -299,12 +369,20 @@ async function main() {
   await client.createApiKey();
   await seed(client, seedPlan());
   const state = await verify(client);
+  const barcodeBuddyUrl = process.env.TESTENV_BARCODE_BUDDY_URL ?? DEFAULT_BARCODE_BUDDY_URL;
+  assertBarcodeBuddyTestEnvironment(barcodeBuddyUrl);
+  const barcodeBuddyApiKey = await new BarcodeBuddyClient(barcodeBuddyUrl).setUp(client.apiKey);
   mkdirSync(dirname(CREDENTIALS_FILE), { recursive: true });
   writeFileSync(
     CREDENTIALS_FILE,
-    `${JSON.stringify({ grocyUrl: baseUrl, grocyApiKey: client.apiKey }, null, 2)}\n`,
+    `${JSON.stringify(
+      { grocyUrl: baseUrl, grocyApiKey: client.apiKey, barcodeBuddyUrl, barcodeBuddyApiKey },
+      null,
+      2,
+    )}\n`,
   );
   console.log('Seeded test Grocy:', JSON.stringify(state));
+  console.log('Connected test Barcode Buddy to Grocy.');
   console.log(`Test credentials written to ${CREDENTIALS_FILE} (git-ignored).`);
 }
 

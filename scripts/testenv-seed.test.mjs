@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { assertTestEnvironment, checkSeededStock, isoDate, seedPlan } from './testenv-seed.mjs';
+import {
+  assertBarcodeBuddyTestEnvironment,
+  assertTestEnvironment,
+  checkSeededStock,
+  isoDate,
+  readBarcodeBuddyKeys,
+  seedPlan,
+} from './testenv-seed.mjs';
 
 describe('test environment seed', () => {
   it.each(['http://127.0.0.1:9283', 'http://localhost:9283', 'http://[::1]:9283'])(
@@ -34,6 +41,33 @@ describe('test environment seed', () => {
     checkSeededStock(stock);
     expect(() => checkSeededStock({ ...stock, overdue: ['Bread'] })).toThrow(/overdue/);
     expect(() => checkSeededStock({ ...stock, expired: ['Bread'] })).toThrow(/expired/);
+  });
+
+  it.each(['http://127.0.0.1:9284', 'http://localhost:9284'])(
+    'sets up Barcode Buddy at %s',
+    (url) => {
+      expect(() => {
+        assertBarcodeBuddyTestEnvironment(url);
+      }).not.toThrow();
+    },
+  );
+
+  it.each([
+    'https://localhost:9284',
+    'http://bb.home.lan:9284',
+    'http://localhost:9283',
+    'http://localhost:9284/x',
+  ])('refuses to set up Barcode Buddy at %s', (url) => {
+    expect(() => {
+      assertBarcodeBuddyTestEnvironment(url);
+    }).toThrow(/Refusing to configure/);
+  });
+
+  it('reads Barcode Buddy keys from the API management page', () => {
+    const page =
+      '<button onclick="showQrCode(\'abc123\')"></button><button onclick="showQrCode(\'Zx9\')">';
+    expect(readBarcodeBuddyKeys(page)).toEqual(['abc123', 'Zx9']);
+    expect(readBarcodeBuddyKeys('<p>none</p>')).toEqual([]);
   });
 
   it('formats dates relative to today', () => {
