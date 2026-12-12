@@ -8,7 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { IS_NATIVE_PLATFORM } from '../../platform/platform';
+import { UI_PLATFORM } from '../../platform/platform';
 import { PREFERENCE_STORE } from '../../platform/storage/preference-store';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
@@ -50,7 +50,7 @@ export class ThemeService {
   });
 
   constructor() {
-    this.root.dataset['platform'] = inject(IS_NATIVE_PLATFORM) ? 'android' : 'web';
+    this.root.dataset['platform'] = inject(UI_PLATFORM);
     const listener = (event: Pick<MediaQueryListEvent, 'matches'>): void => {
       this.systemDark.set(event.matches);
     };
