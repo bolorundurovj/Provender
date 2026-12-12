@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { IconComponent } from '../../ui/icon/icon.component';
+import { LogoComponent } from '../../ui/logo/logo.component';
 import { SnackbarService } from '../../ui/overlay/snackbar.service';
 import { ConnectStore } from './connect.store';
 
@@ -9,7 +10,7 @@ export const SCAN_QR_ENABLED = false;
 
 @Component({
   selector: 'pv-connect-page',
-  imports: [ButtonComponent, IconComponent],
+  imports: [ButtonComponent, IconComponent, LogoComponent],
   templateUrl: './connect.page.html',
   styleUrl: './connect.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

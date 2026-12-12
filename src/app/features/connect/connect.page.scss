@@ -3,14 +3,7 @@
 // the result card, then Save and continue (56 px).
 
 .connect {
-  padding: var(--pv-space-6);
-}
-
-.connect__page-title {
-  margin: 0 0 var(--pv-space-6);
-  font-size: var(--pv-type-page-title-size);
-  font-weight: var(--pv-type-page-title-weight);
-  line-height: var(--pv-type-page-title-line);
+  padding: 0;
 }
 
 .connect__card {
@@ -131,31 +124,9 @@
   color: var(--pv-color-on-expired-container);
 }
 
-.logo__tile {
-  fill: var(--pv-brand-tile);
-}
-
-.logo__lid {
-  fill: var(--pv-brand-lid);
-}
-
-.logo__fill {
-  fill: var(--pv-brand-fill);
-}
-
-.logo__stroke {
-  stroke: var(--pv-brand-stroke);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 :host-context([data-platform='android']) {
   .connect {
     padding: var(--pv-space-2) var(--pv-space-6) calc(var(--pv-space-8) * 3.75);
-  }
-
-  .connect__page-title {
-    display: none;
   }
 
   .connect__card {

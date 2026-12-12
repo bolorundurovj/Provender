@@ -1,0 +1,27 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+}
+
+.logo__tile {
+  fill: var(--pv-brand-tile);
+}
+
+.logo__lid {
+  fill: var(--pv-brand-lid);
+}
+
+.logo__fill {
+  fill: var(--pv-brand-fill);
+}
+
+.logo__stroke {
+  stroke: var(--pv-brand-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
