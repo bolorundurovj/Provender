@@ -60,3 +60,9 @@ Built on the Angular CDK overlay, focus trap and live announcer (`src/app/ui/ove
 `src/app/shells/web` frames every web page (board w-dash): a 248 px sidebar with the logo, the connected Grocy host, a search button (Ctrl K placeholder until the command palette, PROVE-44), the navigation groups Stock, Household, Scanning and Administration (`src/app/shells/navigation.ts`), an update notice slot (`[pvUpdateNotice]`), the account menu (My account, Users and permissions, Settings, Sign out) and the Light/Dark/System switch. The page header shows the route `title` and projects `[pvPageActions]`. Below 820 px the sidebar becomes a menu drawer opened from a 56 px top bar; tables scroll horizontally inside `.pv-table-scroll`.
 
 Every navigation entry has a lazily loaded route; pages not built yet use `PlaceholderPage`. A skip link leads to `#main-content`. The drawer navigates with `replaceUrl` and closes when navigation ends, so Back returns to the previous page in one step.
+
+## Angular Material on Android
+
+`@angular/material` 22.3.0 provides the Material 3 components used in the Android shell. `src/styles/_material.scss` generates a Material theme with Roboto Flex and then points every colour role the boards define (primary, containers, surfaces, outlines, inverse, scrim, error) at the `--pv-color-*` tokens, so Material components follow Light, Dark and System and the Android surface palette. Roles the boards do not define come from Material's azure palette.
+
+On Android (`UI_PLATFORM`): `pv-text-field` and `pv-select-field` render outlined `mat-form-field`s, `pv-switch` renders `mat-slide-toggle`, and notifications use `MatSnackBar` (one at a time, 6 s, Undo once, polite). Buttons, chips, the navigation bar and the overlay panels keep the board styles; overlays stay on the CDK so Esc and system back close the top overlay first.
