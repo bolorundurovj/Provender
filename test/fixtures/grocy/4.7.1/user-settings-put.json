@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/user/settings/stock_due_soon_days",
+    "body": {
+      "value": 7
+    }
+  },
+  "response": {
+    "status": 204,
+    "body": null
+  }
+}

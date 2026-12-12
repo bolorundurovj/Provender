@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/api_keys"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "Entity does not exist or is not exposed"
+    }
+  }
+}

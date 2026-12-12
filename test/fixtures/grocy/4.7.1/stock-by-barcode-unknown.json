@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/stock/products/by-barcode/5201054017135"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "No product with barcode 5201054017135 found"
+    }
+  }
+}

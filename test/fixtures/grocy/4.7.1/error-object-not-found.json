@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/products/999"
+  },
+  "response": {
+    "status": 404,
+    "body": {
+      "error_message": "Object not found"
+    }
+  }
+}

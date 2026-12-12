@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/product_groups?query%5B%5D=name%3DProbe%20group%20renamed"
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "id": 4,
+        "name": "Probe group renamed",
+        "description": null,
+        "row_created_timestamp": "2026-12-12 12:02:08",
+        "active": 1
+      }
+    ]
+  }
+}

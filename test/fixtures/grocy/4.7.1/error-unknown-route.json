@@ -1,0 +1,10 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/no/such/route"
+  },
+  "response": {
+    "status": 200,
+    "body": null
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/product_groups/4"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "id": 4,
+      "name": "Probe group",
+      "description": null,
+      "row_created_timestamp": "2026-12-12 12:02:08",
+      "active": 1,
+      "userfields": null
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/stock/barcodes/external-lookup/0000000000017"
+  },
+  "response": {
+    "status": 200,
+    "body": null
+  }
+}

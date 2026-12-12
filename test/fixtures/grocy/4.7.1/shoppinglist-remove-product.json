@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/stock/shoppinglist/remove-product",
+    "body": {
+      "product_id": 5,
+      "list_id": 1,
+      "product_amount": 1
+    }
+  },
+  "response": {
+    "status": 204,
+    "body": null
+  }
+}

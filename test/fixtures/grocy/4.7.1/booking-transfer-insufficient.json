@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/stock/products/5/transfer",
+    "body": {
+      "amount": 50,
+      "location_id_from": 3,
+      "location_id_to": 2
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "Amount to be transferred cannot be > current stock amount at the source location"
+    }
+  }
+}

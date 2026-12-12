@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/user/settings/stock_due_soon_days"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "value": 5
+    }
+  }
+}

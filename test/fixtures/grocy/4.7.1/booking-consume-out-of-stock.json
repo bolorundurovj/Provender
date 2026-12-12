@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/stock/products/6/consume",
+    "body": {
+      "amount": 1
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "Amount to be consumed cannot be > current stock amount (if supplied, at the desired location)"
+    }
+  }
+}

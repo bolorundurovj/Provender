@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/stock/products/by-barcode/abc"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "No product with barcode abc found"
+    }
+  }
+}

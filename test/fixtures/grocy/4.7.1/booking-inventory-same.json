@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/stock/products/5/inventory",
+    "body": {
+      "new_amount": 3
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "The new amount cannot equal the current stock amount"
+    }
+  }
+}

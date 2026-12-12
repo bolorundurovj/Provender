@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/stock/barcodes/external-lookup/5201054017135"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "name": "Total 5%",
+      "location_id": 2,
+      "qu_id_purchase": 2,
+      "qu_id_stock": 2,
+      "__qu_factor_purchase_to_stock": 1,
+      "__barcode": "5201054017135",
+      "__image_url": "https://images.openfoodfacts.org/images/products/520/105/401/7135/front_en.28.400.jpg"
+    }
+  }
+}

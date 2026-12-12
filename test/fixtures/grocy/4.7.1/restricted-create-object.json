@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/objects/product_groups",
+    "body": {
+      "name": "Reader group"
+    }
+  },
+  "response": {
+    "status": 403,
+    "body": {
+      "error_message": "Permission missing: MASTER_DATA_EDIT",
+      "error_details": {
+        "stack_trace": "#0 /app/www/controllers/Api/GenericEntityApiController.php(34): Grocy\\Controllers\\Users\\User::CheckPermission()\n#1 /app/www/packages/slim/slim/Slim/Handlers/Strategies/RequestResponse.php(39): Grocy\\Controllers\\Api\\GenericEntityApiController->AddObject()\n#2 /app/www/packages/slim/slim/Slim/Routing/Route.php(362): Slim\\Handlers\\Strategies\\RequestResponse->__invoke()\n#3 /app/www/packages/slim/slim/Slim/MiddlewareDispatcher.php(73): Slim\\Routing\\Route->handle()\n#4 /app/www/middleware/CorsMiddleware.php(22): Slim\\MiddlewareDispatcher->handle()\n#5 /app/www/packages/slim/slim/Slim/MiddlewareDispatcher.php(283): Grocy\\Middleware\\CorsMiddleware->__invoke()\n#6 /app/www/middleware/JsonMiddleware.php(13): Psr\\Http\\Server\\RequestHandlerInterface@anonymous->handle()\n#7 /app/www/packages/slim/slim/Slim/MiddlewareDispatcher.php(283): Grocy\\Middleware\\JsonMiddleware->__invoke()\n#8 /app/www/packages/slim/slim/Slim/MiddlewareDispatcher.php(73): Psr\\Http\\Server\\RequestHandlerInterface@anonymous->handle()\n#9 /app/www/packages/slim/slim/Slim/Routing/Route.php(321): Slim\\MiddlewareDispatcher->handle()\n#10 /app/www/packages/slim/slim/Slim/Routing/RouteRunner.php(74): Slim\\Routing\\Route->run()\n#11 /app/www/middleware/LocaleMiddleware.php(16): Slim\\Routing\\RouteRunner->handle()\n#12 /app/www/packages/slim/slim/Slim/MiddlewareDispatcher.php(283): Grocy\\Middleware\\LocaleMiddleware->__invoke()\n#13 /app/www/middleware/Auth/BaseAuthMiddleware.php(65): Psr\\Http\\Server\\RequestHandlerInterface@anonymous->handle()\n#14 /app/www/packages/slim/slim/Slim/MiddlewareDispatcher.php(283): Grocy\\Middleware\\Auth\\BaseAuthMiddleware->__invoke()\n#15 /app/www/packages/slim/slim/Slim/Middleware/BodyParsingMiddleware.php(64): Psr\\Http\\Server\\RequestHandlerInterface@anonymous->handle()\n#16 /app/www/packages/slim/slim/Slim/MiddlewareDispatcher.php(129): Slim\\Middleware\\BodyParsingMiddleware->process()\n#17 /app/www/packages/slim/slim/Slim/Middleware/RoutingMiddleware.php(45): Psr\\Http\\Server\\RequestHandlerInterface@anonymous->handle()\n#18 /app/www/packages/slim/slim/Slim/MiddlewareDispatcher.php(129): Slim\\Middleware\\RoutingMiddleware->process()\n#19 /app/www/packages/slim/slim/Slim/Middleware/ErrorMiddleware.php(77): Psr\\Http\\Server\\RequestHandlerInterface@anonymous->handle()\n#20 /app/www/packages/slim/slim/Slim/MiddlewareDispatcher.php(129): Slim\\Middleware\\ErrorMiddleware->process()\n#21 /app/www/packages/slim/slim/Slim/MiddlewareDispatcher.php(73): Psr\\Http\\Server\\RequestHandlerInterface@anonymous->handle()\n#22 /app/www/packages/slim/slim/Slim/App.php(209): Slim\\MiddlewareDispatcher->handle()\n#23 /app/www/packages/slim/slim/Slim/App.php(193): Slim\\App->handle()\n#24 /app/www/app.php(127): Slim\\App->run()\n#25 /app/www/public/index.php(46): require_once('...')\n#26 {main}",
+        "file": "/app/www/controllers/Users/User.php",
+        "line": 59
+      }
+    }
+  }
+}

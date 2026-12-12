@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/users/2/permissions"
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "id": 3,
+        "permission_id": 16,
+        "user_id": 2
+      }
+    ]
+  }
+}

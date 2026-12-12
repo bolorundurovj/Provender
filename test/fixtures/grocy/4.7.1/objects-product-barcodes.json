@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/product_barcodes"
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "product_id": 1,
+        "barcode": "4008452011004",
+        "qu_id": 3,
+        "amount": null,
+        "shopping_location_id": null,
+        "last_price": null,
+        "row_created_timestamp": "2026-12-12 11:59:04",
+        "note": null
+      },
+      {
+        "id": 2,
+        "product_id": 4,
+        "barcode": "4006040000016",
+        "qu_id": 2,
+        "amount": null,
+        "shopping_location_id": null,
+        "last_price": null,
+        "row_created_timestamp": "2026-12-12 11:59:04",
+        "note": null
+      }
+    ]
+  }
+}

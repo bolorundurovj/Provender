@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/product_groups"
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "name": "Dairy",
+        "description": null,
+        "row_created_timestamp": "2026-12-12 11:59:04",
+        "active": 1
+      },
+      {
+        "id": 2,
+        "name": "Bakery",
+        "description": null,
+        "row_created_timestamp": "2026-12-12 11:59:04",
+        "active": 1
+      },
+      {
+        "id": 3,
+        "name": "Frozen",
+        "description": null,
+        "row_created_timestamp": "2026-12-12 11:59:04",
+        "active": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/objects/product_groups",
+    "body": {
+      "name": "Dairy"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: product_groups.name"
+    }
+  }
+}

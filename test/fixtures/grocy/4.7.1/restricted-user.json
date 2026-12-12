@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/user"
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "username": "reader",
+        "first_name": "Read",
+        "last_name": "Only",
+        "row_created_timestamp": "2026-12-12 12:01:43",
+        "display_name": "Read Only",
+        "picture_file_name": null
+      }
+    ]
+  }
+}

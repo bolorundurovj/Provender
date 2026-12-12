@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/stock/products/5/open",
+    "body": {
+      "amount": 50
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "Amount to be opened cannot be > current unopened stock amount"
+    }
+  }
+}

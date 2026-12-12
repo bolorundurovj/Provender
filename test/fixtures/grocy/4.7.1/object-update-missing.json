@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/objects/product_groups/99999",
+    "body": {
+      "name": "x"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "Object not found"
+    }
+  }
+}

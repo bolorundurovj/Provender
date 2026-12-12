@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/stock/products/999/consume",
+    "body": {
+      "amount": 1
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "Product does not exist or is inactive"
+    }
+  }
+}

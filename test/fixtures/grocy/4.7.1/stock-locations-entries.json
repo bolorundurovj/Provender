@@ -1,0 +1,71 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/stock/locations/2/entries"
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "product_id": 1,
+        "amount": 1,
+        "best_before_date": "2026-12-10",
+        "purchased_date": "2026-12-12",
+        "stock_id": "6b1d3708ae4d8",
+        "price": 1.5,
+        "open": 0,
+        "opened_date": null,
+        "row_created_timestamp": "2026-12-12 11:59:04",
+        "location_id": 2,
+        "shopping_location_id": 1,
+        "note": null
+      },
+      {
+        "id": 3,
+        "product_id": 3,
+        "amount": 1,
+        "best_before_date": "2026-12-14",
+        "purchased_date": "2026-12-12",
+        "stock_id": "6b1d3708d3ca5",
+        "price": 1.5,
+        "open": 0,
+        "opened_date": null,
+        "row_created_timestamp": "2026-12-12 11:59:04",
+        "location_id": 2,
+        "shopping_location_id": 1,
+        "note": null
+      },
+      {
+        "id": 4,
+        "product_id": 4,
+        "amount": 2,
+        "best_before_date": "2027-01-01",
+        "purchased_date": "2026-12-12",
+        "stock_id": "6b1d3708e68a9",
+        "price": 1.5,
+        "open": 0,
+        "opened_date": null,
+        "row_created_timestamp": "2026-12-12 11:59:04",
+        "location_id": 2,
+        "shopping_location_id": 1,
+        "note": null
+      },
+      {
+        "id": 11,
+        "product_id": 3,
+        "amount": 1,
+        "best_before_date": "2026-12-14",
+        "purchased_date": "2026-12-12",
+        "stock_id": "6b1d3708d3ca5",
+        "price": 1.5,
+        "open": 0,
+        "opened_date": null,
+        "row_created_timestamp": "2026-12-12 12:01:26",
+        "location_id": 2,
+        "shopping_location_id": 1,
+        "note": null
+      }
+    ]
+  }
+}

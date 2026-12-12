@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/stock/products/5/locations"
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "product_id": 5,
+        "amount": 3,
+        "location_id": 3,
+        "location_name": "Freezer",
+        "location_is_freezer": 1
+      }
+    ]
+  }
+}

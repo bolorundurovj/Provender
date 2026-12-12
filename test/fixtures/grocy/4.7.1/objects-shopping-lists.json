@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/shopping_lists"
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "name": "Shopping list",
+        "description": null,
+        "row_created_timestamp": "2026-12-12 11:59:02"
+      },
+      {
+        "id": 2,
+        "name": "Weekly shop",
+        "description": null,
+        "row_created_timestamp": "2026-12-12 11:59:04"
+      }
+    ]
+  }
+}

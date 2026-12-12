@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/stock/products/3/entries"
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "priority": -1,
+        "id": 3,
+        "product_id": 3,
+        "amount": 2,
+        "best_before_date": "2026-12-14",
+        "purchased_date": "2026-12-12",
+        "stock_id": "6b1d3708d3ca5",
+        "price": 1.5,
+        "open": 0,
+        "opened_date": null,
+        "row_created_timestamp": "2026-12-12 11:59:04",
+        "location_id": 2,
+        "shopping_location_id": 1,
+        "note": null
+      }
+    ]
+  }
+}

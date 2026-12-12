@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/stock/bookings/7/undo"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "Booking does not exist or was already undone"
+    }
+  }
+}

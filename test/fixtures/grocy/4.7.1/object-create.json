@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/objects/product_groups",
+    "body": {
+      "name": "Probe group"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "created_object_id": "4"
+    }
+  }
+}

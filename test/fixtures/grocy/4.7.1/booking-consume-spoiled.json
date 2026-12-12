@@ -1,0 +1,39 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/stock/products/5/consume",
+    "body": {
+      "amount": 1,
+      "spoiled": true
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "id": 8,
+        "product_id": 5,
+        "amount": -1,
+        "best_before_date": "2027-04-11",
+        "purchased_date": "2026-12-12",
+        "used_date": "2026-12-12",
+        "spoiled": 1,
+        "stock_id": "6b1d370906349",
+        "transaction_type": "consume",
+        "price": 1.5,
+        "undone": 0,
+        "undone_timestamp": null,
+        "opened_date": null,
+        "location_id": 3,
+        "recipe_id": null,
+        "correlation_id": null,
+        "transaction_id": "6b1d37965bfa9",
+        "stock_row_id": null,
+        "shopping_location_id": 1,
+        "user_id": 1,
+        "row_created_timestamp": "2026-12-12 12:01:26",
+        "note": null
+      }
+    ]
+  }
+}

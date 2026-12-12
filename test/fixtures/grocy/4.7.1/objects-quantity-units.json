@@ -1,0 +1,38 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/quantity_units"
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "name": "Piece",
+        "description": null,
+        "row_created_timestamp": "2026-12-12 11:59:02",
+        "name_plural": "Pieces",
+        "plural_forms": null,
+        "active": 1
+      },
+      {
+        "id": 3,
+        "name": "Pack",
+        "description": null,
+        "row_created_timestamp": "2026-12-12 11:59:02",
+        "name_plural": "Packs",
+        "plural_forms": null,
+        "active": 1
+      },
+      {
+        "id": 4,
+        "name": "Pot",
+        "description": null,
+        "row_created_timestamp": "2026-12-12 11:59:04",
+        "name_plural": "Pots",
+        "plural_forms": null,
+        "active": 1
+      }
+    ]
+  }
+}

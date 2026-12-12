@@ -1,0 +1,10 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/stock"
+  },
+  "response": {
+    "status": 401,
+    "body": null
+  }
+}

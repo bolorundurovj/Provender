@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/stock/transactions/6b1d379620733/undo"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "This transaction was not found or already undone"
+    }
+  }
+}

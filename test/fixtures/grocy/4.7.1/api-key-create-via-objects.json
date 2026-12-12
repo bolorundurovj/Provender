@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/objects/api_keys",
+    "body": {
+      "description": "probe"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "Entity does not exist or is not exposed"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/objects/products",
+    "body": {
+      "name": "Nameless"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "SQLSTATE[23000]: Integrity constraint violation: 19 NOT NULL constraint failed: products.location_id"
+    }
+  }
+}

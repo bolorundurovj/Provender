@@ -1,0 +1,35 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/locations"
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "name": "Fridge",
+        "description": null,
+        "row_created_timestamp": "2026-12-12 11:59:02",
+        "is_freezer": 0,
+        "active": 1
+      },
+      {
+        "id": 3,
+        "name": "Freezer",
+        "description": null,
+        "row_created_timestamp": "2026-12-12 11:59:04",
+        "is_freezer": 1,
+        "active": 1
+      },
+      {
+        "id": 4,
+        "name": "Pantry",
+        "description": null,
+        "row_created_timestamp": "2026-12-12 11:59:04",
+        "is_freezer": 0,
+        "active": 1
+      }
+    ]
+  }
+}

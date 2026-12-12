@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/user/settings/not_a_setting"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "value": null
+    }
+  }
+}

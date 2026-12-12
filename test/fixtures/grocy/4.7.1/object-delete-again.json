@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/api/objects/product_groups/4"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "Object not found"
+    }
+  }
+}

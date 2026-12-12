@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/objects/product_groups",
+    "body": {
+      "name": "X",
+      "nope": 1
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "SQLSTATE[HY000]: General error: 1 table product_groups has no column named nope"
+    }
+  }
+}

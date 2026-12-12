@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/stock/products/999"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error_message": "Product does not exist or is inactive"
+    }
+  }
+}

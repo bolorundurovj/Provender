@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/system/db-changed-time"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "changed_time": "2026-12-12 12:02:09"
+    }
+  }
+}

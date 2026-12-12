@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/stock/barcodes/external-lookup/3017620422003"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "name": "Nutella",
+      "location_id": 2,
+      "qu_id_purchase": 2,
+      "qu_id_stock": 2,
+      "__qu_factor_purchase_to_stock": 1,
+      "__barcode": "3017620422003",
+      "__image_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_en.879.400.jpg"
+    }
+  }
+}

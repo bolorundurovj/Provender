@@ -11,3 +11,5 @@ Summary of the accepted core decisions. Full decision records are kept in the pr
 - **Bookings.** Every stock change goes through one transaction coordinator: refresh before booking, show success only after Grocy confirms, undo, duplicate-submit guard, reconcile ambiguous outcomes before retrying.
 - **UI.** Angular Material (Material 3) on Android, Angular CDK with custom components on the web, both on the same design tokens.
 - **Toolchain.** Node 24, npm, Angular 22, TypeScript 6, Vitest, Playwright, GitHub Actions; default branch `master`.
+
+Detailed compatibility notes: [Grocy API](architecture/grocy-api.md).

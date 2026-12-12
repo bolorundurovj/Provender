@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/objects/product_groups/4",
+    "body": {
+      "name": "Probe group renamed"
+    }
+  },
+  "response": {
+    "status": 204,
+    "body": null
+  }
+}

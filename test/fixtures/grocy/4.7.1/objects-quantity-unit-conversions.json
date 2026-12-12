@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/quantity_unit_conversions"
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "from_qu_id": 3,
+        "to_qu_id": 2,
+        "factor": 6,
+        "product_id": null,
+        "row_created_timestamp": "2026-12-12 11:59:04"
+      },
+      {
+        "id": 2,
+        "from_qu_id": 2,
+        "to_qu_id": 3,
+        "factor": 0.16666666666666666,
+        "product_id": null,
+        "row_created_timestamp": "2026-12-12 11:59:04"
+      }
+    ]
+  }
+}

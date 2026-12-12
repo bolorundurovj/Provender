@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/users",
+    "body": {
+      "username": "reader",
+      "password": "<test-password>",
+      "first_name": "Read",
+      "last_name": "Only"
+    }
+  },
+  "response": {
+    "status": 204,
+    "body": null
+  }
+}
