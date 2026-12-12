@@ -1,0 +1,102 @@
+<main class="page">
+  <h1 class="page__title">Design tokens</h1>
+  <fieldset class="themes">
+    <legend>Theme</legend>
+    @for (preference of preferences; track preference) {
+      <label class="themes__option">
+        <input
+          type="radio"
+          name="theme"
+          [value]="preference"
+          [checked]="theme.preference() === preference"
+          (change)="theme.setPreference(preference)"
+        />
+        {{ preference }}
+      </label>
+    }
+  </fieldset>
+
+  <section aria-labelledby="colours">
+    <h2 id="colours" class="page__heading">Colour roles</h2>
+    <ul class="swatches">
+      @for (name of colors; track name) {
+        <li class="swatch">
+          <span [class]="'swatch__chip swatch__chip--' + name"></span>
+          <code>--pv-color-{{ name }}</code>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="statuses">
+    <h2 id="statuses" class="page__heading">Status colours</h2>
+    <ul class="swatches">
+      @for (name of statuses; track name) {
+        <li class="swatch">
+          <span [class]="'swatch__chip swatch__chip--' + name"></span>
+          <code>--pv-color-{{ name }}</code>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="type">
+    <h2 id="type" class="page__heading">Type roles</h2>
+    @for (role of typeRoles; track role) {
+      <p [class]="'type-sample type-sample--' + role">{{ role }} · Greek yoghurt 2 Pots</p>
+    }
+  </section>
+
+  <section aria-labelledby="shape">
+    <h2 id="shape" class="page__heading">Radius</h2>
+    <ul class="boxes">
+      @for (name of radii; track name) {
+        <li [class]="'box box--radius-' + name">
+          <code>{{ name }}</code>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="spacing">
+    <h2 id="spacing" class="page__heading">Spacing and sizes</h2>
+    <ul class="bars">
+      @for (name of spaces; track name) {
+        <li class="bar">
+          <span [class]="'bar__fill bar__fill--space-' + name"></span>
+          <code>--pv-space-{{ name }}</code>
+        </li>
+      }
+      @for (name of sizes; track name) {
+        <li class="bar">
+          <span [class]="'bar__fill bar__fill--' + name"></span>
+          <code>--pv-{{ name }}</code>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="elevation">
+    <h2 id="elevation" class="page__heading">Elevation</h2>
+    <ul class="boxes">
+      @for (level of elevations; track level) {
+        <li [class]="'box box--elevation-' + level">
+          <code>level {{ level }}</code>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="motion">
+    <h2 id="motion" class="page__heading">Motion and fonts</h2>
+    <ul class="list">
+      @for (name of motion; track name) {
+        <li>
+          <code>--pv-motion-{{ name }}</code>
+        </li>
+      }
+      <li><code>--pv-font-family</code></li>
+      <li><code>--pv-font-numeric</code></li>
+    </ul>
+  </section>
+</main>
