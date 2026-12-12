@@ -17,6 +17,8 @@ Not yet in CI, added by their tasks: contract and integration tests against the 
 
 ## Running CI jobs locally
 
+The security job runs `npm run check:licenses` to inventory declared licences and fail on missing or unknown declarations. Review licence terms when adding a dependency.
+
 Run a workflow job before pushing with [act](https://github.com/nektos/act) and Docker:
 
 ```sh
@@ -32,7 +34,7 @@ act push -j security -e push-event.json --env GITLEAKS_ENABLE_UPLOAD_ARTIFACT=fa
 ## Branch protection for `master` (apply in repository settings)
 
 - Require a pull request with 1 approval; dismiss stale approvals.
-- Require status checks: quality, unit, e2e, build-web, build-android, security.
+- Require the `Required CI gates` check. It evaluates quality, unit, e2e, build-web, build-android and security and fails if a prerequisite fails, is cancelled or is skipped.
 - Require branches to be up to date; require linear history.
 - Block force pushes and deletion.
 

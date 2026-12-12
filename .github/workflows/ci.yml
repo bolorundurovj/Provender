@@ -143,6 +143,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm audit --audit-level=high
+      - run: npm run check:licenses
       - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -150,3 +151,14 @@ jobs:
         if: github.event_name == 'pull_request'
         with:
           fail-on-severity: high
+
+  required:
+    name: Required CI gates
+    if: always()
+    needs: [quality, unit, e2e, build-web, build-android, security]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every job to succeed
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: jq -e 'length > 0 and all(.[]; . == "success")' <<< "$RESULTS"
