@@ -135,10 +135,15 @@ export class OverlayService {
     this.openCount.set(this.stack.length);
     entry.ref.dispose();
     entry.restoreFocus?.focus();
-    if (entry.historyEntry) {
+    const history = this.document.defaultView?.history;
+    if (entry.historyEntry && this.isOwnEntry(history?.state, id)) {
       this.ignoredPops += 1;
-      this.document.defaultView?.history.back();
+      history?.back();
     }
+  }
+
+  private isOwnEntry(state: unknown, id: number): boolean {
+    return typeof state === 'object' && state !== null && Reflect.get(state, HISTORY_KEY) === id;
   }
 
   private position(kind: OverlayKind, trigger: HTMLElement | null): PositionStrategy {
@@ -147,6 +152,8 @@ export class OverlayService {
       case 'drawer':
       case 'wide-drawer':
         return global.top('0').right('0');
+      case 'nav-drawer':
+        return global.top('0').left('0');
       case 'sheet':
         return global.bottom('0').centerHorizontally();
       case 'fullscreen':

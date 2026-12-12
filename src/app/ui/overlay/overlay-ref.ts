@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 
-export type OverlayKind = 'drawer' | 'wide-drawer' | 'sheet' | 'dialog' | 'fullscreen' | 'menu';
+export type OverlayKind =
+  'drawer' | 'wide-drawer' | 'nav-drawer' | 'sheet' | 'dialog' | 'fullscreen' | 'menu';
 
 export interface OverlayOptions<D> {
   readonly kind: OverlayKind;

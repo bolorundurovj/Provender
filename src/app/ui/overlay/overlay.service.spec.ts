@@ -106,6 +106,7 @@ describe('OverlayService', () => {
     const back = vi.spyOn(history, 'back');
     const first = open();
     const second = open('dialog');
+    history.replaceState({ pvOverlay: first.id }, '');
     window.dispatchEvent(new PopStateEvent('popstate'));
     expect(second.open).toBe(false);
     expect(first.open).toBe(true);
@@ -116,6 +117,15 @@ describe('OverlayService', () => {
     expect(service.count()).toBe(0);
     back.mockRestore();
     await first.closed;
+  });
+
+  it('does not undo a navigation made while the overlay was open', () => {
+    const back = vi.spyOn(history, 'back');
+    const handle = open('nav-drawer');
+    history.pushState({ navigationId: 2 }, '');
+    handle.close();
+    expect(back).not.toHaveBeenCalled();
+    back.mockRestore();
   });
 
   it('closes from the scrim and reports the top overlay through closeTop', () => {
@@ -148,8 +158,11 @@ describe('OverlayService', () => {
     expect(panels()).toHaveLength(1);
   });
 
-  it.each(['wide-drawer', 'sheet', 'fullscreen', 'dialog'] as const)('opens a %s panel', (kind) => {
-    open(kind);
-    expect(panels()[0]?.className).toContain(`panel--${kind}`);
-  });
+  it.each(['wide-drawer', 'nav-drawer', 'sheet', 'fullscreen', 'dialog'] as const)(
+    'opens a %s panel',
+    (kind) => {
+      open(kind);
+      expect(panels()[0]?.className).toContain(`panel--${kind}`);
+    },
+  );
 });

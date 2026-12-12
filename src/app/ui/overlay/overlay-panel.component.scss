@@ -24,6 +24,14 @@
   width: min(calc(var(--pv-space-8) * 21.25), 100vw);
 }
 
+:host(.panel--nav-drawer) {
+  width: min(calc(var(--pv-space-8) * 8.75), 85vw);
+  height: 100vh;
+  padding: var(--pv-space-3) var(--pv-space-2);
+  border-right: 1px solid var(--pv-color-outline-variant);
+  animation-name: panel-enter-left;
+}
+
 :host(.panel--dialog) {
   width: min(calc(var(--pv-space-8) * 13.75), calc(100vw - var(--pv-space-8)));
   padding: calc(var(--pv-space-4) + var(--pv-space-1));
@@ -80,6 +88,13 @@
   from {
     opacity: 0;
     transform: translateX(var(--pv-motion-enter-distance));
+  }
+}
+
+@keyframes panel-enter-left {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--pv-motion-enter-distance) * -1));
   }
 }
 
