@@ -3,9 +3,10 @@ import { expectNoSeriousA11yViolations } from '../support/a11y';
 import { interactionCount, startCountingInteractions } from '../support/interactions';
 
 test.describe('application shell', () => {
-  test('shows the product name', async ({ page }) => {
+  test('shows the shell with the page title', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('img', { name: 'Provender' }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Grocy server' })).toBeVisible();
+    await expect(page).toHaveTitle('Grocy server');
   });
 
   test('has no serious accessibility violations', async ({ page }) => {

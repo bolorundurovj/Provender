@@ -21,9 +21,11 @@ test.describe('UI primitives', () => {
   test('give every control a 48 dp touch target on Android', async ({ page }) => {
     await page.goto('/dev/components?platform=android');
     await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible();
-    const targets = page.locator(
-      '.pv-button:not(:disabled), .pv-chip, pv-stepper button:not(:disabled), pv-switch button, pv-segmented button',
-    );
+    const targets = page
+      .locator('#main-content')
+      .locator(
+        '.pv-button:not(:disabled), .pv-chip, pv-stepper button:not(:disabled), pv-switch button, pv-segmented button',
+      );
     const count = await targets.count();
     expect(count).toBeGreaterThan(10);
     const small: string[] = [];
