@@ -1,0 +1,91 @@
+// Web board: drawers 480 px (wide 680 px) from the right, confirm and menus 12-14 px radius.
+// Android board: bottom sheet with 28 px top corners and drag handle, basic dialog 28 px,
+// full-screen dialog on the page background.
+:host {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: 100%;
+  overflow-y: auto;
+  outline: none;
+  background: var(--pv-color-surface-container-low);
+  color: var(--pv-color-on-surface);
+  animation: panel-enter-right var(--pv-motion-enter-duration) var(--pv-motion-enter-easing);
+}
+
+:host(.panel--drawer),
+:host(.panel--wide-drawer) {
+  width: min(calc(var(--pv-space-8) * 15), 100vw);
+  height: 100vh;
+  border-left: 1px solid var(--pv-color-outline-variant);
+}
+
+:host(.panel--wide-drawer) {
+  width: min(calc(var(--pv-space-8) * 21.25), 100vw);
+}
+
+:host(.panel--dialog) {
+  width: min(calc(var(--pv-space-8) * 13.75), calc(100vw - var(--pv-space-8)));
+  padding: calc(var(--pv-space-4) + var(--pv-space-1));
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: calc(var(--pv-radius-medium) + 2px);
+  box-shadow: var(--pv-elevation-5);
+  animation-name: panel-enter-up;
+}
+
+:host(.panel--menu) {
+  min-width: calc(var(--pv-space-8) * 7);
+  padding: var(--pv-space-1) 0;
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-medium);
+  box-shadow: var(--pv-elevation-3);
+  animation-name: panel-enter-up;
+}
+
+:host-context([data-platform='android']):host(.panel--dialog) {
+  width: calc(100vw - var(--pv-space-6) * 2);
+  padding: var(--pv-space-6);
+  border: 0;
+  border-radius: var(--pv-radius-extra-large);
+  background: var(--pv-color-surface-container-high);
+  box-shadow: var(--pv-elevation-3);
+}
+
+:host(.panel--sheet) {
+  width: 100vw;
+  max-height: 88vh;
+  padding-bottom: var(--pv-space-6);
+  border-radius: var(--pv-radius-extra-large) var(--pv-radius-extra-large) 0 0;
+  animation-name: panel-enter-up;
+}
+
+:host(.panel--fullscreen) {
+  width: 100vw;
+  height: 100vh;
+  background: var(--pv-color-background);
+  animation-name: panel-enter-up;
+}
+
+.panel__handle {
+  align-self: center;
+  width: var(--pv-space-8);
+  height: var(--pv-space-1);
+  margin: var(--pv-space-4) 0 var(--pv-space-2);
+  border-radius: 2px;
+  background: var(--pv-color-on-surface-variant);
+  opacity: 0.4;
+}
+
+@keyframes panel-enter-right {
+  from {
+    opacity: 0;
+    transform: translateX(var(--pv-motion-enter-distance));
+  }
+}
+
+@keyframes panel-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--pv-motion-enter-distance));
+  }
+}

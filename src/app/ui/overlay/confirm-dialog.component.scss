@@ -1,0 +1,32 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-3);
+}
+
+.confirm__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+:host-context([data-platform='android']) .confirm__title {
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.confirm__body {
+  margin: 0;
+  color: var(--pv-color-on-surface-variant);
+}
+
+.confirm__actions {
+  display: flex;
+  gap: var(--pv-space-2);
+  justify-content: flex-end;
+}
+
+.confirm__destructive.confirm__destructive {
+  background: var(--pv-color-expired);
+  color: var(--pv-color-surface-container-lowest);
+}

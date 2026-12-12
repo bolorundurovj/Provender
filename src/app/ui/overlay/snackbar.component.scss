@@ -1,0 +1,56 @@
+// Web board toast: centred, up to 520 px, 10 px radius. Android board snackbar: 16 px from
+// the edges, 4 px radius. Both on the inverse surface with an inverse-primary action.
+:host {
+  display: flex;
+  gap: var(--pv-space-2);
+  align-items: center;
+  box-sizing: border-box;
+  width: min(calc(var(--pv-space-8) * 16.25), calc(100vw - var(--pv-space-8)));
+  min-height: var(--pv-touch-target);
+  margin-bottom: var(--pv-space-6);
+  padding: var(--pv-space-1) var(--pv-space-2) var(--pv-space-1) var(--pv-space-4);
+  border-radius: calc(var(--pv-radius-small) + 2px);
+  background: var(--pv-color-inverse-surface);
+  color: var(--pv-color-inverse-on-surface);
+  box-shadow: var(--pv-elevation-3);
+  animation: snackbar-enter var(--pv-motion-enter-duration) var(--pv-motion-enter-easing);
+}
+
+:host-context([data-platform='android']) {
+  width: calc(100vw - var(--pv-space-8));
+  margin-bottom: var(--pv-space-4);
+  border-radius: var(--pv-radius-field);
+}
+
+.snackbar__message {
+  flex: 1;
+  padding: calc(var(--pv-space-2) + 2px) 0;
+  font-size: var(--pv-type-item-size);
+}
+
+.snackbar__action {
+  min-height: calc(var(--pv-space-8) + 2px);
+  padding: 0 var(--pv-space-3);
+  border: 0;
+  background: none;
+  color: var(--pv-color-inverse-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+:host-context([data-platform='android']) .snackbar__action {
+  min-height: var(--pv-touch-target);
+}
+
+.snackbar__action:focus-visible {
+  outline: 2px solid var(--pv-color-inverse-primary);
+  outline-offset: 2px;
+}
+
+@keyframes snackbar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--pv-motion-enter-distance));
+  }
+}
