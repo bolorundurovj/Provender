@@ -57,3 +57,5 @@ export const MOTION_TOKENS = [
   'enter-distance',
   'spin-duration',
 ] as const;
+
+export const BRAND_TOKENS = ['tile', 'lid', 'fill', 'stroke'] as const;

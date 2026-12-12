@@ -175,11 +175,12 @@ describe('design tokens', () => {
         );
       if (group === 'type') return page.includes(tail.replace(/-(size|line|weight)$/, ''));
       if (['radius', 'elevation', 'space'].includes(group)) return page.includes(tail);
+      if (group === 'brand') return html.includes('--pv-brand-{{ name }}');
       if (group === 'motion') return html.includes(`--pv-motion-{{ name }}`);
       return page.includes(name);
     };
     expect([...declared].filter((token) => !shown(token))).toEqual([]);
-    expect(declared.size).toBe(82);
+    expect(declared.size).toBe(86);
   });
 
   it('parses colour blocks of the Android and Web boards', () => {

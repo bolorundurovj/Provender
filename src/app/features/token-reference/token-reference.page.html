@@ -28,6 +28,18 @@
     </ul>
   </section>
 
+  <section aria-labelledby="brand">
+    <h2 id="brand" class="page__heading">Brand</h2>
+    <ul class="swatches">
+      @for (name of brand; track name) {
+        <li class="swatch">
+          <span [class]="'swatch__chip swatch__chip--brand-' + name"></span>
+          <code>--pv-brand-{{ name }}</code>
+        </li>
+      }
+    </ul>
+  </section>
+
   <section aria-labelledby="statuses">
     <h2 id="statuses" class="page__heading">Status colours</h2>
     <ul class="swatches">

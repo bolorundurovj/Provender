@@ -3,7 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { expectNoSeriousA11yViolations } from '../../../testing/axe';
 import { routes } from '../../app.routes';
 import { THEME_PREFERENCE_KEY } from '../../core/theme/theme.service';
-import { COLOR_TOKENS, STATUS_TOKENS } from './token-names';
+import { BRAND_TOKENS, COLOR_TOKENS, STATUS_TOKENS } from './token-names';
 import { TokenReferencePage } from './token-reference.page';
 
 describe('TokenReferencePage', () => {
@@ -21,7 +21,9 @@ describe('TokenReferencePage', () => {
   it('renders a swatch for every colour role and status colour', async () => {
     const element = await render();
     const chips = [...element.querySelectorAll('.swatch__chip')].map((chip) => chip.className);
-    expect(chips).toHaveLength(COLOR_TOKENS.length + STATUS_TOKENS.length * 3);
+    expect(chips).toHaveLength(
+      COLOR_TOKENS.length + BRAND_TOKENS.length + STATUS_TOKENS.length * 3,
+    );
     expect(chips).toContain('swatch__chip swatch__chip--primary');
     expect(chips).toContain('swatch__chip swatch__chip--on-due-soon-container');
   });

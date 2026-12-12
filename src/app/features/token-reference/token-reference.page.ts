@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { type ThemePreference, ThemeService } from '../../core/theme/theme.service';
 import {
+  BRAND_TOKENS,
   COLOR_TOKENS,
   ELEVATION_TOKENS,
   MOTION_TOKENS,
@@ -21,6 +22,7 @@ export class TokenReferencePage {
   protected readonly theme = inject(ThemeService);
   protected readonly preferences: readonly ThemePreference[] = ['light', 'dark', 'system'];
   protected readonly colors = COLOR_TOKENS;
+  protected readonly brand = BRAND_TOKENS;
   protected readonly statuses = STATUS_TOKENS.flatMap((status) => [
     status,
     `${status}-container`,

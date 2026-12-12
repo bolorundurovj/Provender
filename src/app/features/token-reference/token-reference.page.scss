@@ -148,3 +148,9 @@ $statuses: expired, overdue, due-soon, below-min, in-stock;
     width: var(--pv-#{$size});
   }
 }
+
+@each $name in tile, lid, fill, stroke {
+  .swatch__chip--brand-#{$name} {
+    background: var(--pv-brand-#{$name});
+  }
+}
