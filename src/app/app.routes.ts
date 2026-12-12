@@ -8,4 +8,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/token-reference/token-reference.page').then((m) => m.TokenReferencePage),
   },
+  {
+    path: 'dev/components',
+    canMatch: [() => isDevMode()],
+    loadComponent: () =>
+      import('./features/component-gallery/component-gallery.page').then(
+        (m) => m.ComponentGalleryPage,
+      ),
+  },
 ];

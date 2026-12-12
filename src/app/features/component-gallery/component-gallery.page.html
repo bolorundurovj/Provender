@@ -1,0 +1,87 @@
+<main class="gallery">
+  <h1 class="gallery__title">Components</h1>
+
+  <section class="gallery__row" aria-label="Buttons">
+    <button type="button" pvButton="filled">Purchase</button>
+    <button type="button" pvButton="tonal">Consume</button>
+    <button type="button" pvButton="outlined">Transfer</button>
+    <button type="button" pvButton="text">Track</button>
+    <button type="button" pvButton="filled" disabled>Disabled</button>
+  </section>
+
+  <section class="gallery__row" aria-label="Chips">
+    <button
+      type="button"
+      pvChip
+      [selected]="chips().expired"
+      [count]="1"
+      (click)="toggle('expired')"
+    >
+      Expired
+    </button>
+    <button
+      type="button"
+      pvChip
+      [selected]="chips().overdue"
+      [count]="2"
+      (click)="toggle('overdue')"
+    >
+      Overdue
+    </button>
+  </section>
+
+  <section class="gallery__row" aria-label="Status chips">
+    <pv-status-chip status="expired" detail="2 days ago" />
+    <pv-status-chip status="overdue" detail="yesterday" />
+    <pv-status-chip status="dueSoon" detail="tomorrow" />
+    <pv-status-chip status="belowMin" detail="2 of 6" />
+  </section>
+
+  <section aria-label="List row" class="gallery__surface">
+    <pv-list-row title="Greek yoghurt" supporting="2 Pots · Fridge">
+      <pv-icon pvLeading name="stock" class="gallery__picture" />
+      <pv-status-chip status="dueSoon" detail="tomorrow" />
+      <button type="button" pvTrailing pvButton="tonal">Consume 1</button>
+    </pv-list-row>
+  </section>
+
+  <section aria-label="Table" class="gallery__surface pv-table-scroll">
+    <table class="pv-table">
+      <thead>
+        <tr>
+          <th scope="col">Product</th>
+          <th scope="col">Amount</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Milk</th>
+          <td class="pv-table__numeric">1 Pack</td>
+          <td><pv-status-chip status="expired" /></td>
+        </tr>
+        <tr>
+          <th scope="row">Eggs</th>
+          <td class="pv-table__numeric">2 Pieces</td>
+          <td><pv-status-chip status="belowMin" detail="2 of 6" /></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="gallery__fields" aria-label="Fields">
+    <pv-text-field label="Server URL" type="url" hint="Include http or https" [formControl]="url" />
+    <pv-select-field label="Location" [options]="locations" [formControl]="location" />
+    <pv-stepper label="amount" unit="Pots" [formControl]="amount" />
+    <pv-switch
+      label="Spoiled"
+      supporting="Records the amount as wasted in the stock journal"
+      [formControl]="spoiled"
+    />
+    <pv-segmented label="View" [options]="views" [formControl]="view" />
+  </section>
+
+  <section aria-label="Empty state" class="gallery__surface">
+    <pv-empty-state message="No products match these filters." icon="search" />
+  </section>
+</main>
