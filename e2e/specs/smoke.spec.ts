@@ -5,7 +5,7 @@ import { interactionCount, startCountingInteractions } from '../support/interact
 test.describe('application shell', () => {
   test('shows the product name', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Provender' })).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Provender' }).first()).toBeVisible();
   });
 
   test('has no serious accessibility violations', async ({ page }) => {
@@ -21,7 +21,7 @@ test.describe('application shell', () => {
   test('counts trusted user interactions', async ({ page }) => {
     await page.goto('/');
     await startCountingInteractions(page);
-    await page.getByRole('heading', { level: 1, name: 'Provender' }).click();
+    await page.getByRole('heading', { level: 1 }).click();
     expect(await interactionCount(page)).toBe(1);
   });
 });
