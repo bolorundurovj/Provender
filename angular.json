@@ -96,7 +96,8 @@
               "*.config.{ts,mjs,js}",
               "eslint.config.js",
               "playwright.config.ts",
-              "capacitor.config.ts"
+              "capacitor.config.ts",
+              "test/**/*.ts"
             ]
           }
         }
