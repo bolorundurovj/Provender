@@ -1,0 +1,56 @@
+import { readFileSync } from 'node:fs';
+import { expect, type Page } from '@playwright/test';
+
+export function fixture(name: string): unknown {
+  const file = JSON.parse(readFileSync(`test/fixtures/grocy/4.7.1/${name}.json`, 'utf8')) as {
+    response: { body: unknown };
+  };
+  return file.response.body;
+}
+
+const ROUTES: Readonly<Record<string, string>> = {
+  'system/info': 'system-info',
+  'system/config': 'system-config',
+  user: 'user',
+  'user/settings/stock_due_soon_days': 'user-setting-due-soon-days',
+  stock: 'stock',
+  'stock/volatile': 'stock-volatile',
+  'objects/product_groups': 'objects-product-groups',
+  'objects/locations': 'objects-locations',
+  'objects/quantity_units': 'objects-quantity-units',
+};
+
+export async function mockGrocy(page: Page): Promise<void> {
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace(/^\/api\//, '');
+    const name = ROUTES[path];
+    await (name ? route.fulfill({ json: fixture(name) }) : route.fallback());
+  });
+}
+
+export async function connect(
+  page: Page,
+  serverUrl: string,
+  apiKey: string,
+  platform: 'web' | 'android' = 'web',
+): Promise<void> {
+  await page.goto(`/connect${platform === 'android' ? '?platform=android' : ''}`);
+  await page.getByLabel('Server URL').fill(serverUrl);
+  await page.getByLabel('API key').fill(apiKey);
+  await page.getByRole('button', { name: 'Test connection' }).click();
+  await page.getByRole('button', { name: 'Save and continue' }).click();
+  await expect(page).not.toHaveURL(/connect/);
+}
+
+export function testEnvironmentKey(): string {
+  const file = JSON.parse(readFileSync('test/.testenv.json', 'utf8')) as { grocyApiKey: string };
+  return file.grocyApiKey;
+}
+
+export async function grocyAmount(productId: number): Promise<number> {
+  const response = await fetch(`http://127.0.0.1:9283/api/stock/products/${String(productId)}`, {
+    headers: { 'GROCY-API-KEY': testEnvironmentKey() },
+  });
+  const body = (await response.json()) as { stock_amount: number };
+  return body.stock_amount;
+}
