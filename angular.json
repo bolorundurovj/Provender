@@ -31,7 +31,11 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "@fontsource-variable/inter/wght.css",
+              "@fontsource-variable/roboto-flex/wght.css",
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
