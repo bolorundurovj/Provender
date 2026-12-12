@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/system/info"
+  },
+  "response": {
+    "status": 401,
+    "contentType": "application/json",
+    "body": {
+      "data": null,
+      "result": {
+        "result": "Unauthorized",
+        "http_code": 401
+      }
+    }
+  }
+}

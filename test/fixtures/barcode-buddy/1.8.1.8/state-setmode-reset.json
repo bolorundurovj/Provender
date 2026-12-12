@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/state/setmode",
+    "form": {
+      "state": "0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": null,
+      "result": {
+        "result": "OK",
+        "http_code": 200
+      }
+    }
+  }
+}

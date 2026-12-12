@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/state/setmode",
+    "form": {
+      "state": "9"
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "data": null,
+      "result": {
+        "result": "Invalid state provided",
+        "http_code": 400
+      }
+    }
+  }
+}

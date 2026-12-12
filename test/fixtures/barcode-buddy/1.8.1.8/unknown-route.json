@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/state/listbarcodes"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "data": null,
+      "result": {
+        "result": "API call not found",
+        "http_code": 404
+      }
+    }
+  }
+}

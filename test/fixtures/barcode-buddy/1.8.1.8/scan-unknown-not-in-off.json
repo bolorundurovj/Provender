@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/action/scan",
+    "form": {
+      "barcode": "0000000000017"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "result": "Unknown barcode looked up, found name: DeWitt 20 x 20 45 Mil EPDM Pond Liner (B005BY5Z6O) [0000000000017]"
+      },
+      "result": {
+        "result": "OK",
+        "http_code": 200
+      }
+    }
+  }
+}

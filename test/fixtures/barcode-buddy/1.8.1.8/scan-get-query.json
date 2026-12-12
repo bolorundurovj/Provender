@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/action/scan?add=4006040000016"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "result": "Product found. Adding  1 Piece of Eggs [4006040000016]"
+      },
+      "result": {
+        "result": "OK",
+        "http_code": 200
+      }
+    }
+  }
+}

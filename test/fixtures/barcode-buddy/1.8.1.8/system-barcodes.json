@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/system/barcodes"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "BARCODE_C": "BBUDDY-C",
+        "BARCODE_CS": "BBUDDY-CS",
+        "BARCODE_P": "BBUDDY-P",
+        "BARCODE_O": "BBUDDY-O",
+        "BARCODE_GS": "BBUDDY-I",
+        "BARCODE_Q": "BBUDDY-Q-",
+        "BARCODE_AS": "BBUDDY-AS",
+        "BARCODE_CA": "BBUDDY-CA"
+      },
+      "result": {
+        "result": "OK",
+        "http_code": 200
+      }
+    }
+  }
+}

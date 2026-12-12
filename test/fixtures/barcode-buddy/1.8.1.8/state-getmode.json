@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/state/getmode"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "mode": 0
+      },
+      "result": {
+        "result": "OK",
+        "http_code": 200
+      }
+    }
+  }
+}

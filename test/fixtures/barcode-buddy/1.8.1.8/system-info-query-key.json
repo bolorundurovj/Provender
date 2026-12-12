@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/system/info?apikey=<redacted>"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "version": "1.8.1.8",
+        "version_int": "1818"
+      },
+      "result": {
+        "result": "OK",
+        "http_code": 200
+      }
+    }
+  }
+}
