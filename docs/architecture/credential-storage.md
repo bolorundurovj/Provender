@@ -22,7 +22,7 @@ Provender stores a Grocy server URL and API key, and optionally a Barcode Buddy 
 
 ## Status of the Android implementation
 
-`capacitor-secure-storage-plugin` 0.14.2 (the newest release older than two weeks) does not compile against Capacitor 9 (`com.getcapacitor.NativePlugin` was removed). 0.15.0 supports Capacitor 9 but was published on 2026-12-01; under the dependency age rule it can be added from 2026-12-15. Until then the code calls the plugin through `registerPlugin('SecureStoragePlugin')`, so adding the package needs no code change, but Android cannot store credentials yet. The physical-device checks (key survives restart, absent from backups) wait for that.
+`capacitor-secure-storage-plugin` 0.15.0 (MIT) is installed. 0.14.2 does not compile against Capacitor 9 (`com.getcapacitor.NativePlugin` was removed), and 0.15.0 was published on 2026-12-01, so the owner allowed it before the two-week dependency age (2026-12-12). The code reaches it through `registerPlugin('SecureStoragePlugin')`; the plugin's method signatures, its missing-key error and its preferences file (`cap_sec.xml`, excluded from backups) match what the code expects. The physical-device checks (key survives restart, absent from backups) are still open.
 
 ## Alternatives considered
 
