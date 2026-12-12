@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import * as v from 'valibot';
 import { SECRET_STORE } from '../../platform/secure-storage/secret-store';
 import { type ConnectionConfig, type ConnectionSource } from '../connection/connection-config';
@@ -19,9 +19,10 @@ const connectionSchema = v.object({
 export class CredentialStore implements ConnectionSource {
   private readonly store = inject(SECRET_STORE);
   private cached: ConnectionConfig | null | undefined;
-  private readonly connectedState = signal(false);
+  private readonly connectionState = signal<ConnectionConfig | null>(null);
 
-  readonly connected = this.connectedState.asReadonly();
+  readonly connection = this.connectionState.asReadonly();
+  readonly connected = computed(() => this.connectionState() !== null);
 
   async current(): Promise<ConnectionConfig | null> {
     if (this.cached === undefined) {
@@ -53,11 +54,16 @@ export class CredentialStore implements ConnectionSource {
 
   private remember(config: ConnectionConfig | null): void {
     this.cached = config;
-    this.connectedState.set(config !== null);
+    this.connectionState.set(config);
   }
 
   private async load(): Promise<ConnectionConfig | null> {
-    const stored = await this.store.get(CONNECTION_KEY);
+    let stored: string | null;
+    try {
+      stored = await this.store.get(CONNECTION_KEY);
+    } catch {
+      return null;
+    }
     if (stored === null) {
       return null;
     }

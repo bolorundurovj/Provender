@@ -82,6 +82,13 @@ describe('CredentialStore', () => {
     expect(store.values.has(CONNECTION_KEY)).toBe(false);
   });
 
+  it('treats unreadable secure storage as not connected', async () => {
+    const { credentials, store } = setUp();
+    store.get = () => Promise.reject(new Error('Secure storage is not available in this browser'));
+    expect(await credentials.current()).toBeNull();
+    expect(credentials.connected()).toBe(false);
+  });
+
   it('signs out by removing everything it stored for this device', async () => {
     const { credentials, store } = setUp({ [CONNECTION_KEY]: JSON.stringify(CONFIG) });
     await credentials.current();
