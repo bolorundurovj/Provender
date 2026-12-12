@@ -7,3 +7,5 @@
 - Request only the Android permissions a feature needs.
 - Dependencies: exact versions, committed lockfile, `npm audit` in CI, weekly Dependabot updates reviewed like any other change. Investigate vulnerabilities rather than suppressing them. Check the licence of every new dependency.
 - Install scripts run only for packages listed in `allowScripts`.
+
+Credential storage, backup exclusion and redaction: see [credential storage](architecture/credential-storage.md).
