@@ -14,4 +14,4 @@ Summary of the accepted core decisions. Full decision records are kept in the pr
 
 Design tokens and theming: [design tokens](design-tokens.md).
 
-Verified API behaviour: [Grocy API](architecture/grocy-api.md), [Barcode Buddy](architecture/barcode-buddy.md). Decisions: [API client](architecture/api-client.md), [credential storage](architecture/credential-storage.md).
+Verified API behaviour: [Grocy API](architecture/grocy-api.md), [Barcode Buddy](architecture/barcode-buddy.md). Decisions: [API client](architecture/api-client.md), [credential storage](architecture/credential-storage.md), [transactions](architecture/transactions.md).
