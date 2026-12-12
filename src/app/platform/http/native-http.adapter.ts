@@ -1,0 +1,90 @@
+import { Injectable, InjectionToken, inject } from '@angular/core';
+import {
+  CapacitorHttp,
+  type HttpOptions,
+  type HttpResponse as CapacitorHttpResponse,
+} from '@capacitor/core';
+import { FORM_CONTENT_TYPE, type HttpOutcome, type HttpPort, type HttpRequest } from './http-port';
+
+export interface NativeHttpPlugin {
+  request(options: HttpOptions): Promise<CapacitorHttpResponse>;
+}
+
+export const NATIVE_HTTP_PLUGIN = new InjectionToken<NativeHttpPlugin>('NativeHttpPlugin', {
+  providedIn: 'root',
+  factory: () => CapacitorHttp,
+});
+
+const TIMEOUT_PATTERN = /timeout|timed out/i;
+
+@Injectable({ providedIn: 'root' })
+export class NativeHttpAdapter implements HttpPort {
+  private readonly plugin = inject(NATIVE_HTTP_PLUGIN);
+
+  send(request: HttpRequest): Promise<HttpOutcome> {
+    if (request.signal?.aborted) {
+      return Promise.resolve({ kind: 'cancelled' });
+    }
+    const options: HttpOptions = {
+      url: request.url,
+      method: request.method,
+      headers: { ...request.headers, ...contentTypeHeader(request) },
+      responseType: 'text',
+      connectTimeout: request.timeoutMs,
+      readTimeout: request.timeoutMs,
+      ...(request.body ? { data: request.body.value } : {}),
+    };
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        resolve({ kind: 'timeout' });
+      }, request.timeoutMs);
+      request.signal?.addEventListener(
+        'abort',
+        () => {
+          clearTimeout(timer);
+          resolve({ kind: 'cancelled' });
+        },
+        { once: true },
+      );
+      this.plugin.request(options).then(
+        (response) => {
+          clearTimeout(timer);
+          const data: unknown = response.data;
+          resolve({
+            kind: 'response',
+            response: {
+              status: response.status,
+              contentType: headerValue(response.headers, 'content-type'),
+              body:
+                typeof data === 'string'
+                  ? data
+                  : data === null || data === undefined
+                    ? ''
+                    : JSON.stringify(data),
+            },
+          });
+        },
+        (error: unknown) => {
+          clearTimeout(timer);
+          const message = error instanceof Error ? error.message : String(error);
+          resolve({ kind: TIMEOUT_PATTERN.test(message) ? 'timeout' : 'network' });
+        },
+      );
+    });
+  }
+}
+
+function contentTypeHeader(request: HttpRequest): Record<string, string> {
+  if (request.body?.type === 'json') {
+    return { 'Content-Type': 'application/json' };
+  }
+  if (request.body?.type === 'form') {
+    return { 'Content-Type': FORM_CONTENT_TYPE };
+  }
+  return {};
+}
+
+function headerValue(headers: Readonly<Record<string, string>>, name: string): string | null {
+  const entry = Object.entries(headers).find(([key]) => key.toLowerCase() === name);
+  return entry ? entry[1] : null;
+}

@@ -5,6 +5,7 @@
   },
   "response": {
     "status": 200,
-    "body": null
+    "contentType": "text/html; charset=UTF-8",
+    "body": ""
   }
 }
