@@ -24,6 +24,7 @@ const projects = Object.entries(viewports).flatMap(([name, viewport]) =>
 
 export default defineConfig({
   testDir: './e2e/specs',
+  ...(process.env['E2E_TESTENV'] === '1' ? {} : { grepInvert: /@testenv/ }),
   outputDir: './test-results',
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}-{projectName}{ext}',
   fullyParallel: true,

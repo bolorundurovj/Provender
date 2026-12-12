@@ -31,7 +31,7 @@
     "prepare": "husky",
     "test:coverage": "ng test --watch=false --coverage",
     "coverage:changed": "node scripts/changed-coverage.mjs",
-    "e2e": "playwright test --grep-invert @visual",
+    "e2e": "playwright test --grep-invert \"@visual|@testenv\"",
     "e2e:visual": "playwright test",
     "e2e:update-baselines": "node scripts/update-baselines.mjs",
     "android:sync": "npm run build && cap sync android",
@@ -42,7 +42,8 @@
     "testenv:reset": "npm run testenv:down && npm run testenv:up && npm run testenv:seed",
     "testenv:seed": "node scripts/testenv-seed.mjs",
     "test:contract": "vitest run --config vitest.contract.config.mjs",
-    "design:tokens": "node scripts/extract-design-tokens.mjs"
+    "design:tokens": "node scripts/extract-design-tokens.mjs",
+    "e2e:testenv": "node scripts/e2e-testenv.mjs"
   },
   "dependencies": {
     "@angular/cdk": "22.3.0",
