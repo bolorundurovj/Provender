@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { Api } from '../../api/core/api.service';
 import { type ApiError } from '../../api/core/api-error';
-import { locations, productGroups } from '../../api/grocy/master-data';
+import { locations, productGroups, quantityUnits } from '../../api/grocy/master-data';
 import { listObjects } from '../../api/grocy/objects';
 import { getProductDetails, getStock, getVolatileStock } from '../../api/grocy/stock';
 import {
@@ -13,6 +13,7 @@ import {
 import { DEFAULT_DUE_SOON_DAYS, getDueSoonDays } from '../../api/grocy/user';
 import { CLOCK, localIsoDate } from '../clock/clock';
 import { TransactionCoordinator } from '../transactions/transaction-coordinator';
+import { type UnitName } from './format';
 import {
   NO_FILTERS,
   type StockFilters,
@@ -31,6 +32,7 @@ export interface StockSnapshot {
   readonly volatile: VolatileStock | null;
   readonly groups: readonly (readonly [number, string])[];
   readonly locations: readonly (readonly [number, string])[];
+  readonly units: readonly (readonly [number, UnitName])[];
   readonly dueSoonDays: number;
   readonly savedAt: string;
 }
@@ -44,6 +46,7 @@ export class StockStore {
   private readonly detailsState = signal<ReadonlyMap<number, ProductDetails>>(new Map());
   private readonly groupNames = signal<ReadonlyMap<number, string>>(new Map());
   private readonly locationNames = signal<ReadonlyMap<number, string>>(new Map());
+  private readonly unitNames = signal<ReadonlyMap<number, UnitName>>(new Map());
   private readonly dueSoonDaysState = signal(DEFAULT_DUE_SOON_DAYS);
   private readonly loadingState = signal(false);
   private readonly errorState = signal<ApiError | null>(null);
@@ -64,6 +67,7 @@ export class StockStore {
   readonly details = this.detailsState.asReadonly();
   readonly locations = this.locationNames.asReadonly();
   readonly productGroups = this.groupNames.asReadonly();
+  readonly units = this.unitNames.asReadonly();
   readonly dueSoonDays = this.dueSoonDaysState.asReadonly();
   readonly loading = this.loadingState.asReadonly();
   readonly error = this.errorState.asReadonly();
@@ -143,6 +147,7 @@ export class StockStore {
       volatile: this.volatileState(),
       groups: [...this.groupNames()],
       locations: [...this.locationNames()],
+      units: [...this.unitNames()],
       dueSoonDays: this.dueSoonDaysState(),
       savedAt: updated.toISOString(),
     };
@@ -153,6 +158,7 @@ export class StockStore {
     this.volatileState.set(snapshot.volatile);
     this.groupNames.set(new Map(snapshot.groups));
     this.locationNames.set(new Map(snapshot.locations));
+    this.unitNames.set(new Map(snapshot.units));
     this.dueSoonDaysState.set(snapshot.dueSoonDays);
     this.lastUpdatedState.set(new Date(snapshot.savedAt));
     this.fromSnapshotState.set(true);
@@ -163,11 +169,12 @@ export class StockStore {
     try {
       const days = await this.api.request(getDueSoonDays());
       const dueSoonDays = days.ok ? days.value : this.dueSoonDaysState();
-      const [stock, volatile, groups, places] = await Promise.all([
+      const [stock, volatile, groups, places, units] = await Promise.all([
         this.api.request(getStock()),
         this.api.request(getVolatileStock(dueSoonDays)),
         this.api.request(listObjects(productGroups)),
         this.api.request(listObjects(locations)),
+        this.api.request(listObjects(quantityUnits)),
       ]);
       if (!stock.ok || !volatile.ok) {
         this.errorState.set(stock.ok ? (volatile.ok ? null : volatile.error) : stock.error);
@@ -181,6 +188,13 @@ export class StockStore {
       }
       if (places.ok) {
         this.locationNames.set(new Map(places.value.map((place) => [place.id, place.name])));
+      }
+      if (units.ok) {
+        this.unitNames.set(
+          new Map(
+            units.value.map((unit) => [unit.id, { name: unit.name, namePlural: unit.namePlural }]),
+          ),
+        );
       }
       this.errorState.set(null);
       this.fromSnapshotState.set(false);
