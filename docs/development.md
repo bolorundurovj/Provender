@@ -57,3 +57,5 @@ See [Android validation](android.md) for emulator setup and the launcher check.
 ## Test environment
 
 `npm run testenv:reset` starts Grocy on `http://127.0.0.1:9283` and Barcode Buddy on `http://127.0.0.1:9284` with throwaway volumes. `npm run testenv:down` removes them and their data. Never point tests at a household server.
+
+`npm start` proxies `/api` and `/barcodebuddy` to the test environment proxy (`proxy.conf.json`, port 9285), so the app reaches the test Grocy from its own origin, like the same-origin production setup. To connect, enter the dev server address (for example `http://localhost:4200`) as the server URL and the key from the seed. `npm run e2e:testenv` runs the E2E tests tagged `@testenv` against the seeded environment on the host browser; they are excluded from `npm run e2e` and `check:all`.

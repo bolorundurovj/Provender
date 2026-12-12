@@ -15,6 +15,8 @@
 
 Playwright projects cover desktop (1440x900), tablet (1024x768) and mobile web (412x915), each in light and dark. `e2e/support/interactions.ts` counts trusted clicks to verify the interaction targets of each workflow.
 
+E2E tests that need live Grocy data are tagged `@testenv` and run with `npm run e2e:testenv` after `npm run testenv:reset`; other E2E tests mock the API with recorded fixtures through `page.route`.
+
 Contract tests run the real `ApiClient` in Node with a fetch transport (`test/support`) against the seeded test environment (`npm run testenv:reset` first). They read `test/.testenv.json` and refuse non-local hosts.
 
 ## Coverage policy
