@@ -10,8 +10,10 @@ import { routes } from './app.routes';
 import { CONNECTION_SOURCE } from './core/connection/connection-config';
 import { CredentialStore } from './core/credentials/credential-store';
 import { RedactingErrorHandler } from './core/logging/redacting-error-handler';
+import { NOTIFIER } from './core/notifications/notifier';
 import { ThemeService } from './core/theme/theme.service';
 import { provideHttp } from './platform/http/provide-http';
+import { SnackbarService } from './ui/overlay/snackbar.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -20,6 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideHttp(),
     { provide: CONNECTION_SOURCE, useExisting: CredentialStore },
     { provide: ErrorHandler, useClass: RedactingErrorHandler },
+    { provide: NOTIFIER, useExisting: SnackbarService },
     provideAppInitializer(() => {
       inject(ThemeService);
     }),

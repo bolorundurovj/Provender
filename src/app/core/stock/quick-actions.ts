@@ -1,0 +1,121 @@
+import { Injectable, inject } from '@angular/core';
+import { type StockItem } from '../../api/grocy/stock.models';
+import { bookingCommand } from '../../api/grocy/bookings';
+import { Connectivity } from '../connectivity/connectivity.service';
+import { NOTIFIER } from '../notifications/notifier';
+import { type BookingState } from '../transactions/booking-coordinator';
+import { TransactionCoordinator } from '../transactions/transaction-coordinator';
+import { formatAmount } from './format';
+import { StockStore } from './stock.store';
+
+export type Availability =
+  { readonly enabled: true } | { readonly enabled: false; readonly reason: string };
+
+export const OFFLINE_REASON = 'Bookings are disabled until the connection returns.';
+export const EMPTY_REASON = 'Not in stock';
+
+export interface ConsumeOptions {
+  readonly spoiled?: boolean;
+}
+
+@Injectable({ providedIn: 'root' })
+export class QuickActions {
+  private readonly store = inject(StockStore);
+  private readonly coordinator = inject(TransactionCoordinator);
+  private readonly connectivity = inject(Connectivity);
+  private readonly notifier = inject(NOTIFIER);
+
+  consumeAvailability(item: StockItem): Availability {
+    if (!this.connectivity.online()) {
+      return { enabled: false, reason: OFFLINE_REASON };
+    }
+    if (item.amount <= 0) {
+      return { enabled: false, reason: EMPTY_REASON };
+    }
+    return { enabled: true };
+  }
+
+  consumeLabel(item: StockItem): string {
+    return `Consume ${formatAmount(item.product.quickConsumeAmount, undefined)}`;
+  }
+
+  async consumeOne(item: StockItem, options: ConsumeOptions = {}): Promise<BookingState | null> {
+    if (!this.consumeAvailability(item).enabled) {
+      return null;
+    }
+    const amount = item.product.quickConsumeAmount;
+    const label = this.consumeLabel(item);
+    const outcome = await this.coordinator.book({
+      command: bookingCommand('consume', item.productId, {
+        amount,
+        spoiled: options.spoiled ?? false,
+      }),
+      label,
+      expectedAmount: item.amount,
+    });
+    if (outcome.status === 'duplicate') {
+      return null;
+    }
+    this.report(item, outcome, options);
+    return outcome;
+  }
+
+  private report(item: StockItem, outcome: BookingState, options: ConsumeOptions): void {
+    const name = item.product.name;
+    const unit = this.store.units().get(item.product.quantityUnitStockId);
+    const amount = formatAmount(item.product.quickConsumeAmount, unit);
+    const label = this.consumeLabel(item);
+    switch (outcome.status) {
+      case 'saved': {
+        const transactionId = outcome.result.transactionId;
+        const booking = this.coordinator
+          .bookings()
+          .find(
+            (entry) =>
+              entry.state.status === 'saved' && entry.state.result.transactionId === transactionId,
+          );
+        this.notifier.show({
+          message: `Consumed ${amount} of ${name}${options.spoiled ? ' (spoiled)' : ''}`,
+          undo: () => {
+            if (booking) {
+              void this.undo(booking.id);
+            }
+          },
+        });
+        return;
+      }
+      case 'conflict':
+        void this.store.refreshProduct(item.productId);
+        this.notifier.show({
+          message: `${name} was changed on another device. Nothing was booked.`,
+        });
+        return;
+      case 'failed':
+        if (outcome.error.kind === 'InsufficientStock') {
+          void this.store.refreshProduct(item.productId);
+          this.notifier.show({
+            message: `Only ${formatAmount(outcome.error.available, unit)} of ${name} in stock`,
+          });
+          return;
+        }
+        this.notifier.show({ message: `${name}: “${label}” was not saved` });
+        return;
+      case 'uncertain':
+        this.notifier.show({
+          message: `Grocy did not confirm “${label}” for ${name}. Check the stock journal before trying again.`,
+        });
+        return;
+      case 'pending':
+      case 'undone':
+        return;
+    }
+  }
+
+  private async undo(bookingId: number): Promise<void> {
+    const result = await this.coordinator.undo(bookingId);
+    if (!result.ok) {
+      const reason = ('message' in result.error ? result.error.message : null) ?? result.error.kind;
+      this.notifier.show({ message: `Undo failed: ${reason}` });
+    }
+  }
+}
