@@ -42,3 +42,15 @@ Presentational components in `src/app/ui`, styled for each platform through `dat
 | Icon                   | `pv-icon`                          | paths from the approved boards                                                                                |
 
 `/dev/components` (development builds) shows every primitive; add `?platform=android` for the Android variant. `e2e/specs/components.spec.ts` checks 48 px touch targets on Android, keyboard activation, axe and visual baselines.
+
+## Overlays
+
+Built on the Angular CDK overlay, focus trap and live announcer (`src/app/ui/overlay`):
+
+- `OverlayService.open(component, { kind, label, data, trigger })` opens a `drawer` (480 px) or `wide-drawer` (680 px) from the right, a `menu` next to its trigger, a centred `dialog`, an Android bottom `sheet` or a `fullscreen` dialog. Content components inject `OVERLAY_HANDLE` to close with a result and `OVERLAY_DATA` for their input.
+- Overlays form a stack. Esc closes only the top overlay. Each open overlay adds a history entry, so browser back and Android system back (Capacitor navigates WebView history when no back listener is registered) close the top overlay before navigating. Focus moves to the first focusable element, is trapped inside and returns to the trigger on close.
+- `SnackbarService.show({ message, undo })`: one at a time, 6 s, Undo runs once, announced politely. Web toast and Android snackbar styles come from the boards.
+- `ConfirmService.confirm({ title, body, confirmLabel })` for destructive actions only; `body` states what else is affected. Grocy does not check references when deleting master data, so callers look up dependants first.
+- Panels slide in with the motion tokens; reduced motion sets the duration to 0.
+
+`/dev/overlays` (development builds, `?platform=android` for Android) exercises each overlay; `e2e/specs/overlays.spec.ts` covers stacking, Esc, back, focus, snackbar timing, reduced motion, axe and visual baselines.
