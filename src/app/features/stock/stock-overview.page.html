@@ -1,0 +1,156 @@
+<div class="overview">
+  <div class="toolbar">
+    <label for="stock-filter" class="visually-hidden">Filter products</label>
+    <span class="field">
+      <pv-icon name="search" size="small" />
+      <input
+        id="stock-filter"
+        class="field__input"
+        type="search"
+        placeholder="Filter products"
+        [value]="store.filters().text"
+        (input)="setText($event)"
+      />
+    </span>
+    <label for="stock-location" class="visually-hidden">Location</label>
+    <select id="stock-location" class="field field--select" (change)="setLocation($event)">
+      <option value="" [selected]="store.filters().locationId === null">All locations</option>
+      @for (location of locationOptions(); track location[0]) {
+        <option [value]="location[0]" [selected]="store.filters().locationId === location[0]">
+          {{ location[1] }}
+        </option>
+      }
+    </select>
+    <div class="chips" role="group" aria-label="Status">
+      @for (chip of chips(); track chip.label) {
+        <button
+          type="button"
+          pvChip
+          [selected]="store.filters().status === chip.status"
+          [count]="chip.count"
+          (click)="setStatus(chip.status)"
+        >
+          {{ chip.label }}
+        </button>
+      }
+    </div>
+    <button
+      type="button"
+      pvButton="outlined"
+      class="toolbar__group"
+      [attr.aria-pressed]="grouped()"
+      (click)="grouped.set(!grouped())"
+    >
+      <pv-icon name="group" size="small" />
+      Group by product group
+    </button>
+  </div>
+
+  <p class="summary">{{ summary() }}</p>
+
+  @if (store.filteredRows().length === 0) {
+    <div class="empty">No products match these filters.</div>
+  } @else {
+    @for (group of groups(); track group.name) {
+      @if (group.name; as name) {
+        <h2 class="group-heading">{{ name }}</h2>
+      }
+      <div class="card pv-table-scroll">
+        <table class="pv-table stock-table">
+          <caption class="visually-hidden">
+            {{
+              group.name ?? 'Stock overview'
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" class="col-product" [attr.aria-sort]="ariaSort('product')">
+                <button type="button" class="sort" (click)="sortBy('product')">Product</button>
+              </th>
+              <th
+                scope="col"
+                class="col-amount pv-table__numeric"
+                [attr.aria-sort]="ariaSort('amount')"
+              >
+                <button type="button" class="sort" (click)="sortBy('amount')">Amount</button>
+              </th>
+              <th scope="col" class="col-location">Location</th>
+              <th scope="col" class="col-due" [attr.aria-sort]="ariaSort('due')">
+                <button type="button" class="sort" (click)="sortBy('due')">Next due date</button>
+              </th>
+              <th scope="col" class="col-status">Status</th>
+              <th
+                scope="col"
+                class="col-value pv-table__numeric"
+                [attr.aria-sort]="ariaSort('value')"
+              >
+                <button type="button" class="sort" (click)="sortBy('value')">Value</button>
+              </th>
+              <th scope="col" class="col-actions pv-table__numeric">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of group.rows; track row.item.productId) {
+              <tr>
+                <th scope="row">
+                  <a class="product" [routerLink]="['/stock', row.item.productId]">
+                    <span class="product__tile"><pv-icon name="stock" size="small" /></span>
+                    <span class="product__text">
+                      <span class="product__name">{{ row.item.product.name }}</span>
+                      <span class="product__group">{{ groupName(row.item) }}</span>
+                    </span>
+                  </a>
+                </th>
+                <td class="pv-table__numeric amount">{{ amount(row.item) }}</td>
+                <td>{{ location(row.item) }}</td>
+                <td class="numeric">{{ due(row.item) }}</td>
+                <td>
+                  @if (chipStatus(row); as status) {
+                    <pv-status-chip [status]="status" />
+                  }
+                </td>
+                <td class="pv-table__numeric">{{ money(row.item) }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      pvButton="outlined"
+                      class="row-action"
+                      [disabled]="!actions.consumeAvailability(row.item).enabled"
+                      [attr.aria-label]="quickLabel(row.item, 'consume')"
+                      [attr.title]="quickLabel(row.item, 'consume')"
+                      (click)="actions.consumeOne(row.item)"
+                    >
+                      <pv-icon name="consume" size="small" />{{
+                        row.item.product.quickConsumeAmount
+                      }}
+                    </button>
+                    <button
+                      type="button"
+                      pvButton="outlined"
+                      class="row-action"
+                      [disabled]="!actions.openAvailability(row.item).enabled"
+                      [attr.aria-label]="quickLabel(row.item, 'open')"
+                      [attr.title]="quickLabel(row.item, 'open')"
+                      (click)="actions.openOne(row.item)"
+                    >
+                      <pv-icon name="open" size="small" />
+                    </button>
+                    <a
+                      pvButton="outlined"
+                      class="row-action row-action--icon"
+                      [routerLink]="['/stock', row.item.productId]"
+                      [attr.aria-label]="'More actions for ' + row.item.product.name"
+                    >
+                      <pv-icon name="more" size="small" />
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

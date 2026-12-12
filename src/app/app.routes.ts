@@ -12,7 +12,14 @@ const placeholder = (path: string, title: string): Route => ({
 
 export const routes: Routes = [
   { ...placeholder('', 'Dashboard'), pathMatch: 'full' },
-  placeholder('stock', 'Stock overview'),
+  {
+    path: 'stock',
+    title: 'Stock overview',
+    canActivate: [requireConnection],
+    loadComponent: () =>
+      import('./features/stock/stock-overview.page').then((m) => m.StockOverviewPage),
+  },
+  placeholder('stock/:productId', 'Product'),
   placeholder('shopping-list', 'Shopping list'),
   placeholder('recipes', 'Recipes'),
   placeholder('meal-plan', 'Meal plan'),

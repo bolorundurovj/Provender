@@ -1,0 +1,146 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { type StockItem } from '../../api/grocy/stock.models';
+import { CLOCK } from '../../core/clock/clock';
+import { formatAmount } from '../../core/stock/format';
+import { QuickActions } from '../../core/stock/quick-actions';
+import { type AttentionStatus, type StockRow, filterRows } from '../../core/stock/stock-selectors';
+import { StockStore } from '../../core/stock/stock.store';
+import { ButtonComponent } from '../../ui/button/button.component';
+import { ChipComponent } from '../../ui/chip/chip.component';
+import { IconComponent } from '../../ui/icon/icon.component';
+import { StatusChipComponent, type StatusKind } from '../../ui/status-chip/status-chip.component';
+import {
+  DEFAULT_SORT,
+  type SortColumn,
+  formatDueDate,
+  formatMoney,
+  nextSort,
+  sortRows,
+} from './stock-sort';
+
+interface StatusChip {
+  readonly status: AttentionStatus | null;
+  readonly label: string;
+  readonly count: number;
+}
+
+@Component({
+  selector: 'pv-stock-overview-page',
+  imports: [ButtonComponent, ChipComponent, IconComponent, RouterLink, StatusChipComponent],
+  templateUrl: './stock-overview.page.html',
+  styleUrl: './stock-overview.page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class StockOverviewPage {
+  protected readonly store = inject(StockStore);
+  protected readonly actions = inject(QuickActions);
+  private readonly now = inject(CLOCK);
+  protected readonly sort = signal(DEFAULT_SORT);
+  protected readonly grouped = signal(false);
+
+  protected readonly chips = computed<readonly StatusChip[]>(() => {
+    const counts = this.store.filterCounts();
+    return [
+      { status: null, label: 'All', count: this.withoutStatus() },
+      { status: 'dueSoon', label: 'Due soon', count: counts.dueSoon },
+      { status: 'overdue', label: 'Overdue', count: counts.overdue },
+      { status: 'expired', label: 'Expired', count: counts.expired },
+      { status: 'belowMin', label: 'Below min. stock', count: counts.belowMin },
+    ];
+  });
+
+  protected readonly groups = computed(() => {
+    const sort = this.sort();
+    if (!this.grouped()) {
+      return [{ name: null, rows: sortRows(this.store.filteredRows(), sort) }];
+    }
+    return this.store.groupedRows().map((group) => ({
+      name: group.name,
+      rows: sortRows(group.rows, sort),
+    }));
+  });
+
+  protected readonly summary = computed(() => {
+    const rows = this.store.filteredRows();
+    const value = rows.reduce((total, row) => total + row.item.value, 0);
+    return `${String(rows.length)} products · stock value ${formatMoney(value, this.store.currency())}`;
+  });
+
+  protected readonly locationOptions = computed(() =>
+    [...this.store.locations()].sort((a, b) => a[1].localeCompare(b[1])),
+  );
+
+  constructor() {
+    void this.store.refresh();
+  }
+
+  protected setText(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      const text = event.target.value;
+      this.store.filters.update((filters) => ({ ...filters, text }));
+    }
+  }
+
+  protected setLocation(event: Event): void {
+    if (event.target instanceof HTMLSelectElement) {
+      const value = event.target.value;
+      this.store.filters.update((filters) => ({
+        ...filters,
+        locationId: value === '' ? null : Number(value),
+      }));
+    }
+  }
+
+  protected setStatus(status: AttentionStatus | null): void {
+    this.store.filters.update((filters) => ({ ...filters, status }));
+  }
+
+  protected sortBy(column: SortColumn): void {
+    this.sort.update((current) => nextSort(current, column));
+  }
+
+  protected ariaSort(column: SortColumn): 'ascending' | 'descending' | 'none' {
+    const sort = this.sort();
+    return sort.column === column ? sort.direction : 'none';
+  }
+
+  protected amount(item: StockItem): string {
+    return formatAmount(item.amount, this.store.units().get(item.product.quantityUnitStockId));
+  }
+
+  protected quickLabel(item: StockItem, verb: 'consume' | 'open'): string {
+    const unit = this.store.units().get(item.product.quantityUnitStockId);
+    const amount =
+      verb === 'consume' ? item.product.quickConsumeAmount : item.product.quickOpenAmount;
+    const text = formatAmount(amount, unit);
+    return verb === 'consume'
+      ? `Consume ${text} of ${item.product.name}`
+      : `Mark ${text} of ${item.product.name} as opened`;
+  }
+
+  protected location(item: StockItem): string {
+    return this.store.locations().get(item.product.locationId) ?? '';
+  }
+
+  protected groupName(item: StockItem): string {
+    const id = item.product.productGroupId;
+    return id === null ? '' : (this.store.productGroups().get(id) ?? '');
+  }
+
+  protected due(item: StockItem): string {
+    return formatDueDate(item.nextDueDate, this.now());
+  }
+
+  protected money(item: StockItem): string {
+    return formatMoney(item.value, this.store.currency());
+  }
+
+  protected chipStatus(row: StockRow): StatusKind | null {
+    return row.status === 'ok' ? null : row.status;
+  }
+
+  private withoutStatus(): number {
+    return filterRows(this.store.rows(), { ...this.store.filters(), status: null }).length;
+  }
+}
