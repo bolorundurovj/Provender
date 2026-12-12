@@ -1,6 +1,13 @@
 @use 'styles/tokens';
 @use 'styles/table';
 @use 'styles/overlay';
+@use 'styles/utilities';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
