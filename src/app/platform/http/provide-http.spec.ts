@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { NATIVE_HTTP_PLUGIN, NativeHttpAdapter } from './native-http.adapter';
-import { HTTP_PORT, IS_NATIVE_PLATFORM, provideHttp } from './provide-http';
+import { IS_NATIVE_PLATFORM } from '../platform';
+import { HTTP_PORT, provideHttp } from './provide-http';
 import { WebHttpAdapter } from './web-http.adapter';
 
 describe('HTTP_PORT', () => {

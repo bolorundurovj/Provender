@@ -1,0 +1,40 @@
+// Foundations board, Type: Android uses the Material 3 scale in Roboto Flex,
+// the web uses a denser Inter scale. Amounts and prices use tabular figures.
+:root {
+  --pv-font-family: 'Inter Variable', inter, system-ui, sans-serif;
+  --pv-font-numeric: tabular-nums;
+  --pv-type-page-title-size: 24px;
+  --pv-type-page-title-line: 30px;
+  --pv-type-page-title-weight: 650;
+  --pv-type-figure-size: 34px;
+  --pv-type-figure-line: 40px;
+  --pv-type-figure-weight: 650;
+  --pv-type-item-size: 14px;
+  --pv-type-item-line: 20px;
+  --pv-type-item-weight: 600;
+  --pv-type-supporting-size: 13px;
+  --pv-type-supporting-line: 18px;
+  --pv-type-supporting-weight: 400;
+  --pv-type-label-size: 12px;
+  --pv-type-label-line: 16px;
+  --pv-type-label-weight: 600;
+}
+
+:root[data-platform='android'] {
+  --pv-font-family: 'Roboto Flex Variable', roboto, sans-serif;
+  --pv-type-page-title-size: 22px;
+  --pv-type-page-title-line: 28px;
+  --pv-type-page-title-weight: 400;
+  --pv-type-figure-size: 36px;
+  --pv-type-figure-line: 44px;
+  --pv-type-figure-weight: 400;
+  --pv-type-item-size: 16px;
+  --pv-type-item-line: 24px;
+  --pv-type-item-weight: 400;
+  --pv-type-supporting-size: 14px;
+  --pv-type-supporting-line: 20px;
+  --pv-type-supporting-weight: 400;
+  --pv-type-label-size: 12px;
+  --pv-type-label-line: 16px;
+  --pv-type-label-weight: 500;
+}

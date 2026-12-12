@@ -1,0 +1,23 @@
+// Board animations: Android sheets enter in 240 ms with the M3 emphasized curve,
+// web drawers in 200 ms ease-out. Reduced motion removes movement.
+:root {
+  --pv-motion-enter-duration: 200ms;
+  --pv-motion-enter-easing: ease-out;
+  --pv-motion-enter-distance: 24px;
+  --pv-motion-spin-duration: 800ms;
+}
+
+:root[data-platform='android'] {
+  --pv-motion-enter-duration: 240ms;
+  --pv-motion-enter-easing: cubic-bezier(0.2, 0, 0, 1);
+  --pv-motion-enter-distance: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  :root[data-platform='android'] {
+    --pv-motion-enter-duration: 0ms;
+    --pv-motion-enter-distance: 0px;
+    --pv-motion-spin-duration: 0ms;
+  }
+}

@@ -5,15 +5,10 @@ import {
   inject,
   makeEnvironmentProviders,
 } from '@angular/core';
-import { Capacitor } from '@capacitor/core';
+import { IS_NATIVE_PLATFORM } from '../platform';
 import { type HttpPort } from './http-port';
 import { NativeHttpAdapter } from './native-http.adapter';
 import { WebHttpAdapter } from './web-http.adapter';
-
-export const IS_NATIVE_PLATFORM = new InjectionToken<boolean>('IsNativePlatform', {
-  providedIn: 'root',
-  factory: () => Capacitor.isNativePlatform(),
-});
 
 export const HTTP_PORT = new InjectionToken<HttpPort>('HttpPort', {
   providedIn: 'root',

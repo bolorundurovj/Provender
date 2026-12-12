@@ -1,1 +1,8 @@
-/* You can add global styles to this file, and also import other style files */
+@use 'styles/tokens';
+
+body {
+  margin: 0;
+  background: var(--pv-color-background);
+  color: var(--pv-color-on-surface);
+  font-family: var(--pv-font-family);
+}

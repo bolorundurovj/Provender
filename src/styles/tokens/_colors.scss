@@ -1,0 +1,109 @@
+// Values from the approved Web and Android boards (.lt / .dk). Web is the default palette;
+// Android replaces the neutral surfaces with Material 3 surface containers.
+:root {
+  color-scheme: light;
+
+  --pv-color-primary: #005ac1;
+  --pv-color-on-primary: #fff;
+  --pv-color-primary-container: #d8e2ff;
+  --pv-color-on-primary-container: #001a41;
+  --pv-color-secondary-container: #dae2f9;
+  --pv-color-on-secondary-container: #131c2b;
+  --pv-color-background: #f7f8fa;
+  --pv-color-surface-container-lowest: #fff;
+  --pv-color-surface-container-low: #fff;
+  --pv-color-surface-container: #f1f3f6;
+  --pv-color-surface-container-high: #e9ecf0;
+  --pv-color-surface-container-highest: #dee2e6;
+  --pv-color-on-surface: #1a1c20;
+  --pv-color-on-surface-variant: #4a4f57;
+  --pv-color-outline: #8a9099;
+  --pv-color-outline-variant: #dce0e5;
+  --pv-color-inverse-surface: #2f3033;
+  --pv-color-inverse-on-surface: #f1f0f4;
+  --pv-color-inverse-primary: #adc6ff;
+  --pv-color-scrim: rgb(15 18 24 / 36%);
+  --pv-color-expired: #ba1a1a;
+  --pv-color-expired-container: #ffdad6;
+  --pv-color-on-expired-container: #410002;
+  --pv-color-overdue: #5d5f67;
+  --pv-color-overdue-container: #e3e2e6;
+  --pv-color-on-overdue-container: #1a1b1f;
+  --pv-color-due-soon: #7a5900;
+  --pv-color-due-soon-container: #ffdf9e;
+  --pv-color-on-due-soon-container: #261a00;
+  --pv-color-below-min: #00687a;
+  --pv-color-below-min-container: #acedff;
+  --pv-color-on-below-min-container: #001f26;
+  --pv-color-in-stock: #146c2e;
+  --pv-color-in-stock-container: #b8f0b9;
+  --pv-color-on-in-stock-container: #002107;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --pv-color-primary: #adc6ff;
+  --pv-color-on-primary: #002e69;
+  --pv-color-primary-container: #004494;
+  --pv-color-on-primary-container: #d8e2ff;
+  --pv-color-secondary-container: #3e4759;
+  --pv-color-on-secondary-container: #dae2f9;
+  --pv-color-background: #111316;
+  --pv-color-surface-container-lowest: #0d0e11;
+  --pv-color-surface-container-low: #191b1f;
+  --pv-color-surface-container: #1f2125;
+  --pv-color-surface-container-high: #292b30;
+  --pv-color-surface-container-highest: #34363b;
+  --pv-color-on-surface: #e3e2e6;
+  --pv-color-on-surface-variant: #b9bdc6;
+  --pv-color-outline: #8e9099;
+  --pv-color-outline-variant: #33363c;
+  --pv-color-inverse-surface: #e3e2e6;
+  --pv-color-inverse-on-surface: #2f3033;
+  --pv-color-inverse-primary: #005ac1;
+  --pv-color-scrim: rgb(0 0 0 / 55%);
+  --pv-color-expired: #ffb4ab;
+  --pv-color-expired-container: #93000a;
+  --pv-color-on-expired-container: #ffdad6;
+  --pv-color-overdue: #c4c6d0;
+  --pv-color-overdue-container: #44474f;
+  --pv-color-on-overdue-container: #e3e2e6;
+  --pv-color-due-soon: #f5bf48;
+  --pv-color-due-soon-container: #5c4300;
+  --pv-color-on-due-soon-container: #ffdf9e;
+  --pv-color-below-min: #54d7f3;
+  --pv-color-below-min-container: #004e5c;
+  --pv-color-on-below-min-container: #acedff;
+  --pv-color-in-stock: #9cd49f;
+  --pv-color-in-stock-container: #005320;
+  --pv-color-on-in-stock-container: #b8f0b9;
+}
+
+:root[data-platform='android'] {
+  --pv-color-background: #faf9fd;
+  --pv-color-surface-container-lowest: #fff;
+  --pv-color-surface-container-low: #f4f3f7;
+  --pv-color-surface-container: #eeedf1;
+  --pv-color-surface-container-high: #e8e7ec;
+  --pv-color-surface-container-highest: #e3e2e6;
+  --pv-color-on-surface: #1a1b1f;
+  --pv-color-on-surface-variant: #44474f;
+  --pv-color-outline: #74777f;
+  --pv-color-outline-variant: #c4c6d0;
+  --pv-color-scrim: rgb(0 0 0 / 32%);
+}
+
+:root[data-platform='android'][data-theme='dark'] {
+  --pv-color-background: #121316;
+  --pv-color-surface-container-lowest: #0d0e11;
+  --pv-color-surface-container-low: #1a1b1f;
+  --pv-color-surface-container: #1e1f23;
+  --pv-color-surface-container-high: #292a2d;
+  --pv-color-surface-container-highest: #343538;
+  --pv-color-on-surface: #e3e2e6;
+  --pv-color-on-surface-variant: #c4c6d0;
+  --pv-color-outline: #8e9099;
+  --pv-color-outline-variant: #44474f;
+  --pv-color-scrim: rgb(0 0 0 / 50%);
+}

@@ -1,0 +1,28 @@
+// Foundations board, Shape, spacing and elevation.
+:root {
+  --pv-radius-field: 4px;
+  --pv-radius-small: 8px;
+  --pv-radius-medium: 12px;
+  --pv-radius-large: 16px;
+  --pv-radius-extra-large: 28px;
+  --pv-radius-full: 999px;
+  --pv-space-1: 4px;
+  --pv-space-2: 8px;
+  --pv-space-3: 12px;
+  --pv-space-4: 16px;
+  --pv-space-6: 24px;
+  --pv-space-8: 32px;
+  --pv-touch-target: 48px;
+  --pv-row-min-android: 56px;
+  --pv-row-max-android: 72px;
+  --pv-row-min-web: 44px;
+  --pv-row-max-web: 52px;
+  --pv-elevation-0: none;
+  --pv-elevation-1: 0 1px 2px rgb(0 0 0 / 15%);
+  --pv-elevation-3: 0 12px 32px rgb(0 0 0 / 20%);
+  --pv-elevation-5: 0 24px 64px rgb(0 0 0 / 25%);
+}
+
+:root[data-platform='android'] {
+  --pv-elevation-3: 0 3px 8px rgb(0 0 0 / 18%), 0 1px 3px rgb(0 0 0 / 20%);
+}
