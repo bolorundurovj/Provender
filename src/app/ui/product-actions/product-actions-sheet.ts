@@ -1,0 +1,78 @@
+import { ChangeDetectionStrategy, Component, Injectable, inject } from '@angular/core';
+import {
+  type ProductActionKind,
+  type ProductActionView,
+  type ProductActionsModel,
+} from '../../core/stock/product-actions';
+import { UI_PLATFORM } from '../../platform/platform';
+import { IconComponent } from '../icon/icon.component';
+import { type IconName } from '../icon/icons';
+import { OVERLAY_DATA, OVERLAY_HANDLE, type OverlayHandle } from '../overlay/overlay-ref';
+import { OverlayService } from '../overlay/overlay.service';
+
+const ICONS: Readonly<Record<ProductActionKind, IconName>> = {
+  consumeOne: 'minus',
+  consumeAll: 'consume',
+  openOne: 'open',
+  addToList: 'cart',
+  details: 'info',
+};
+
+// Web board ACTIONS dialog and Android board a-actions bottom sheet.
+@Component({
+  selector: 'pv-product-actions',
+  imports: [IconComponent],
+  template: `<div class="actions__head">
+      <span class="actions__tile"><pv-icon name="stock" /></span>
+      <span class="actions__text">
+        <span class="actions__name">{{ model.name }}</span>
+        <span class="actions__summary">{{ model.summary }}</span>
+      </span>
+    </div>
+    <div class="actions__list">
+      @for (action of model.actions; track action.kind) {
+        <button
+          type="button"
+          class="actions__item"
+          [disabled]="action.disabledReason !== null"
+          [attr.aria-describedby]="action.disabledReason ? 'reason-' + action.kind : null"
+          (click)="run(action)"
+        >
+          <pv-icon [name]="icons[action.kind]" size="small" />
+          <span class="actions__label">
+            {{ action.label }}
+            @if (action.disabledReason; as reason) {
+              <span class="actions__reason" [id]="'reason-' + action.kind">{{ reason }}</span>
+            }
+          </span>
+        </button>
+      }
+    </div>`,
+  styleUrl: './product-actions-sheet.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProductActionsComponent {
+  protected readonly handle = inject<OverlayHandle>(OVERLAY_HANDLE);
+  protected readonly model = inject<ProductActionsModel>(OVERLAY_DATA);
+  protected readonly icons = ICONS;
+
+  protected run(action: ProductActionView): void {
+    this.handle.close();
+    action.run();
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class ProductActionsSheet {
+  private readonly overlays = inject(OverlayService);
+  private readonly android = inject(UI_PLATFORM) === 'android';
+
+  open(model: ProductActionsModel, trigger: HTMLElement | null = null): OverlayHandle {
+    return this.overlays.open(ProductActionsComponent, {
+      kind: this.android ? 'sheet' : 'dialog',
+      label: `Actions for ${model.name}`,
+      data: model,
+      trigger,
+    });
+  }
+}

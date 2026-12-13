@@ -21,6 +21,8 @@ import {
   statusDetail,
 } from '../../core/stock/stock-selectors';
 import { StockStore } from '../../core/stock/stock.store';
+import { ProductActions } from '../../core/stock/product-actions';
+import { ProductActionsSheet } from '../../ui/product-actions/product-actions-sheet';
 import { ChipComponent } from '../../ui/chip/chip.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { StatusChipComponent, type StatusKind } from '../../ui/status-chip/status-chip.component';
@@ -36,6 +38,8 @@ import { sortByStatus, statusChips } from './stock-sort';
 export class AndroidStockComponent {
   protected readonly store = inject(StockStore);
   protected readonly actions = inject(QuickActions);
+  private readonly productActions = inject(ProductActions);
+  private readonly sheet = inject(ProductActionsSheet);
   private readonly now = inject(CLOCK);
   protected readonly grouped = signal(false);
   private readonly barActions = viewChild.required<TemplateRef<unknown>>('barActions');
@@ -83,6 +87,13 @@ export class AndroidStockComponent {
 
   protected setLocation(locationId: number | null): void {
     this.store.filters.update((filters) => ({ ...filters, locationId }));
+  }
+
+  protected openActions(item: StockItem, event: Event): void {
+    this.sheet.open(
+      this.productActions.model(item),
+      event.currentTarget instanceof HTMLElement ? event.currentTarget : null,
+    );
   }
 
   protected amount(item: StockItem): string {

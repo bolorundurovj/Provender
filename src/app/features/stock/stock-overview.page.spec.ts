@@ -14,6 +14,7 @@ import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
 import { NOTIFIER } from '../../core/notifications/notifier';
 import { QuickActions } from '../../core/stock/quick-actions';
 import { HTTP_PORT } from '../../platform/http/provide-http';
+import { OverlayService } from '../../ui/overlay/overlay.service';
 import { StockOverviewPage } from './stock-overview.page';
 
 describe('StockOverviewPage', () => {
@@ -146,7 +147,7 @@ describe('StockOverviewPage', () => {
     expect(element.querySelector('.toolbar__group')?.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('runs Consume 1 and Mark as opened from the row and links More to the product', () => {
+  it('runs Consume 1 and Mark as opened from the row and opens the actions from More', async () => {
     const actions = TestBed.inject(QuickActions);
     const consume = vi.spyOn(actions, 'consumeOne').mockResolvedValue(null);
     const open = vi.spyOn(actions, 'openOne').mockResolvedValue(null);
@@ -160,9 +161,12 @@ describe('StockOverviewPage', () => {
       ?.click();
     expect(consume).toHaveBeenCalledWith(expect.objectContaining({ productId: 3 }));
     expect(open).toHaveBeenCalledWith(expect.objectContaining({ productId: 3 }));
-    expect(
-      row?.querySelector('[aria-label="More actions for Greek yoghurt"]')?.getAttribute('href'),
-    ).toBe('/stock/3');
+    row?.querySelector<HTMLButtonElement>('[aria-label="More actions for Greek yoghurt"]')?.click();
+    await settle();
+    const dialog = document.querySelector('pv-overlay-panel');
+    expect(dialog?.classList).toContain('panel--dialog');
+    expect(dialog?.getAttribute('aria-label')).toBe('Actions for Greek yoghurt');
+    TestBed.inject(OverlayService).closeTop();
   });
 
   it('has no serious accessibility violations', async () => {

@@ -91,13 +91,14 @@
         >
           <pv-icon name="consume" />
         </button>
-        <a
+        <button
+          type="button"
           class="row__icon"
-          [routerLink]="['/stock', row.item.productId]"
           [attr.aria-label]="'More actions for ' + row.item.product.name"
+          (click)="openActions(row.item, $event)"
         >
           <pv-icon name="more" />
-        </a>
+        </button>
       </div>
     }
   }

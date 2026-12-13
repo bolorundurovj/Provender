@@ -139,14 +139,15 @@
                       >
                         <pv-icon name="open" size="small" />
                       </button>
-                      <a
+                      <button
+                        type="button"
                         pvButton="outlined"
                         class="row-action row-action--icon"
-                        [routerLink]="['/stock', row.item.productId]"
                         [attr.aria-label]="'More actions for ' + row.item.product.name"
+                        (click)="openActions(row.item, $event)"
                       >
                         <pv-icon name="more" size="small" />
-                      </a>
+                      </button>
                     </div>
                   </td>
                 </tr>

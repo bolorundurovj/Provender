@@ -16,6 +16,7 @@ import { QuickActions } from '../../core/stock/quick-actions';
 import { HTTP_PORT } from '../../platform/http/provide-http';
 import { PageActions } from '../../core/navigation/page-actions.service';
 import { UI_PLATFORM } from '../../platform/platform';
+import { OverlayService } from '../../ui/overlay/overlay.service';
 import { StockOverviewPage } from './stock-overview.page';
 
 describe('Android stock overview', () => {
@@ -101,13 +102,16 @@ describe('Android stock overview', () => {
     expect(names()).toEqual(['Milk']);
   });
 
-  it('books Consume 1 from the row and links More to the product', () => {
+  it('books Consume 1 from the row and opens the product actions sheet from More', async () => {
     const consume = vi.spyOn(TestBed.inject(QuickActions), 'consumeOne').mockResolvedValue(null);
     element.querySelector<HTMLButtonElement>('[aria-label="Consume 1 Pack of Milk"]')?.click();
     expect(consume).toHaveBeenCalledWith(expect.objectContaining({ productId: 1 }));
-    expect(
-      element.querySelector('[aria-label="More actions for Milk"]')?.getAttribute('href'),
-    ).toBe('/stock/1');
+    element.querySelector<HTMLButtonElement>('[aria-label="More actions for Milk"]')?.click();
+    await settle();
+    const sheet = document.querySelector('pv-overlay-panel');
+    expect(sheet?.classList).toContain('panel--sheet');
+    expect(sheet?.getAttribute('aria-label')).toBe('Actions for Milk');
+    TestBed.inject(OverlayService).closeTop();
   });
 
   it('hands the group and journal actions to the app bar and groups by product group', async () => {

@@ -6,6 +6,8 @@ import { formatAmount, formatDueDate, formatMoney } from '../../core/stock/forma
 import { QuickActions } from '../../core/stock/quick-actions';
 import { type AttentionStatus, type StockRow } from '../../core/stock/stock-selectors';
 import { StockStore } from '../../core/stock/stock.store';
+import { ProductActions } from '../../core/stock/product-actions';
+import { ProductActionsSheet } from '../../ui/product-actions/product-actions-sheet';
 import { UI_PLATFORM } from '../../platform/platform';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { ChipComponent } from '../../ui/chip/chip.component';
@@ -31,6 +33,8 @@ import { DEFAULT_SORT, type SortColumn, nextSort, sortRows, statusChips } from '
 export class StockOverviewPage {
   protected readonly store = inject(StockStore);
   protected readonly actions = inject(QuickActions);
+  private readonly productActions = inject(ProductActions);
+  private readonly sheet = inject(ProductActionsSheet);
   protected readonly android = inject(UI_PLATFORM) === 'android';
   private readonly now = inject(CLOCK);
   protected readonly sort = signal(DEFAULT_SORT);
@@ -93,6 +97,13 @@ export class StockOverviewPage {
   protected ariaSort(column: SortColumn): 'ascending' | 'descending' | 'none' {
     const sort = this.sort();
     return sort.column === column ? sort.direction : 'none';
+  }
+
+  protected openActions(item: StockItem, event: Event): void {
+    this.sheet.open(
+      this.productActions.model(item),
+      event.currentTarget instanceof HTMLElement ? event.currentTarget : null,
+    );
   }
 
   protected amount(item: StockItem): string {
