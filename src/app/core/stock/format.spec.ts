@@ -1,4 +1,4 @@
-import { formatAmount, formatDueDate, relativeDue } from './format';
+import { formatAmount, formatDueDate, formatMoney, relativeDue } from './format';
 
 describe('formatAmount', () => {
   const pot = { name: 'Pot', namePlural: 'Pots' };
@@ -37,5 +37,13 @@ describe('formatDueDate', () => {
     expect(formatDueDate('2026-12-14', today)).toBe('Mon 14 Dec');
     expect(formatDueDate('2027-06-01', today)).toBe('Jun 2027');
     expect(formatDueDate(null, today)).toBe('—');
+  });
+});
+
+describe('formatMoney', () => {
+  it('formats values in the Grocy currency with tabular-friendly digits', () => {
+    expect(formatMoney(1.5, 'USD')).toBe('$1.50');
+    expect(formatMoney(3, 'EUR')).toBe('€3.00');
+    expect(formatMoney(3, null)).toBe('3.00');
   });
 });

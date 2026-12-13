@@ -22,6 +22,10 @@ const ROUTES: Readonly<Record<string, string>> = {
   'objects/products': 'objects-products',
   'objects/shopping_list': 'objects-shopping-list',
   users: 'users-list',
+  'stock/products/3': 'stock-product-details',
+  'stock/products/3/entries': 'stock-product-entries',
+  'objects/product_barcodes': 'objects-product-barcodes',
+  'objects/shopping_locations': 'objects-shopping-locations',
 };
 
 export async function mockGrocy(page: Page): Promise<void> {
@@ -66,4 +70,14 @@ export async function shoppingListAmount(productId: number): Promise<number> {
   );
   const rows = (await response.json()) as { amount: number; done: number }[];
   return rows.filter((row) => row.done === 0).reduce((sum, row) => sum + row.amount, 0);
+}
+
+export async function grocyEntries(
+  productId: number,
+): Promise<{ id: number; stock_id: string; amount: number }[]> {
+  const response = await fetch(
+    `http://127.0.0.1:9283/api/stock/products/${String(productId)}/entries`,
+    { headers: { 'GROCY-API-KEY': testEnvironmentKey() } },
+  );
+  return (await response.json()) as { id: number; stock_id: string; amount: number }[];
 }

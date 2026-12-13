@@ -1,0 +1,305 @@
+// Web board w-product: two columns (min. 420 px) of cards; Android board a-product: one column
+// of 16 px radius sections, 96 px picture, 28 px amount, Consume 1 button and an action chip row.
+.product {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--pv-space-8) * 13.125), 100%), 1fr));
+  gap: var(--pv-space-4);
+  align-items: start;
+}
+
+.product__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-4);
+  min-width: 0;
+}
+
+.card {
+  overflow: hidden;
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-medium);
+  background: var(--pv-color-surface-container-low);
+}
+
+.card__title {
+  margin: 0;
+  padding: calc(var(--pv-space-3) + 2px) var(--pv-space-4);
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.card__empty {
+  margin: 0;
+  padding: calc(var(--pv-space-3) + 2px) var(--pv-space-4);
+  color: var(--pv-color-on-surface-variant);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-4);
+  padding: calc(var(--pv-space-4) + var(--pv-space-1));
+}
+
+.summary__head {
+  display: flex;
+  gap: var(--pv-space-4);
+  align-items: center;
+}
+
+.summary__tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--pv-space-8) * 3);
+  height: calc(var(--pv-space-8) * 3);
+  border-radius: calc(var(--pv-radius-large) + var(--pv-space-1));
+  background: var(--pv-color-secondary-container);
+  color: var(--pv-color-on-secondary-container);
+}
+
+.summary__tile pv-icon {
+  width: calc(var(--pv-space-8) + var(--pv-space-2));
+  height: calc(var(--pv-space-8) + var(--pv-space-2));
+}
+
+.summary__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-1);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.summary__amount {
+  font-size: 28px;
+  font-variant-numeric: var(--pv-font-numeric);
+  font-weight: var(--pv-type-figure-weight);
+  line-height: 36px;
+}
+
+.summary__opened {
+  color: var(--pv-color-on-surface-variant);
+}
+
+.summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pv-space-2);
+}
+
+.summary__chips {
+  display: flex;
+  gap: var(--pv-space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.summary__chips > button {
+  flex: none;
+}
+
+.entry {
+  display: flex;
+  gap: var(--pv-space-4);
+  align-items: center;
+  min-height: calc(var(--pv-space-8) * 2);
+  padding: var(--pv-space-2) var(--pv-space-2) var(--pv-space-2) var(--pv-space-4);
+  border-top: 1px solid var(--pv-color-outline-variant);
+}
+
+.entry:first-of-type {
+  border-top: 0;
+}
+
+.entry__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-variant-numeric: var(--pv-font-numeric);
+}
+
+.entry__amount {
+  font-size: var(--pv-type-item-size);
+}
+
+.entry .entry__due {
+  font-size: 14px;
+}
+
+.entry__meta {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-label-size);
+}
+
+.entry__due {
+  font-variant-numeric: var(--pv-font-numeric);
+}
+
+.entry__due--none {
+  color: var(--pv-color-on-surface-variant);
+}
+
+@each $tone, $token in (expired: expired, overdue: overdue, dueSoon: due-soon) {
+  .entry__due--#{$tone} {
+    color: var(--pv-color-#{$token});
+  }
+}
+
+.entries {
+  min-width: calc(var(--pv-space-8) * 16.25);
+}
+
+.entries__amount {
+  font-variant-numeric: var(--pv-font-numeric);
+  font-weight: 600;
+}
+
+.entries__opened {
+  color: var(--pv-color-on-surface-variant);
+  font-weight: 400;
+}
+
+.entries__price {
+  font-variant-numeric: var(--pv-font-numeric);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.entries__consume {
+  height: calc(var(--pv-space-6) + 2px);
+  padding: 0 calc(var(--pv-space-1) + 2px);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pv-space-3) var(--pv-space-4);
+  margin: 0;
+  padding: calc(var(--pv-space-3) + 2px) var(--pv-space-4);
+}
+
+.facts__item {
+  display: flex;
+  flex-direction: column;
+}
+
+.facts dt {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-label-size);
+}
+
+.facts dd {
+  margin: 0;
+  font-variant-numeric: var(--pv-font-numeric);
+}
+
+.line {
+  display: flex;
+  gap: calc(var(--pv-space-2) + 2px);
+  align-items: center;
+  padding: calc(var(--pv-space-2) + 2px) var(--pv-space-4);
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+}
+
+.line:last-child {
+  border-bottom: 0;
+}
+
+.line pv-icon {
+  color: var(--pv-color-on-surface-variant);
+}
+
+.line--stacked {
+  flex-direction: column;
+  gap: 0;
+  align-items: flex-start;
+}
+
+.line__main {
+  flex: 1;
+}
+
+.line__main--code {
+  font-variant-numeric: var(--pv-font-numeric);
+}
+
+.line__note {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-label-size);
+}
+
+.missing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-4);
+  align-items: flex-start;
+  padding: var(--pv-space-4);
+}
+
+.missing p {
+  margin: 0;
+}
+
+.missing__actions {
+  display: flex;
+  gap: var(--pv-space-2);
+}
+
+// Android: one column of borderless sections on the low surface, bigger targets.
+.product--android {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--pv-space-4) calc(var(--pv-space-8) * 3.75);
+}
+
+.product--android .card {
+  border: 0;
+  border-radius: var(--pv-radius-large);
+}
+
+.product--android .summary {
+  padding: 0;
+  overflow: visible;
+  background: none;
+}
+
+.product--android .summary__primary {
+  flex: 1;
+  height: var(--pv-touch-target);
+}
+
+.product--android .card__title {
+  padding: var(--pv-space-4) var(--pv-space-4) var(--pv-space-2);
+  border-bottom: 0;
+  color: var(--pv-color-on-surface-variant);
+  font-size: 14px;
+}
+
+.product--android .card__empty {
+  padding: 0 var(--pv-space-4) var(--pv-space-4);
+}
+
+.product--android .facts {
+  padding: 0 var(--pv-space-4) var(--pv-space-4);
+}
+
+.product--android .facts dd {
+  font-size: 14px;
+}
+
+.product--android .line {
+  min-height: var(--pv-row-min-android);
+  border-top: 1px solid var(--pv-color-outline-variant);
+  border-bottom: 0;
+}
+
+.product--android .line__main {
+  font-size: var(--pv-type-item-size);
+}
+
+.product--android .line--stacked .line__main {
+  font-size: inherit;
+}

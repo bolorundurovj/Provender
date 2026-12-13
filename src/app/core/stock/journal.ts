@@ -114,9 +114,14 @@ export class JournalReader {
     limit: number,
     units: ReadonlyMap<number, UnitName>,
     now: Date,
+    productId?: number,
   ): Promise<{ ok: true; value: readonly JournalEntry[] } | { ok: false; error: ApiError }> {
     const [log, productList, users, current] = await Promise.all([
-      this.api.request(getStockLog({ limit: limit * 4 })),
+      this.api.request(
+        getStockLog(
+          productId === undefined ? { limit: limit * 4 } : { limit: limit * 4, productId },
+        ),
+      ),
       this.api.request(listObjects(products)),
       this.api.request({
         service: 'grocy',

@@ -1,0 +1,185 @@
+@if (store.error(); as error) {
+  <div class="missing" role="alert">
+    <p>{{ errorText(error) }}</p>
+    <div class="missing__actions">
+      @if (error.kind !== 'NotFound') {
+        <button type="button" pvButton (click)="retry()">Retry</button>
+      }
+      <a pvButton="outlined" routerLink="/stock">Stock overview</a>
+    </div>
+  </div>
+} @else if (store.details(); as details) {
+  <div class="product" [class.product--android]="android">
+    <div class="product__column">
+      <section class="card summary" aria-label="Amount in stock">
+        <div class="summary__head">
+          <span class="summary__tile"><pv-icon name="stock" size="large" /></span>
+          <div class="summary__text">
+            <span class="summary__amount">{{ amount(details) }}</span>
+            <span class="summary__opened">{{ opened(details) }}</span>
+            @if (chip(); as chip) {
+              <pv-status-chip [status]="chip.status" [detail]="chip.detail" />
+            }
+          </div>
+        </div>
+        <div class="summary__actions">
+          <button
+            type="button"
+            pvButton
+            class="summary__primary"
+            [disabled]="!canConsume()"
+            (click)="consumeOne()"
+          >
+            <pv-icon name="minus" size="small" />{{ consumeText(details) }}
+          </button>
+          @if (!android) {
+            <button type="button" pvButton="text" [disabled]="!canOpen()" (click)="openOne()">
+              Mark as opened
+            </button>
+            <button
+              type="button"
+              pvButton="text"
+              [disabled]="!list.available"
+              (click)="addToList(details)"
+            >
+              Add to shopping list
+            </button>
+          }
+        </div>
+        @if (android) {
+          <div class="summary__chips">
+            <button type="button" pvChip [disabled]="!canOpen()" (click)="openOne()">
+              <pv-icon name="open" size="small" />Mark as opened
+            </button>
+            <button type="button" pvChip [disabled]="!list.available" (click)="addToList(details)">
+              <pv-icon name="cart" size="small" />Add to shopping list
+            </button>
+          </div>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="entries-heading">
+        <h2 id="entries-heading" class="card__title">Stock entries</h2>
+        @if (entries().length === 0) {
+          <p class="card__empty">Not in stock.</p>
+        } @else if (android) {
+          @for (view of entries(); track view.entry.id) {
+            <div class="entry">
+              <span class="entry__text">
+                <span class="entry__amount"
+                  >{{ view.amountText }}
+                  @if (view.opened) {
+                    · opened
+                  }
+                </span>
+                <span [class]="'entry__due entry__due--' + (view.dueTone ?? 'none')">{{
+                  view.dueText
+                }}</span>
+                <span class="entry__meta"
+                  >{{ view.location }}
+                  @if (view.priceText) {
+                    · {{ view.priceText }}
+                  }
+                </span>
+              </span>
+              <button
+                type="button"
+                pvButton="text"
+                [disabled]="!canConsume()"
+                [attr.aria-label]="'Consume ' + view.amountText + ', ' + view.dueText"
+                (click)="consumeEntry(view.entry)"
+              >
+                Consume
+              </button>
+            </div>
+          }
+        } @else {
+          <div class="pv-table-scroll">
+            <table class="pv-table entries">
+              <thead>
+                <tr>
+                  <th scope="col">Amount</th>
+                  <th scope="col">Due date</th>
+                  <th scope="col">Location</th>
+                  <th scope="col" class="entries__price">Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (view of entries(); track view.entry.id) {
+                  <tr>
+                    <td class="entries__amount">
+                      {{ view.amountText }}
+                      @if (view.opened) {
+                        <span class="entries__opened"> · opened</span>
+                      }
+                    </td>
+                    <td [class]="'entry__due entry__due--' + (view.dueTone ?? 'none')">
+                      {{ view.dueText }}
+                    </td>
+                    <td>{{ view.location }}</td>
+                    <td class="entries__price">
+                      {{ view.priceText }}
+                      <button
+                        type="button"
+                        pvButton="text"
+                        class="entries__consume"
+                        [disabled]="!canConsume()"
+                        [attr.aria-label]="'Consume ' + view.amountText + ', ' + view.dueText"
+                        (click)="consumeEntry(view.entry)"
+                      >
+                        Consume
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    </div>
+
+    <div class="product__column">
+      <section class="card" aria-labelledby="facts-heading">
+        <h2 id="facts-heading" class="card__title">Product information</h2>
+        <dl class="facts">
+          @for (fact of facts(); track fact.label) {
+            <div class="facts__item">
+              <dt>{{ fact.label }}</dt>
+              <dd>{{ fact.value }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <section class="card" aria-labelledby="barcodes-heading">
+        <h2 id="barcodes-heading" class="card__title">Barcodes</h2>
+        @for (barcode of barcodes(); track barcode.code) {
+          <div class="line">
+            <pv-icon name="barcode" size="small" />
+            <span class="line__main line__main--code">{{ barcode.code }}</span>
+            <span class="line__note">{{ barcode.note }}</span>
+          </div>
+        } @empty {
+          <p class="card__empty">
+            {{
+              android ? 'No barcodes yet. Scan one to link it to this product.' : 'No barcodes yet.'
+            }}
+          </p>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="journal-heading">
+        <h2 id="journal-heading" class="card__title">Stock journal</h2>
+        @for (entry of store.journal(); track entry.transactionId) {
+          <div class="line line--stacked">
+            <span class="line__main">{{ entry.title }}</span>
+            <span class="line__note">{{ entry.meta }}</span>
+          </div>
+        } @empty {
+          <p class="card__empty">No entries yet.</p>
+        }
+      </section>
+    </div>
+  </div>
+}

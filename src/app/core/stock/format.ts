@@ -39,3 +39,13 @@ export function formatDueDate(date: string | null, today: Date): string {
     ? value.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
     : value.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 }
+
+export function formatMoney(value: number, currency: string | null): string {
+  return currency
+    ? new Intl.NumberFormat('en-GB', {
+        style: 'currency',
+        currency,
+        currencyDisplay: 'narrowSymbol',
+      }).format(value)
+    : value.toFixed(2);
+}

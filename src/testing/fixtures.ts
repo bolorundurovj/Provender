@@ -53,3 +53,24 @@ export class FakeHttpPort implements HttpPort {
     return request;
   }
 }
+
+// Answers by URL instead of call order, for pages that load several resources in parallel.
+export class RoutedHttpPort implements HttpPort {
+  readonly requests: HttpRequest[] = [];
+
+  constructor(private readonly routes: [RegExp, () => HttpOutcome][]) {}
+
+  route(pattern: RegExp, outcome: () => HttpOutcome): this {
+    this.routes.unshift([pattern, outcome]);
+    return this;
+  }
+
+  send(request: HttpRequest): Promise<HttpOutcome> {
+    this.requests.push(request);
+    const match = this.routes.find(([pattern]) => pattern.test(`${request.method} ${request.url}`));
+    if (!match) {
+      return Promise.reject(new Error(`No route for ${request.method} ${request.url}`));
+    }
+    return Promise.resolve(match[1]());
+  }
+}

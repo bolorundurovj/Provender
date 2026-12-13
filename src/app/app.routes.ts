@@ -1,6 +1,7 @@
 import { isDevMode } from '@angular/core';
 import { type Route, type Routes } from '@angular/router';
 import { requireConnection } from './core/connection/require-connection.guard';
+import { productTitle } from './features/product/product-title';
 
 const placeholder = (path: string, title: string): Route => ({
   path,
@@ -25,7 +26,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/stock/stock-overview.page').then((m) => m.StockOverviewPage),
   },
-  placeholder('stock/:productId', 'Product'),
+  {
+    path: 'stock/:productId',
+    title: productTitle,
+    canActivate: [requireConnection],
+    loadComponent: () => import('./features/product/product.page').then((m) => m.ProductPage),
+  },
   placeholder('shopping-list', 'Shopping list'),
   placeholder('recipes', 'Recipes'),
   placeholder('meal-plan', 'Meal plan'),

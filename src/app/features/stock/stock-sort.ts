@@ -84,13 +84,3 @@ export function nextSort(current: StockSort, column: SortColumn): StockSort {
     direction: current.direction === 'ascending' ? 'descending' : 'ascending',
   };
 }
-
-export function formatMoney(value: number, currency: string | null): string {
-  return currency
-    ? new Intl.NumberFormat('en-GB', {
-        style: 'currency',
-        currency,
-        currencyDisplay: 'narrowSymbol',
-      }).format(value)
-    : value.toFixed(2);
-}

@@ -3,13 +3,9 @@ import { Router } from '@angular/router';
 import { Api } from '../../api/core/api.service';
 import { type ProductRecord, products } from '../../api/grocy/master-data';
 import { listObjects } from '../../api/grocy/objects';
-import {
-  addProductToShoppingList,
-  removeProductFromShoppingList,
-  shoppingListItems,
-} from '../../api/grocy/shopping-list';
-import { type ApiError } from '../../api/core/api-error';
+import { shoppingListItems } from '../../api/grocy/shopping-list';
 import { Connectivity } from '../../core/connectivity/connectivity.service';
+import { ShoppingListActions, errorReason } from '../../core/shopping/shopping-list-actions';
 import { CLOCK, localIsoDate } from '../../core/clock/clock';
 import { NOTIFIER } from '../../core/notifications/notifier';
 import { formatAmount, relativeDue } from '../../core/stock/format';
@@ -29,10 +25,6 @@ export type ListAddState =
 export interface BulkResult {
   readonly added: number;
   readonly failed: number;
-}
-
-export function errorReason(error: ApiError): string {
-  return ('message' in error ? error.message : null) ?? error.kind;
 }
 
 const JOURNAL_ROWS = 3;
@@ -82,6 +74,7 @@ export class DashboardStore {
   private readonly listedState = signal<ReadonlySet<number>>(new Set());
   private readonly listAddState = signal<ReadonlyMap<number, ListAddState>>(new Map());
   private readonly connectivity = inject(Connectivity);
+  private readonly list = inject(ShoppingListActions);
 
   readonly journal = this.journalState.asReadonly();
   readonly shopping = this.shoppingState.asReadonly();
@@ -204,9 +197,7 @@ export class DashboardStore {
       return false;
     }
     this.setListAdd(row.productId, { status: 'pending' });
-    const result = await this.api.request(
-      addProductToShoppingList(row.productId, row.missingAmount),
-    );
+    const result = await this.list.add(row.productId, row.missingAmount);
     if (!result.ok) {
       this.setListAdd(row.productId, { status: 'failed', reason: errorReason(result.error) });
       return false;
@@ -217,15 +208,9 @@ export class DashboardStore {
   }
 
   private async removeFromList(rows: readonly StatusRow[]): Promise<void> {
-    for (const row of rows) {
-      const result = await this.api.request(
-        removeProductFromShoppingList(row.productId, row.missingAmount),
-      );
-      if (!result.ok) {
-        this.notifier.show({ message: `Undo failed: ${errorReason(result.error)}` });
-        break;
-      }
-    }
+    await this.list.remove(
+      rows.map((row) => ({ productId: row.productId, amount: row.missingAmount, label: row.name })),
+    );
     await this.loadShopping();
   }
 

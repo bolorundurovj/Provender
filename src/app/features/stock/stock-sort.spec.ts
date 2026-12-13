@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import stockFixture from '../../../../test/fixtures/grocy/4.7.1/stock.json';
 import { getStock } from '../../api/grocy/stock';
 import { stockRows } from '../../core/stock/stock-selectors';
-import { DEFAULT_SORT, formatMoney, nextSort, sortRows } from './stock-sort';
+import { DEFAULT_SORT, nextSort, sortRows } from './stock-sort';
 
 const rows = stockRows(
   v.parse(getStock().schema, stockFixture.response.body),
@@ -41,11 +41,5 @@ describe('stock sorting', () => {
     expect(descending).toEqual({ column: 'product', direction: 'descending' });
     expect(nextSort(descending, 'product').direction).toBe('ascending');
     expect(nextSort(descending, 'value')).toEqual({ column: 'value', direction: 'ascending' });
-  });
-
-  it('formats values in the Grocy currency with tabular-friendly digits', () => {
-    expect(formatMoney(1.5, 'USD')).toBe('$1.50');
-    expect(formatMoney(3, 'EUR')).toBe('€3.00');
-    expect(formatMoney(3, null)).toBe('3.00');
   });
 });

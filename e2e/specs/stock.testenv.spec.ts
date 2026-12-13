@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { connect, grocyAmount, shoppingListAmount, testEnvironmentKey } from '../support/grocy';
+import {
+  connect,
+  grocyAmount,
+  grocyEntries,
+  shoppingListAmount,
+  testEnvironmentKey,
+} from '../support/grocy';
 import { interactionCount, startCountingInteractions } from '../support/interactions';
 
 const GREEK_YOGHURT = 3;
@@ -83,5 +89,39 @@ test.describe('status drawer against the test Grocy', { tag: '@testenv' }, () =>
     expect(await shoppingListAmount(EGGS)).toBeGreaterThan(before);
     await page.locator('pv-snackbar').getByRole('button', { name: 'Undo' }).click();
     await expect.poll(() => shoppingListAmount(EGGS)).toBe(before);
+  });
+});
+
+test.describe('product page against the test Grocy', { tag: '@testenv' }, () => {
+  test('consumes exactly one stock entry and shows the amount Grocy confirms', async ({
+    page,
+    baseURL,
+  }) => {
+    const pots = (amount: number): string => `${String(amount)} ${amount === 1 ? 'Pot' : 'Pots'}`;
+    const before = await grocyEntries(GREEK_YOGHURT);
+    const total = await grocyAmount(GREEK_YOGHURT);
+    await connect(page, baseURL ?? '', testEnvironmentKey());
+    await page.goto(`/stock/${String(GREEK_YOGHURT)}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Greek yoghurt' })).toBeVisible();
+    const amount = page.locator('.summary__amount');
+    await expect(amount).toHaveText(pots(total));
+    const sent = page.waitForRequest(
+      (request) => request.method() === 'POST' && request.url().endsWith('/consume'),
+    );
+    await page.locator('.entries__consume').first().click();
+    const body = JSON.parse((await sent).postData() ?? '{}') as {
+      amount: number;
+      stock_entry_id: string;
+    };
+    await expect(page.locator('pv-snackbar')).toContainText(
+      `Consumed ${pots(body.amount)} of Greek yoghurt`,
+    );
+    const after = await grocyEntries(GREEK_YOGHURT);
+    const gone = before.filter((entry) => !after.some((left) => left.id === entry.id));
+    expect(gone.map((entry) => entry.stock_id)).toEqual([body.stock_entry_id]);
+    expect(await grocyAmount(GREEK_YOGHURT)).toBe(total - body.amount);
+    await expect(amount).toHaveText(pots(total - body.amount));
+    await page.locator('pv-snackbar').getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(total);
   });
 });

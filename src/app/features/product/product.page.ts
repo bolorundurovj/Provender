@@ -1,0 +1,159 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
+import { type ApiError } from '../../api/core/api-error';
+import { type ProductDetails, type StockEntry } from '../../api/grocy/stock.models';
+import { CLOCK, localIsoDate } from '../../core/clock/clock';
+import { ShoppingListActions, errorReason } from '../../core/shopping/shopping-list-actions';
+import { formatAmount, formatMoney } from '../../core/stock/format';
+import { QuickActions } from '../../core/stock/quick-actions';
+import { statusDetail } from '../../core/stock/stock-selectors';
+import { UI_PLATFORM } from '../../platform/platform';
+import { ButtonComponent } from '../../ui/button/button.component';
+import { ChipComponent } from '../../ui/chip/chip.component';
+import { IconComponent } from '../../ui/icon/icon.component';
+import { StatusChipComponent } from '../../ui/status-chip/status-chip.component';
+import {
+  type ViewContext,
+  barcodeNote,
+  entryViews,
+  openedText,
+  productFacts,
+} from './product-view';
+import { ProductStore } from './product.store';
+
+@Component({
+  selector: 'pv-product-page',
+  imports: [ButtonComponent, ChipComponent, IconComponent, RouterLink, StatusChipComponent],
+  templateUrl: './product.page.html',
+  styleUrl: './product.page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [ProductStore],
+})
+export class ProductPage {
+  protected readonly store = inject(ProductStore);
+  protected readonly actions = inject(QuickActions);
+  protected readonly list = inject(ShoppingListActions);
+  protected readonly android = inject(UI_PLATFORM) === 'android';
+  private readonly now = inject(CLOCK);
+  private readonly productId = toSignal(
+    inject(ActivatedRoute).paramMap.pipe(map((params) => Number(params.get('productId')))),
+    { initialValue: Number.NaN },
+  );
+
+  private readonly context = computed<ViewContext>(() => {
+    const stock = this.store.stock;
+    const now = this.now();
+    return {
+      units: stock.units(),
+      locations: stock.locations(),
+      groups: stock.productGroups(),
+      stores: this.store.stores(),
+      money: (value) => formatMoney(value, stock.currency()),
+      now,
+      today: localIsoDate(now),
+      dueSoonDays: stock.dueSoonDays(),
+    };
+  });
+
+  protected readonly chip = computed(() => {
+    const row = this.store.row();
+    return row && row.status !== 'ok'
+      ? { status: row.status, detail: statusDetail(row, this.context().today) }
+      : null;
+  });
+
+  protected readonly entries = computed(() => {
+    const details = this.store.details();
+    return details ? entryViews(this.store.entries(), details, this.context()) : [];
+  });
+
+  protected readonly facts = computed(() => {
+    const details = this.store.details();
+    return details ? productFacts(details, this.context()) : [];
+  });
+
+  protected readonly barcodes = computed(() => {
+    const details = this.store.details();
+    return details
+      ? this.store.barcodes().map((barcode) => ({
+          code: barcode.barcode,
+          note: barcodeNote(barcode, this.context(), details),
+        }))
+      : [];
+  });
+
+  protected readonly item = computed(() => this.store.row()?.item ?? null);
+
+  constructor() {
+    effect(() => {
+      const id = this.productId();
+      if (Number.isInteger(id) && id > 0) {
+        void this.store.load(id);
+      }
+    });
+  }
+
+  protected amount(details: ProductDetails): string {
+    return formatAmount(details.stockAmount, details.quantityUnitStock);
+  }
+
+  protected opened(details: ProductDetails): string {
+    return openedText(details, this.context());
+  }
+
+  protected consumeText(details: ProductDetails): string {
+    return `Consume ${formatAmount(details.product.quickConsumeAmount, details.quantityUnitStock)}`;
+  }
+
+  protected canConsume(): boolean {
+    const item = this.item();
+    return item !== null && this.actions.consumeAvailability(item).enabled;
+  }
+
+  protected canOpen(): boolean {
+    const item = this.item();
+    return item !== null && this.actions.openAvailability(item).enabled;
+  }
+
+  protected consumeOne(): void {
+    const item = this.item();
+    if (item) {
+      void this.actions.consumeOne(item);
+    }
+  }
+
+  protected openOne(): void {
+    const item = this.item();
+    if (item) {
+      void this.actions.openOne(item);
+    }
+  }
+
+  protected consumeEntry(entry: StockEntry): void {
+    const item = this.item();
+    if (item) {
+      void this.actions.consumeEntry(item, entry);
+    }
+  }
+
+  protected addToList(details: ProductDetails): void {
+    void this.list.addWithUndo({
+      productId: details.product.id,
+      amount: 1,
+      label: `${formatAmount(1, details.quantityUnitStock)} of ${details.product.name}`,
+    });
+  }
+
+  protected retry(): void {
+    const id = this.productId();
+    void this.store.load(id);
+  }
+
+  protected errorText(error: ApiError): string {
+    return error.kind === 'NotFound'
+      ? 'This product does not exist in Grocy.'
+      : `This product could not be loaded: ${errorReason(error)}`;
+  }
+}

@@ -101,6 +101,29 @@ describe('QuickActions', () => {
     expect(notifications[0]?.message).toBe('Consumed 1 Pot of Greek yoghurt (spoiled)');
   });
 
+  it('consumes one stock entry by its stock id', async () => {
+    http.respond(...booked(), recordedOutcome(consumeFixture), detailsWith(0), json({}));
+    await actions.consumeEntry(yoghurt, {
+      id: 3,
+      stockId: '6b1d3708d3ca5',
+      productId: 3,
+      amount: 2,
+      open: false,
+      openedDate: null,
+      dueDate: '2026-12-14',
+      purchasedDate: '2026-12-12',
+      locationId: 2,
+      shoppingLocationId: 1,
+      price: 1.5,
+      note: null,
+    });
+    expect(http.requests[2]?.body).toEqual({
+      type: 'json',
+      value: { amount: 2, spoiled: false, stock_entry_id: '6b1d3708d3ca5' },
+    });
+    expect(notifications[0]?.message).toBe('Consumed 2 Pots of Greek yoghurt');
+  });
+
   it('consumes the whole stock amount as spoiled', async () => {
     http.respond(...booked(), recordedOutcome(consumeFixture), detailsWith(0), json({}));
     await actions.consumeAll(yoghurt, { spoiled: true });

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { type StockItem } from '../../api/grocy/stock.models';
 import { CLOCK } from '../../core/clock/clock';
-import { formatAmount, formatDueDate } from '../../core/stock/format';
+import { formatAmount, formatDueDate, formatMoney } from '../../core/stock/format';
 import { QuickActions } from '../../core/stock/quick-actions';
 import { type AttentionStatus, type StockRow } from '../../core/stock/stock-selectors';
 import { StockStore } from '../../core/stock/stock.store';
@@ -12,14 +12,7 @@ import { ChipComponent } from '../../ui/chip/chip.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { StatusChipComponent, type StatusKind } from '../../ui/status-chip/status-chip.component';
 import { AndroidStockComponent } from './android-stock.component';
-import {
-  DEFAULT_SORT,
-  type SortColumn,
-  formatMoney,
-  nextSort,
-  sortRows,
-  statusChips,
-} from './stock-sort';
+import { DEFAULT_SORT, type SortColumn, nextSort, sortRows, statusChips } from './stock-sort';
 
 @Component({
   selector: 'pv-stock-overview-page',

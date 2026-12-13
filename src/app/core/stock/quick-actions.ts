@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { type StockItem } from '../../api/grocy/stock.models';
+import { type StockEntry, type StockItem } from '../../api/grocy/stock.models';
 import { bookingCommand } from '../../api/grocy/bookings';
 import { Connectivity } from '../connectivity/connectivity.service';
 import { NOTIFIER } from '../notifications/notifier';
@@ -16,6 +16,7 @@ export const EMPTY_REASON = 'Not in stock';
 
 export interface ConsumeOptions {
   readonly spoiled?: boolean;
+  readonly stockEntryId?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -47,6 +48,10 @@ export class QuickActions {
     return this.consume(item, item.amount, 'Consume all', options);
   }
 
+  async consumeEntry(item: StockItem, entry: StockEntry): Promise<BookingState | null> {
+    return this.consume(item, entry.amount, 'Consume', { stockEntryId: entry.stockId });
+  }
+
   private async consume(
     item: StockItem,
     amount: number,
@@ -60,6 +65,7 @@ export class QuickActions {
       command: bookingCommand('consume', item.productId, {
         amount,
         spoiled: options.spoiled ?? false,
+        ...(options.stockEntryId === undefined ? {} : { stockEntryId: options.stockEntryId }),
       }),
       label,
       expectedAmount: item.amount,

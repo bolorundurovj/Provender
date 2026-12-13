@@ -13,14 +13,18 @@ import { RouterLink } from '@angular/router';
 import { type StockItem } from '../../api/grocy/stock.models';
 import { CLOCK, localIsoDate } from '../../core/clock/clock';
 import { PageActions } from '../../core/navigation/page-actions.service';
-import { formatAmount, relativeDue } from '../../core/stock/format';
+import { formatAmount, formatMoney } from '../../core/stock/format';
 import { QuickActions } from '../../core/stock/quick-actions';
-import { type AttentionStatus, type StockRow } from '../../core/stock/stock-selectors';
+import {
+  type AttentionStatus,
+  type StockRow,
+  statusDetail,
+} from '../../core/stock/stock-selectors';
 import { StockStore } from '../../core/stock/stock.store';
 import { ChipComponent } from '../../ui/chip/chip.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { StatusChipComponent, type StatusKind } from '../../ui/status-chip/status-chip.component';
-import { formatMoney, sortByStatus, statusChips } from './stock-sort';
+import { sortByStatus, statusChips } from './stock-sort';
 
 @Component({
   selector: 'pv-android-stock',
@@ -99,10 +103,6 @@ export class AndroidStockComponent {
   }
 
   protected chipDetail(row: StockRow): string | null {
-    if (row.status === 'belowMin') {
-      const min = row.item.product.minStockAmount;
-      return `${formatAmount(row.item.amount, undefined)} of ${formatAmount(min, undefined)}`;
-    }
-    return relativeDue(row.item.nextDueDate, localIsoDate(this.now())) || null;
+    return statusDetail(row, localIsoDate(this.now()));
   }
 }

@@ -1,5 +1,6 @@
 import { type StockItem, type VolatileStock } from '../../api/grocy/stock.models';
 import { type StockStatus, addDays, stockStatus } from '../../api/grocy/stock-status';
+import { formatAmount, relativeDue } from './format';
 
 export type AttentionStatus = Exclude<StockStatus, 'ok'>;
 
@@ -127,4 +128,13 @@ export function limitDueSoon(
       (item) => item.nextDueDate !== null && item.nextDueDate <= last,
     ),
   };
+}
+
+// Detail shown after the status label: "2 of 6" below min. stock, otherwise how far the due date is.
+export function statusDetail(row: StockRow, today: string): string | null {
+  if (row.status === 'belowMin') {
+    const min = row.item.product.minStockAmount;
+    return `${formatAmount(row.item.amount, undefined)} of ${formatAmount(min, undefined)}`;
+  }
+  return relativeDue(row.item.nextDueDate, today) || null;
 }

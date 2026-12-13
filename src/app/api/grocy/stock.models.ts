@@ -11,6 +11,7 @@ export interface ProductSummary {
   readonly minStockAmount: number;
   readonly dueType: DueType;
   readonly defaultDueDays: number;
+  readonly defaultDueDaysAfterOpen: number;
   readonly quickConsumeAmount: number;
   readonly quickOpenAmount: number;
   readonly pictureFileName: string | null;
