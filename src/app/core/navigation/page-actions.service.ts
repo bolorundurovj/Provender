@@ -5,8 +5,10 @@ import { type DestroyRef, Injectable, type TemplateRef, signal } from '@angular/
 @Injectable({ providedIn: 'root' })
 export class PageActions {
   private readonly templateState = signal<TemplateRef<unknown> | null>(null);
+  private readonly headerState = signal<TemplateRef<unknown> | null>(null);
 
   readonly template = this.templateState.asReadonly();
+  readonly header = this.headerState.asReadonly();
 
   show(template: TemplateRef<unknown>, destroyRef: DestroyRef): void {
     this.templateState.set(template);
@@ -14,6 +16,13 @@ export class PageActions {
       if (this.templateState() === template) {
         this.templateState.set(null);
       }
+    });
+  }
+
+  showHeader(template: TemplateRef<unknown>, destroyRef: DestroyRef): void {
+    this.headerState.set(template);
+    destroyRef.onDestroy(() => {
+      if (this.headerState() === template) this.headerState.set(null);
     });
   }
 }

@@ -26,6 +26,13 @@ test.describe('web product page', () => {
     await expectNoSeriousA11yViolations(page);
   });
 
+  test('shows the designed stock back link and shopping-list header action', async ({ page }) => {
+    await expect(page.getByRole('link', { name: 'Back to stock overview' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add to shopping list' }).first()).toBeVisible();
+    await page.getByRole('link', { name: 'Back to stock overview' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Stock overview' })).toBeVisible();
+  });
+
   test('matches the w-product baseline', { tag: '@visual' }, async ({ page }) => {
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('pv-snackbar')).toBeHidden({ timeout: 10_000 });

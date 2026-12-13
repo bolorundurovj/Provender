@@ -72,12 +72,16 @@
       </button>
     </div>
     <header class="page-header">
-      <h1 class="page-header__title">{{ title() }}</h1>
-      <div class="page-header__actions">
-        @if (pageActions(); as actions) {
-          <ng-container *ngTemplateOutlet="actions" />
-        }
-      </div>
+      @if (pageHeader(); as header) {
+        <ng-container *ngTemplateOutlet="header" />
+      } @else {
+        <h1 class="page-header__title">{{ title() }}</h1>
+        <div class="page-header__actions">
+          @if (pageActions(); as actions) {
+            <ng-container *ngTemplateOutlet="actions" />
+          }
+        </div>
+      }
     </header>
     <main id="main-content" class="main" tabindex="-1">
       <pv-connection-notice class="connection" />

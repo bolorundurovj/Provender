@@ -15,6 +15,28 @@
   }
 </ng-template>
 
+<ng-template #webHeader>
+  @if (store.details(); as details) {
+    <div class="product-header">
+      <a class="product-header__back" routerLink="/stock" aria-label="Back to stock overview">
+        <pv-icon name="back" />
+      </a>
+      <div class="product-header__title">
+        <a routerLink="/stock">Stock overview</a>
+        <h1>{{ details.product.name }}</h1>
+      </div>
+      <div class="product-header__actions">
+        <button type="button" pvButton="outlined" (click)="editProduct($event)">
+          <pv-icon name="edit" size="small" />Edit product
+        </button>
+        <button type="button" pvButton="outlined" (click)="addToList(details)">
+          <pv-icon name="cart" size="small" />Add to shopping list
+        </button>
+      </div>
+    </div>
+  }
+</ng-template>
+
 @if (store.error(); as error) {
   <div class="missing" role="alert">
     <p>{{ errorText(error) }}</p>
@@ -61,18 +83,23 @@
           @if (!android) {
             <button
               type="button"
-              pvButton="text"
+              pvButton="outlined"
               [disabled]="!canConsume()"
               (click)="consume($event)"
             >
               Consume…
             </button>
-            <button type="button" pvButton="text" [disabled]="!canOpen()" (click)="openOne($event)">
+            <button
+              type="button"
+              pvButton="outlined"
+              [disabled]="!canOpen()"
+              (click)="openOne($event)"
+            >
               Mark as opened
             </button>
             <button
               type="button"
-              pvButton="text"
+              pvButton="outlined"
               [disabled]="!canConsume()"
               (click)="transfer($event)"
             >
@@ -80,7 +107,7 @@
             </button>
             <button
               type="button"
-              pvButton="text"
+              pvButton="outlined"
               [disabled]="!list.available"
               (click)="inventory($event)"
             >
@@ -88,7 +115,7 @@
             </button>
             <button
               type="button"
-              pvButton="text"
+              pvButton="outlined"
               [disabled]="!list.available"
               (click)="addToList(details)"
             >

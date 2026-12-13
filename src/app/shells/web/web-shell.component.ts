@@ -44,6 +44,7 @@ export class WebShellComponent {
   protected readonly shell = inject(ShellStore);
   protected readonly title = inject(PageTitle).title;
   protected readonly pageActions = inject(PageActions).template;
+  protected readonly pageHeader = inject(PageActions).header;
   protected readonly navigation = WEB_NAVIGATION;
   protected readonly themes: readonly { value: ThemePreference; label: string }[] = [
     { value: 'light', label: 'Light' },

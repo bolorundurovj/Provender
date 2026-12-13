@@ -1,5 +1,62 @@
 // Web board w-product: two columns (min. 420 px) of cards; Android board a-product: one column
 // of 16 px radius sections, 96 px picture, 28 px amount, Consume 1 button and an action chip row.
+.product-header {
+  display: flex;
+  gap: var(--pv-space-3);
+  align-items: center;
+  width: 100%;
+}
+
+.product-header__back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--pv-touch-target);
+  height: var(--pv-touch-target);
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-small);
+  color: var(--pv-color-on-surface);
+}
+
+.product-header__title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--pv-space-1);
+  min-width: 0;
+}
+
+.product-header__title a {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-label-size);
+}
+
+.product-header__title h1 {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--pv-type-page-title-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-header__actions {
+  display: flex;
+  flex: none;
+  gap: var(--pv-space-2);
+}
+
+@media (width <= 900px) {
+  .product-header {
+    flex-wrap: wrap;
+  }
+
+  .product-header__actions {
+    width: 100%;
+    flex-wrap: wrap;
+    margin-left: calc(var(--pv-touch-target) + var(--pv-space-3));
+  }
+}
+
 .product {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--pv-space-8) * 13.125), 100%), 1fr));

@@ -50,6 +50,7 @@ export class ProductPage {
   private readonly dialogs = inject(TransactionDialogs);
   private readonly productForms = inject(ProductFormDialogs);
   private readonly headActions = viewChild.required<TemplateRef<unknown>>('headActions');
+  private readonly webHeader = viewChild.required<TemplateRef<unknown>>('webHeader');
   protected readonly android = inject(UI_PLATFORM) === 'android';
   private readonly now = inject(CLOCK);
   private readonly productId = toSignal(
@@ -112,6 +113,7 @@ export class ProductPage {
     const destroyRef = inject(DestroyRef);
     effect(() => {
       pageActions.show(this.headActions(), destroyRef);
+      if (!this.android) pageActions.showHeader(this.webHeader(), destroyRef);
     });
   }
 
