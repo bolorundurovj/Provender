@@ -39,7 +39,13 @@
           </span>
         </button>
       }
-      <pv-segmented class="footer__theme" label="Theme" [options]="themes" [formControl]="theme" />
+      <pv-segmented
+        class="footer__theme"
+        label="Theme"
+        variant="web-theme"
+        [options]="themes"
+        [formControl]="theme"
+      />
       <span class="status">
         <span class="status__dot" [class.status__dot--connected]="shell.connected()"></span>
         @if (shell.host(); as host) {

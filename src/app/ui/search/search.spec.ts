@@ -215,3 +215,17 @@ describe('Android search page', () => {
     fixture.destroy();
   });
 });
+
+describe('Web search palette', () => {
+  it('keeps action icons and pill actions visible', async () => {
+    setup();
+    const palette = TestBed.inject(SearchPalette);
+    palette.open();
+    await settle();
+    await type('yog');
+    const result = panel()?.querySelector('.result');
+    expect(result?.querySelectorAll('.result__actions [pvChip]')).toHaveLength(3);
+    expect(result?.querySelectorAll('.result__actions pv-icon')).toHaveLength(3);
+    expect(panel()?.querySelectorAll('.search__action pv-icon')).toHaveLength(4);
+  });
+});

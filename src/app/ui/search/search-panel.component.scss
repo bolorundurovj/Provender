@@ -231,7 +231,7 @@
 
   .result__actions {
     flex-wrap: nowrap;
-    gap: 0;
+    gap: var(--pv-space-2);
     padding-left: 0;
   }
 
