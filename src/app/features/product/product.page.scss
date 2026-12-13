@@ -213,10 +213,16 @@
   color: var(--pv-color-on-surface-variant);
 }
 
-.line--stacked {
+.line__stack {
+  display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 0;
-  align-items: flex-start;
+  min-width: 0;
+}
+
+.line__undo {
+  height: calc(var(--pv-space-6) + 2px);
+  padding: 0 calc(var(--pv-space-1) + 2px);
 }
 
 .line__main {
@@ -300,6 +306,6 @@
   font-size: var(--pv-type-item-size);
 }
 
-.product--android .line--stacked .line__main {
+.product--android .line--journal .line__main {
   font-size: inherit;
 }

@@ -121,7 +121,7 @@ describe('ProductPage', () => {
     expect(text(element.querySelector('.line__main--code'))).toBe('4012345678901');
     expect(text(element.querySelector('.line__note'))).toBe('Amount 1 Pot');
     expect(element.querySelectorAll('.line__main--code')).toHaveLength(1);
-    expect([...element.querySelectorAll('.line--stacked .line__main')].map((l) => text(l))).toEqual(
+    expect([...element.querySelectorAll('.line--journal .line__main')].map((l) => text(l))).toEqual(
       ['Purchase · 2 Pots of Greek yoghurt'],
     );
     expect(
@@ -220,6 +220,24 @@ describe('ProductPage', () => {
       'Add to shopping list',
     ]);
     await expectNoSeriousA11yViolations(element);
+  });
+
+  it('undoes the product’s newest booking from its journal and reports a refusal', async () => {
+    const { element, http, notices } = await open('/stock/3');
+    const undo = element.querySelector<HTMLButtonElement>('.line__undo');
+    expect(undo?.getAttribute('aria-label')).toBe('Undo Purchase · 2 Pots of Greek yoghurt');
+    http.route(/POST .*\/undo/, () =>
+      json({ error_message: 'This transaction was not found or already undone' }, 400),
+    );
+    undo?.click();
+    await vi.waitFor(() => {
+      expect(notices.at(-1)?.message).toBe(
+        'Undo failed: This transaction was not found or already undone',
+      );
+    });
+    expect(http.requests.some((request) => request.url.includes('/stock/transactions/'))).toBe(
+      true,
+    );
   });
 
   it('explains a product that does not exist', async () => {

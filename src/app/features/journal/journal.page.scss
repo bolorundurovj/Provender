@@ -1,0 +1,149 @@
+// Web board w-journal: chip row and a 640 px table in a card. Android board a-journal: chip
+// row, 72 px rows with a 40 px round icon, Undo or Undone on the right, note at the end.
+.journal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--pv-space-1) + 2px);
+}
+
+.card {
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-medium);
+  background: var(--pv-color-surface-container-low);
+}
+
+.table {
+  min-width: calc(var(--pv-space-8) * 20);
+}
+
+.table__booking {
+  width: 50%;
+}
+
+.table__undo {
+  width: 15%;
+  text-align: right;
+}
+
+.table__title {
+  display: inline-flex;
+  gap: calc(var(--pv-space-2) + 2px);
+  align-items: center;
+  font-weight: 400;
+}
+
+.table__title pv-icon {
+  color: var(--pv-color-on-surface-variant);
+}
+
+.table__undo-button {
+  height: calc(var(--pv-space-8) - 2px);
+}
+
+.row__title--undone {
+  text-decoration: line-through;
+}
+
+.row__meta,
+.row__undone,
+.message,
+.note {
+  color: var(--pv-color-on-surface-variant);
+}
+
+.row__undone,
+.note {
+  font-size: var(--pv-type-label-size);
+}
+
+.message,
+.note {
+  margin: 0;
+}
+
+.more {
+  align-self: flex-start;
+}
+
+.journal--android {
+  gap: 0;
+  padding-bottom: calc(var(--pv-space-8) * 3.75);
+}
+
+.journal--android .chips {
+  flex-wrap: nowrap;
+  padding: var(--pv-space-1) var(--pv-space-4) var(--pv-space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.journal--android .chips > button {
+  flex: none;
+}
+
+.row {
+  display: flex;
+  gap: var(--pv-space-4);
+  align-items: center;
+  min-height: var(--pv-row-max-android);
+  padding: var(--pv-space-2) var(--pv-space-2) var(--pv-space-2) var(--pv-space-4);
+  border-bottom: 1px solid var(--pv-color-surface-container-highest);
+}
+
+.row__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--pv-space-8) + var(--pv-space-2));
+  height: calc(var(--pv-space-8) + var(--pv-space-2));
+  border-radius: var(--pv-radius-full);
+  background: var(--pv-color-surface-container-highest);
+  color: var(--pv-color-on-surface-variant);
+}
+
+.row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.row__title {
+  font-size: var(--pv-type-item-size);
+}
+
+.journal--android .row__meta {
+  font-size: 13px;
+}
+
+.row__undo {
+  min-height: var(--pv-touch-target);
+  padding: 0 var(--pv-space-3);
+  border: 0;
+  background: none;
+  color: var(--pv-color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.row__undo:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+}
+
+.row__undone {
+  padding-right: var(--pv-space-3);
+}
+
+.journal--android .message,
+.journal--android .note,
+.journal--android .more {
+  margin: var(--pv-space-4);
+}

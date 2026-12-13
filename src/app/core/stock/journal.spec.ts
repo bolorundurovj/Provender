@@ -31,21 +31,22 @@ const spoiled = v.parse(stockLogEntrySchema, spoiledRow.response.body);
 const transfer = v.parse(v.array(stockLogEntrySchema), transferFixture.response.body);
 
 describe('journalEntries', () => {
-  it('describes each transaction once, newest first, with Undo on the newest not undone', () => {
-    const rows = [spoiled, ...transfer, ...[...purchases].reverse()];
+  it('describes each transaction once, newest first by id, with Undo on the newest', () => {
+    const rows = [...purchases, spoiled, ...transfer];
     const entries = journalEntries(rows, names, NOW);
-    expect(entries[0]).toEqual({
+    expect(entries[0]).toMatchObject({
+      kind: 'transfer',
+      title: 'Transfer · 1 Pack of Frozen peas',
+      canUndo: true,
+    });
+    expect(entries[1]).toEqual({
       transactionId: spoiled.transactionId,
       kind: 'spoiled',
       productId: 5,
       title: 'Consume (spoiled) · 1 Pack of Frozen peas',
       meta: 'Today 12:01 · admin',
       undone: false,
-      canUndo: true,
-    });
-    expect(entries[1]).toMatchObject({
-      kind: 'transfer',
-      title: 'Transfer · 1 Pack of Frozen peas',
+      canUndo: false,
     });
     expect(entries.filter((entry) => entry.canUndo)).toHaveLength(1);
     expect(entries.find((entry) => entry.productId === 3)?.title).toBe(
@@ -113,8 +114,8 @@ describe('JournalReader', () => {
       recordedOutcome(user),
     ).read(2, new Map([...names.units, [2, { name: 'Piece', namePlural: 'Pieces' }]]), NOW);
     expect(result.ok && result.value.map((entry) => entry.title)).toEqual([
-      'Purchase · 1 Pack of Milk',
-      'Purchase · 1 Piece of Bread',
+      'Purchase · 3 Packs of Frozen peas',
+      'Purchase · 2 Pieces of Eggs',
     ]);
   });
 

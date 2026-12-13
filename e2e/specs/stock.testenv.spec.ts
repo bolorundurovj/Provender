@@ -22,6 +22,30 @@ function uniqueDueDate(): string {
   return date.toISOString().slice(0, 10);
 }
 
+test.describe('stock journal against the test Grocy', { tag: '@testenv' }, () => {
+  test('undoes the newest booking from the journal and shows it as undone', async ({
+    page,
+    baseURL,
+  }) => {
+    const before = await grocyAmount(GREEK_YOGHURT);
+    await connect(page, baseURL ?? '', testEnvironmentKey());
+    await page.goto(`/stock/${String(GREEK_YOGHURT)}`);
+    await page.locator('.summary__primary').first().click();
+    await expect(page.locator('pv-snackbar')).toContainText('Consumed 1 Pot of Greek yoghurt');
+    expect(await grocyAmount(GREEK_YOGHURT)).toBe(before - 1);
+    await page.goto('/journal');
+    const undo = page.getByRole('button', { name: 'Undo Consume · 1 Pot of Greek yoghurt' });
+    await undo.click();
+    await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(before);
+    const row = page.getByRole('row', { name: /Consume · 1 Pot of Greek yoghurt/ }).first();
+    await expect(row).toContainText('Undone');
+    expect(await latestLogRow(GREEK_YOGHURT)).toMatchObject({
+      transaction_type: 'consume',
+      undone: 1,
+    });
+  });
+});
+
 test.describe('transfer and inventory against the test Grocy', { tag: '@testenv' }, () => {
   test.beforeEach(async ({ page, baseURL }) => {
     await connect(page, baseURL ?? '', testEnvironmentKey());

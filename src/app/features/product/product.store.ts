@@ -6,6 +6,8 @@ import { listObjects } from '../../api/grocy/objects';
 import { getProductEntries } from '../../api/grocy/stock';
 import { type StockEntry } from '../../api/grocy/stock.models';
 import { CLOCK } from '../../core/clock/clock';
+import { NOTIFIER } from '../../core/notifications/notifier';
+import { errorReason } from '../../core/shopping/shopping-list-actions';
 import { type JournalEntry, JournalReader } from '../../core/stock/journal';
 import { StockStore } from '../../core/stock/stock.store';
 import { TransactionCoordinator } from '../../core/transactions/transaction-coordinator';
@@ -18,6 +20,8 @@ export class ProductStore {
   private readonly api = inject(Api);
   private readonly journalReader = inject(JournalReader);
   private readonly now = inject(CLOCK);
+  private readonly coordinator = inject(TransactionCoordinator);
+  private readonly notifier = inject(NOTIFIER);
   private readonly productIdState = signal<number | null>(null);
   private readonly entriesState = signal<readonly StockEntry[]>([]);
   private readonly barcodesState = signal<readonly ProductBarcode[]>([]);
@@ -43,7 +47,7 @@ export class ProductStore {
   });
 
   constructor() {
-    const stop = inject(TransactionCoordinator).onChange((change) => {
+    const stop = this.coordinator.onChange((change) => {
       if (change.productId === this.productIdState()) {
         void Promise.all([this.loadEntries(change.productId), this.loadJournal(change.productId)]);
       }
@@ -68,6 +72,14 @@ export class ProductStore {
       this.loadStores(),
       this.loadJournal(productId),
     ]);
+  }
+
+  // Older bookings are undone from here: the newest one of this product (design note, R-TX-3).
+  async undo(entry: JournalEntry): Promise<void> {
+    const result = await this.coordinator.undoTransaction(entry.transactionId, entry.productId);
+    if (!result.ok) {
+      this.notifier.show({ message: `Undo failed: ${errorReason(result.error)}` });
+    }
   }
 
   private async loadEntries(productId: number): Promise<void> {

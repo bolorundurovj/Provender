@@ -214,9 +214,24 @@
       <section class="card" aria-labelledby="journal-heading">
         <h2 id="journal-heading" class="card__title">Stock journal</h2>
         @for (entry of store.journal(); track entry.transactionId) {
-          <div class="line line--stacked">
-            <span class="line__main">{{ entry.title }}</span>
-            <span class="line__note">{{ entry.meta }}</span>
+          <div class="line line--journal">
+            <span class="line__stack">
+              <span class="line__main">{{ entry.title }}</span>
+              <span class="line__note">{{ entry.meta }}</span>
+            </span>
+            @if (entry.canUndo) {
+              <button
+                type="button"
+                pvButton="text"
+                class="line__undo"
+                [attr.aria-label]="'Undo ' + entry.title"
+                (click)="store.undo(entry)"
+              >
+                Undo
+              </button>
+            } @else if (entry.undone) {
+              <span class="line__note">Undone</span>
+            }
           </div>
         } @empty {
           <p class="card__empty">No entries yet.</p>

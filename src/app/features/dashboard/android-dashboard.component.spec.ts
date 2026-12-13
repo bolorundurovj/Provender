@@ -114,12 +114,12 @@ describe('Android dashboard', () => {
     const rows = [...element.querySelectorAll('.journal__row')];
     expect(rows).toHaveLength(3);
     expect(rows[0]?.querySelector('.journal__title')?.textContent).toBe(
-      'Purchase · 1 Pack of Milk',
+      'Purchase · 3 Packs of Frozen peas',
     );
     expect(rows[0]?.querySelector('path')?.getAttribute('d')).toBe(ICONS.plus);
     expect(element.querySelectorAll('.journal__undo')).toHaveLength(1);
     expect(rows[0]?.querySelector('.journal__undo')?.getAttribute('aria-label')).toBe(
-      'Undo Purchase · 1 Pack of Milk',
+      'Undo Purchase · 3 Packs of Frozen peas',
     );
   });
 

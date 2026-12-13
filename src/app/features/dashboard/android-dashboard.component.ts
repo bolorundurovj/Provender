@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { type JournalKind } from '../../core/stock/journal';
 import { type AttentionStatus } from '../../core/stock/stock-selectors';
 import { OverlayService } from '../../ui/overlay/overlay.service';
 import { IconComponent } from '../../ui/icon/icon.component';
+import { JOURNAL_ICONS } from '../../ui/journal/journal-icons';
 import { type IconName } from '../../ui/icon/icons';
 import { type StatusKind } from '../../ui/status-chip/status-chip.component';
 import { DashboardStore } from './dashboard.store';
@@ -14,15 +14,6 @@ const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
   overdue: 'hist',
   dueSoon: 'clock',
   belowMin: 'low',
-};
-
-const JOURNAL_ICONS: Readonly<Record<JournalKind, IconName>> = {
-  purchase: 'plus',
-  consume: 'minus',
-  spoiled: 'trash',
-  opened: 'open',
-  transfer: 'transfer',
-  inventory: 'inventory',
 };
 
 @Component({

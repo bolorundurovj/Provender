@@ -1,0 +1,111 @@
+<div class="journal" [class.journal--android]="android">
+  <div class="chips" role="group" aria-label="Booking type">
+    @for (choice of filters; track choice.filter) {
+      <button
+        type="button"
+        pvChip
+        [selected]="journal.filter() === choice.filter"
+        (click)="journal.filter.set(choice.filter)"
+      >
+        {{ choice.label }}
+      </button>
+    }
+  </div>
+
+  @if (journal.error(); as error) {
+    <p class="message" role="alert">
+      The stock journal could not be loaded: {{ error.kind }}
+      <button type="button" pvButton="text" (click)="journal.load()">Retry</button>
+    </p>
+  }
+
+  @if (android) {
+    <div class="list">
+      @for (entry of journal.entries(); track entry.transactionId) {
+        <div class="row">
+          <span class="row__icon"><pv-icon [name]="icons[entry.kind]" size="small" /></span>
+          <span class="row__text">
+            <span class="row__title" [class.row__title--undone]="entry.undone">{{
+              entry.title
+            }}</span>
+            <span class="row__meta">{{ entry.meta }}</span>
+          </span>
+          @if (entry.canUndo) {
+            <button
+              type="button"
+              class="row__undo"
+              [disabled]="journal.undoing() !== null"
+              [attr.aria-label]="'Undo ' + entry.title"
+              (click)="journal.undo(entry)"
+            >
+              Undo
+            </button>
+          } @else if (entry.undone) {
+            <span class="row__undone">Undone</span>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="pv-table-scroll card" role="region" aria-label="Bookings" tabindex="0">
+      <table class="pv-table table">
+        <thead>
+          <tr>
+            <th scope="col" class="table__booking">Booking</th>
+            <th scope="col">When and who</th>
+            <th scope="col" class="table__undo">Undo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of journal.entries(); track entry.transactionId) {
+            <tr>
+              <th scope="row">
+                <span class="table__title" [class.row__title--undone]="entry.undone">
+                  <pv-icon [name]="icons[entry.kind]" size="small" />{{ entry.title }}
+                </span>
+              </th>
+              <td class="row__meta">{{ entry.meta }}</td>
+              <td class="table__undo">
+                @if (entry.canUndo) {
+                  <button
+                    type="button"
+                    pvButton="outlined"
+                    class="table__undo-button"
+                    [disabled]="journal.undoing() !== null"
+                    [attr.aria-label]="'Undo ' + entry.title"
+                    (click)="journal.undo(entry)"
+                  >
+                    Undo
+                  </button>
+                } @else if (entry.undone) {
+                  <span class="row__undone">Undone</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (!journal.loading() && journal.entries().length === 0 && !journal.error()) {
+    <p class="message">No entries yet.</p>
+  }
+
+  @if (journal.hasMore()) {
+    <button
+      type="button"
+      pvButton="outlined"
+      class="more"
+      [disabled]="journal.loading()"
+      (click)="journal.loadMore()"
+    >
+      Show older bookings
+    </button>
+  }
+
+  <p class="note">
+    Undo reverts the booking in Grocy. The most recent booking can be undone here; older ones from
+    the product’s journal.
+  </p>
+</div>

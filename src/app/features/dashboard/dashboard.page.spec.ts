@@ -149,7 +149,7 @@ describe('DashboardPage', () => {
   it('shows the latest journal entries with Undo on the newest and reports undo failures', async () => {
     const entries = [...element.querySelectorAll('.journal')];
     expect(entries).toHaveLength(3);
-    expect(entries[0]?.textContent).toContain('Purchase · 1 Pack of Milk');
+    expect(entries[0]?.textContent).toContain('Purchase · 3 Packs of Frozen peas');
     const undo = entries[0]?.querySelector<HTMLButtonElement>('button');
     expect(undo?.textContent.trim()).toBe('Undo');
     expect(element.querySelectorAll('.journal button')).toHaveLength(1);

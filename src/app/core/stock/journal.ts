@@ -67,7 +67,7 @@ export function journalEntries(
   now: Date,
 ): readonly JournalEntry[] {
   const transactions = new Map<string, StockLogEntry[]>();
-  for (const row of rows) {
+  for (const row of [...rows].sort((a, b) => b.id - a.id)) {
     if (TYPE_KINDS[row.type]) {
       transactions.set(row.transactionId, [...(transactions.get(row.transactionId) ?? []), row]);
     }
@@ -106,6 +106,17 @@ const usersSchema = v.array(
   v.object({ id: v.number(), username: v.string(), display_name: v.nullable(v.string()) }),
 );
 
+export interface JournalPage {
+  readonly rows: readonly StockLogEntry[];
+  readonly names: JournalNames;
+}
+
+export interface JournalQuery {
+  readonly limit: number;
+  readonly offset?: number;
+  readonly productId?: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class JournalReader {
   private readonly api = inject(Api);
@@ -116,11 +127,32 @@ export class JournalReader {
     now: Date,
     productId?: number,
   ): Promise<{ ok: true; value: readonly JournalEntry[] } | { ok: false; error: ApiError }> {
+    const page = await this.load(
+      productId === undefined ? { limit: limit * 4 } : { limit: limit * 4, productId },
+      units,
+    );
+    if (!page.ok) {
+      return page;
+    }
+    return {
+      ok: true,
+      value: journalEntries(page.value.rows, page.value.names, now).slice(0, limit),
+    };
+  }
+
+  // One page of raw stock log rows with the names to describe them; callers that page through
+  // the log keep the rows and describe them together so a transaction is never split.
+  async load(
+    query: JournalQuery,
+    units: ReadonlyMap<number, UnitName>,
+  ): Promise<{ ok: true; value: JournalPage } | { ok: false; error: ApiError }> {
     const [log, productList, users, current] = await Promise.all([
       this.api.request(
-        getStockLog(
-          productId === undefined ? { limit: limit * 4 } : { limit: limit * 4, productId },
-        ),
+        getStockLog({
+          limit: query.limit,
+          offset: query.offset ?? 0,
+          ...(query.productId === undefined ? {} : { productId: query.productId }),
+        }),
       ),
       this.api.request(listObjects(products)),
       this.api.request({
@@ -152,6 +184,10 @@ export class JournalReader {
       units,
       users: userNames,
     };
-    return { ok: true, value: journalEntries(log.value, names, now).slice(0, limit) };
+    const rows =
+      query.productId === undefined
+        ? log.value
+        : log.value.filter((row) => row.productId === query.productId);
+    return { ok: true, value: { rows, names } };
   }
 }
