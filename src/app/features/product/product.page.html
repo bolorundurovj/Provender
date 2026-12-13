@@ -1,3 +1,20 @@
+<ng-template #headActions>
+  @if (android) {
+    <button
+      type="button"
+      class="bar-action"
+      aria-label="Edit product"
+      (click)="editProduct($event)"
+    >
+      <pv-icon name="edit" />
+    </button>
+  } @else {
+    <button type="button" pvButton="outlined" (click)="editProduct($event)">
+      <pv-icon name="edit" size="small" />Edit product
+    </button>
+  }
+</ng-template>
+
 @if (store.error(); as error) {
   <div class="missing" role="alert">
     <p>{{ errorText(error) }}</p>

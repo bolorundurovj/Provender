@@ -1,0 +1,241 @@
+<form class="pf" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="pf__head">
+    @if (android) {
+      <button type="button" class="pf__icon-button" aria-label="Close" (click)="handle.close()">
+        <pv-icon name="close" />
+      </button>
+      <h2 class="pf__title">{{ title }}</h2>
+      <button type="submit" class="pf__head-save" [disabled]="saving() || nameMissing()">
+        Save
+      </button>
+    } @else {
+      <h2 class="pf__title">{{ title }}</h2>
+      @if (keepDraft) {
+        <span class="pf__draft">Draft saved on this device</span>
+      }
+      <button type="button" class="pf__icon-button" aria-label="Close" (click)="handle.close()">
+        <pv-icon name="close" size="small" />
+      </button>
+    }
+  </div>
+
+  <div class="pf__body">
+    <div class="pf__name-row pf__wide">
+      @if (android) {
+        <button type="button" class="pf__picture" aria-label="Add a picture" disabled>
+          <pv-icon name="picture" />Picture
+        </button>
+      }
+      <pv-text-field
+        label="Name *"
+        formControlName="name"
+        autocomplete="off"
+        [error]="nameMissing() && form.controls.name.touched ? 'A name is required' : null"
+      />
+    </div>
+
+    <div class="pf__field">
+      <span class="pf__label" id="pf-group">Product group</span>
+      <button
+        type="button"
+        class="pf__picker"
+        [attr.aria-labelledby]="
+          groupIsNew() ? 'pf-group pf-group-value pf-group-new' : 'pf-group pf-group-value'
+        "
+        (click)="pickGroup($event)"
+      >
+        <span id="pf-group-value" [class.pf__placeholder]="raw().groupId === null">
+          {{ groupText() }}
+        </span>
+        @if (groupIsNew()) {
+          <span class="pf__new-badge" id="pf-group-new">New</span>
+        }
+        <pv-icon name="chevron" size="small" />
+      </button>
+    </div>
+
+    @if (!android) {
+      <div class="pf__field">
+        <span class="pf__label" aria-hidden="true">Due date type</span>
+        <pv-segmented label="Due date type" formControlName="dueType" [options]="dueTypes" />
+      </div>
+    }
+
+    <div class="pf__field">
+      <span class="pf__label" id="pf-location">Default location *</span>
+      <div class="pf__chips" role="group" aria-labelledby="pf-location">
+        @for (location of locations(); track location.id) {
+          <button
+            type="button"
+            pvChip
+            [selected]="raw().locationId === location.id"
+            (click)="form.controls.locationId.setValue(location.id)"
+          >
+            {{ location.label }}
+          </button>
+        }
+        <button type="button" pvChip (click)="newLocation($event)">
+          <pv-icon name="plus" size="small" />New location
+        </button>
+      </div>
+    </div>
+
+    <div class="pf__field">
+      <span class="pf__label" id="pf-unit">Quantity unit stock *</span>
+      <div class="pf__chips" role="group" aria-labelledby="pf-unit">
+        @for (unit of units(); track unit.id) {
+          <button
+            type="button"
+            pvChip
+            [selected]="raw().unitId === unit.id"
+            (click)="form.controls.unitId.setValue(unit.id)"
+          >
+            {{ unit.label }}
+          </button>
+        }
+        <button type="button" pvChip (click)="newUnit($event)">
+          <pv-icon name="plus" size="small" />New quantity unit
+        </button>
+      </div>
+      @if (android) {
+        <span class="pf__hint">
+          Purchase, consume and price units default to the stock unit. Change them under More
+          options.
+        </span>
+      }
+    </div>
+
+    @if (android) {
+      <ng-container [ngTemplateOutlet]="barcodeField" />
+    }
+
+    <div class="pf__pair">
+      <div class="pf__field">
+        <span class="pf__label" aria-hidden="true">Min. stock amount</span>
+        <pv-stepper label="Min. stock amount" formControlName="minStockAmount" [min]="0" />
+      </div>
+      <div class="pf__field">
+        <span class="pf__label" aria-hidden="true">Default due days</span>
+        <pv-stepper label="Default due days" formControlName="defaultDueDays" [min]="-1" />
+      </div>
+    </div>
+
+    @if (android) {
+      <div class="pf__field">
+        <span class="pf__label" aria-hidden="true">Due date type</span>
+        <pv-segmented label="Due date type" formControlName="dueType" [options]="dueTypes" />
+        <span class="pf__hint">{{ dueTypeHint() }}</span>
+      </div>
+    } @else {
+      <ng-container [ngTemplateOutlet]="barcodeField" />
+    }
+
+    <details class="pf__more pf__wide">
+      <summary>
+        More options
+        @if (!android) {
+          <span class="pf__summary-hint">
+            due days after opening and freezing, quick consume amount, purchase unit, parent product
+          </span>
+        }
+      </summary>
+      <div class="pf__more-grid">
+        <div class="pf__field">
+          <span class="pf__label" aria-hidden="true">{{
+            android ? 'Due days after opening' : 'After opening'
+          }}</span>
+          <pv-stepper
+            [label]="android ? 'Due days after opening' : 'After opening'"
+            formControlName="dueDaysAfterOpen"
+            [min]="0"
+          />
+        </div>
+        <div class="pf__field">
+          <span class="pf__label" aria-hidden="true">{{
+            android ? 'Due days after freezing' : 'After freezing'
+          }}</span>
+          <pv-stepper
+            [label]="android ? 'Due days after freezing' : 'After freezing'"
+            formControlName="dueDaysAfterFreezing"
+            [min]="0"
+          />
+        </div>
+        <div class="pf__field">
+          <span class="pf__label" aria-hidden="true">Quick consume amount</span>
+          <pv-stepper label="Quick consume amount" formControlName="quickConsumeAmount" [min]="1" />
+        </div>
+        <pv-select-field label="Default store" formControlName="storeId" [options]="storeOptions" />
+        <pv-select-field
+          label="Quantity unit purchase"
+          formControlName="purchaseUnitId"
+          [options]="purchaseUnitOptions()"
+        />
+        <pv-select-field
+          label="Parent product"
+          formControlName="parentProductId"
+          [options]="parentOptions"
+        />
+      </div>
+    </details>
+
+    @if (creating) {
+      <div class="pf__purchase pf__wide">
+        <pv-switch
+          label="Purchase now"
+          supporting="Adds the first stock entry when the product is saved"
+          formControlName="purchase"
+        />
+        @if (raw().purchase) {
+          <div class="pf__purchase-row">
+            <pv-stepper
+              label="Amount"
+              formControlName="purchaseAmount"
+              [min]="1"
+              [unit]="purchaseUnit()"
+            />
+            <span class="pf__hint">{{ purchaseNote() }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="pf__footer">
+    @if (!android) {
+      <button type="button" pvButton="text" (click)="cancel()">Cancel</button>
+    }
+    <button type="submit" pvButton [disabled]="saving() || nameMissing()">{{ saveLabel() }}</button>
+  </div>
+</form>
+
+<ng-template #barcodeField>
+  <div class="pf__field" [formGroup]="form">
+    @if (barcodes().length > 0 || android) {
+      <span class="pf__label" id="pf-barcodes">Barcodes</span>
+    }
+    @if (barcodes().length > 0) {
+      <ul class="pf__barcodes" aria-labelledby="pf-barcodes">
+        @for (code of barcodes(); track code) {
+          <li class="pf__barcode">
+            <pv-icon name="barcode" size="small" />
+            <span class="pf__code">{{ code }}</span>
+            <span class="pf__hint">{{ barcodeNote(code) }}</span>
+          </li>
+        }
+      </ul>
+    }
+    @if (barcodeEntry()) {
+      <pv-text-field
+        [label]="barcodes().length > 0 || android ? 'Add a barcode' : 'Barcodes'"
+        formControlName="barcode"
+        autocomplete="off"
+        placeholder="Scan with a USB scanner or type a barcode"
+        (keydown.enter)="addBarcode($event)"
+      />
+    } @else {
+      <button type="button" pvChip (click)="barcodeEntry.set(true)">
+        <pv-icon name="plus" size="small" />Scan or enter a barcode
+      </button>
+    }
+  </div>
+</ng-template>

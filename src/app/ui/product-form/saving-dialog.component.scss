@@ -1,0 +1,103 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-4);
+}
+
+.saving__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+:host-context([data-platform='android']) .saving__title {
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.saving__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saving__step {
+  display: flex;
+  gap: var(--pv-space-3);
+  align-items: center;
+}
+
+.saving__mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--pv-space-6);
+  height: var(--pv-space-6);
+  border: 2px solid var(--pv-color-outline);
+  border-radius: var(--pv-radius-full);
+  font-weight: 700;
+}
+
+[data-status='done'] .saving__mark {
+  border-color: var(--pv-color-primary);
+  background: var(--pv-color-primary);
+  color: var(--pv-color-on-primary);
+}
+
+[data-status='failed'] .saving__mark {
+  border-color: var(--pv-color-expired);
+  background: var(--pv-color-expired-container);
+  color: var(--pv-color-on-expired-container);
+}
+
+[data-status='running'] .saving__mark {
+  border-color: transparent;
+}
+
+.saving__spinner {
+  width: var(--pv-space-3);
+  height: var(--pv-space-3);
+  border: 2px solid var(--pv-color-primary);
+  border-right-color: transparent;
+  border-radius: var(--pv-radius-full);
+  animation: saving-spin var(--pv-motion-spin-duration) linear infinite;
+}
+
+.saving__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.saving__detail {
+  color: var(--pv-color-on-surface-variant);
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+[data-status='waiting'] .saving__label {
+  color: var(--pv-color-on-surface-variant);
+}
+
+.saving__error {
+  padding: var(--pv-space-3) var(--pv-space-4);
+  border-radius: var(--pv-radius-medium);
+  background: var(--pv-color-expired-container);
+  color: var(--pv-color-on-expired-container);
+}
+
+.saving__actions {
+  display: flex;
+  gap: var(--pv-space-2);
+  justify-content: flex-end;
+}
+
+@keyframes saving-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

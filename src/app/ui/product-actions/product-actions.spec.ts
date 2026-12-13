@@ -3,6 +3,7 @@ import { expectNoSeriousA11yViolations } from '../../../testing/axe';
 import { type ProductActionsModel } from '../../core/stock/product-actions';
 import { UI_PLATFORM, type UiPlatform } from '../../platform/platform';
 import { OverlayService } from '../overlay/overlay.service';
+import { ProductFormDialogs } from '../product-form/product-form-dialogs.service';
 import { TransactionDialogs } from '../transaction/transaction-dialogs.service';
 import { ProductActionsSheet } from './product-actions-sheet';
 
@@ -14,6 +15,7 @@ async function settle(): Promise<void> {
 
 const purchaseDialog = vi.fn(() => Promise.resolve(true));
 const consumeDialog = vi.fn(() => Promise.resolve(true));
+const editDialog = vi.fn(() => Promise.resolve(null));
 
 const panel = (): HTMLElement | null => document.querySelector('pv-overlay-panel');
 
@@ -38,6 +40,7 @@ function open(platform: UiPlatform, run: () => void = vi.fn()): void {
         provide: TransactionDialogs,
         useValue: { purchase: purchaseDialog, consume: consumeDialog },
       },
+      { provide: ProductFormDialogs, useValue: { edit: editDialog } },
     ],
   });
   TestBed.inject(ProductActionsSheet).open(model(run));
@@ -59,7 +62,7 @@ describe('ProductActionsSheet', () => {
     expect(panel()?.classList).toContain('panel--sheet');
     expect(panel()?.querySelector('.actions__summary')?.textContent).toBe('0 Pots · Fridge');
     const items = [...(panel()?.querySelectorAll<HTMLButtonElement>('.actions__item') ?? [])];
-    const [consume, details] = [items[0], items.at(-1)];
+    const [consume, details] = [items[0], items.at(-2)];
     expect(consume?.disabled).toBe(true);
     const reason = panel()?.querySelector(`#${consume?.getAttribute('aria-describedby') ?? ''}`);
     expect(reason?.textContent).toBe('Not in stock');
@@ -82,9 +85,17 @@ describe('ProductActionsSheet', () => {
       'Inventory',
       'Add to shopping list',
       'Product details',
+      'Edit product',
     ]);
     [...(panel()?.querySelectorAll<HTMLButtonElement>('.actions__item') ?? [])][1]?.click();
     expect(purchaseDialog).toHaveBeenCalledWith(3, null);
+  });
+
+  it('ends with Edit product, which opens the product form', async () => {
+    open('web');
+    await settle();
+    [...(panel()?.querySelectorAll<HTMLButtonElement>('.actions__item') ?? [])].at(-1)?.click();
+    expect(editDialog).toHaveBeenCalledWith(3, null);
   });
 
   it('shows a dialog on the web', async () => {

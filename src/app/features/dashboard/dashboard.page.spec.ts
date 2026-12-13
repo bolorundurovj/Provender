@@ -14,6 +14,7 @@ import dueSoon from '../../../../test/fixtures/grocy/4.7.1/user-setting-due-soon
 import user from '../../../../test/fixtures/grocy/4.7.1/user.json';
 import usersFixture from '../../../../test/fixtures/grocy/4.7.1/users-list.json';
 import { expectNoSeriousA11yViolations } from '../../../testing/axe';
+import { renderPageActions } from '../../../testing/page-actions';
 import { FakeHttpPort, recordedOutcome } from '../../../testing/fixtures';
 import { type HttpOutcome } from '../../platform/http/http-port';
 import { HTTP_PORT } from '../../platform/http/provide-http';
@@ -23,6 +24,7 @@ import { type Notification, NOTIFIER } from '../../core/notifications/notifier';
 import { QuickActions } from '../../core/stock/quick-actions';
 import { StockStore } from '../../core/stock/stock.store';
 import { OverlayService } from '../../ui/overlay/overlay.service';
+import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
 import { DashboardPage } from './dashboard.page';
 import { namesText } from './dashboard.store';
 
@@ -159,6 +161,16 @@ describe('DashboardPage', () => {
     expect(notifications.at(-1)?.message).toBe(
       'Undo failed: This transaction was not found or already undone',
     );
+  });
+
+  it('offers New product in the page header, which opens the product form', () => {
+    const create = vi.spyOn(TestBed.inject(ProductFormDialogs), 'create').mockResolvedValue(null);
+    const actions = renderPageActions();
+    const button = actions.root.querySelector<HTMLButtonElement>('button');
+    expect(button?.textContent.trim()).toBe('New product');
+    button?.click();
+    expect(create).toHaveBeenCalledWith(button);
+    actions.destroy();
   });
 
   it('has no serious accessibility violations', async () => {

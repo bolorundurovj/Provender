@@ -1,0 +1,288 @@
+// Web board PRODUCT FORM DRAWER (wide drawer, two columns, draft note in the header) and Android
+// board PRODUCT FORM (full screen, one column, Save in the top bar and a full-width save button).
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.pf {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pf__head {
+  display: flex;
+  gap: var(--pv-space-3);
+  align-items: center;
+  padding: calc(var(--pv-space-4) + 2px) calc(var(--pv-space-4) + var(--pv-space-1));
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+}
+
+.pf__title {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.pf__draft,
+.pf__hint,
+.pf__label,
+.pf__summary-hint {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-supporting-size);
+}
+
+.pf__label {
+  font-weight: 600;
+}
+
+.pf__icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--pv-space-8) + 2px);
+  height: calc(var(--pv-space-8) + 2px);
+  border: 0;
+  border-radius: var(--pv-radius-small);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pf__body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pv-space-4) var(--pv-space-6);
+  align-content: start;
+  padding: var(--pv-space-4) calc(var(--pv-space-4) + var(--pv-space-1));
+  overflow-y: auto;
+}
+
+.pf__wide {
+  grid-column: 1 / -1;
+}
+
+.pf__field,
+.pf__purchase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-2);
+}
+
+.pf__name-row {
+  display: flex;
+  gap: var(--pv-space-3);
+  align-items: flex-start;
+
+  pv-text-field {
+    flex: 1;
+  }
+}
+
+.pf__picker {
+  display: flex;
+  gap: var(--pv-space-2);
+  align-items: center;
+  min-height: calc(var(--pv-space-8) + var(--pv-space-2));
+  padding: 0 var(--pv-space-3);
+  border: 1px solid var(--pv-color-outline);
+  border-radius: var(--pv-radius-field);
+  background: none;
+  color: var(--pv-color-on-surface);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  > span:first-child {
+    flex: 1;
+  }
+}
+
+.pf__placeholder {
+  color: var(--pv-color-on-surface-variant);
+}
+
+.pf__new-badge {
+  padding: 2px var(--pv-space-2);
+  border-radius: var(--pv-radius-full);
+  background: var(--pv-color-secondary-container);
+  color: var(--pv-color-on-secondary-container);
+  font-size: var(--pv-type-supporting-size);
+  font-weight: 600;
+}
+
+.pf__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pv-space-2);
+}
+
+.pf__pair {
+  display: contents;
+}
+
+.pf__barcodes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pf__barcode {
+  display: flex;
+  gap: var(--pv-space-2);
+  align-items: center;
+  min-height: calc(var(--pv-space-8) + var(--pv-space-2));
+  padding: 0 var(--pv-space-3);
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-field);
+}
+
+.pf__code {
+  flex: 1;
+  font-variant-numeric: var(--pv-font-numeric);
+}
+
+.pf__more {
+  padding: var(--pv-space-3) 0;
+  border-top: 1px solid var(--pv-color-outline-variant);
+
+  summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pf__summary-hint {
+    font-weight: 400;
+  }
+}
+
+.pf__more-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pv-space-3);
+  padding-top: var(--pv-space-3);
+}
+
+.pf__purchase {
+  padding: var(--pv-space-3) var(--pv-space-4);
+  border-radius: var(--pv-radius-medium);
+  background: var(--pv-color-surface-container-low);
+}
+
+.pf__purchase-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pv-space-3);
+  align-items: center;
+}
+
+.pf__footer {
+  display: flex;
+  gap: var(--pv-space-2);
+  justify-content: flex-end;
+  padding: calc(var(--pv-space-3) + 2px) calc(var(--pv-space-4) + var(--pv-space-1));
+  border-top: 1px solid var(--pv-color-outline-variant);
+}
+
+.pf__icon-button:focus-visible,
+.pf__head-save:focus-visible,
+.pf__picker:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+}
+
+@media (width < 720px) {
+  .pf__body,
+  .pf__more-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+:host-context([data-platform='android']) {
+  .pf__head {
+    gap: var(--pv-space-1);
+    min-height: calc(var(--pv-space-8) * 2);
+    padding: 0 var(--pv-space-2) 0 var(--pv-space-1);
+    border-bottom: 0;
+  }
+
+  .pf__icon-button {
+    width: var(--pv-touch-target);
+    height: var(--pv-touch-target);
+    border-radius: var(--pv-radius-full);
+  }
+
+  .pf__title {
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  .pf__head-save {
+    min-height: var(--pv-touch-target);
+    padding: 0 var(--pv-space-3);
+    border: 0;
+    background: none;
+    color: var(--pv-color-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:disabled {
+      color: var(--pv-color-on-surface-variant);
+      cursor: default;
+    }
+  }
+
+  .pf__body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--pv-space-2) var(--pv-space-4) var(--pv-space-6);
+  }
+
+  .pf__pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--pv-space-3);
+  }
+
+  .pf__picture {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--pv-space-1);
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--pv-space-8) * 2 + var(--pv-space-2));
+    height: calc(var(--pv-space-8) * 2 + var(--pv-space-2));
+    border: 1px dashed var(--pv-color-outline);
+    border-radius: var(--pv-radius-medium);
+    background: var(--pv-color-surface-container);
+    color: var(--pv-color-on-surface-variant);
+    font: inherit;
+    font-size: var(--pv-type-supporting-size);
+  }
+
+  .pf__more-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pf__purchase {
+    border-radius: var(--pv-radius-large);
+  }
+
+  .pf__footer {
+    padding: var(--pv-space-4) var(--pv-space-6);
+    border-top: 0;
+
+    [pvButton] {
+      flex: 1;
+      min-height: calc(var(--pv-space-8) * 2 - var(--pv-space-2));
+    }
+  }
+}

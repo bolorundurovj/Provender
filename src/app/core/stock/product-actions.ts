@@ -15,7 +15,8 @@ export type ProductActionKind =
   | 'transfer'
   | 'inventory'
   | 'addToList'
-  | 'details';
+  | 'details'
+  | 'edit';
 
 export interface ProductActionView {
   readonly kind: ProductActionKind;
@@ -31,8 +32,8 @@ export interface ProductActionsModel {
   readonly actions: readonly ProductActionView[];
 }
 
-// Grocy's product actions for one product, wherever the product is listed (R-STK-3). The
-// Purchase, Consume, Transfer, Inventory and Edit product entries join as their dialogs land.
+// Grocy's product actions for one product, wherever the product is listed (R-STK-3). The ui layer
+// adds the entries that open a dialog (Purchase, Consume, Transfer, Inventory, Edit product).
 @Injectable({ providedIn: 'root' })
 export class ProductActions {
   private readonly quick = inject(QuickActions);

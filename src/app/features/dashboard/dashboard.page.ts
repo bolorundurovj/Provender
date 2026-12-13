@@ -1,10 +1,20 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  type TemplateRef,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { type StockItem } from '../../api/grocy/stock.models';
 import { formatAmount } from '../../core/stock/format';
 import { QuickActions } from '../../core/stock/quick-actions';
 import { type AttentionStatus, type StockRow } from '../../core/stock/stock-selectors';
+import { PageActions } from '../../core/navigation/page-actions.service';
 import { UI_PLATFORM } from '../../platform/platform';
+import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { type IconName } from '../../ui/icon/icons';
@@ -40,10 +50,24 @@ export class DashboardPage {
   protected readonly actions = inject(QuickActions);
   protected readonly icons = CARD_ICONS;
   protected readonly android = inject(UI_PLATFORM) === 'android';
+  private readonly productForms = inject(ProductFormDialogs);
+  private readonly headActions = viewChild.required<TemplateRef<unknown>>('headActions');
   private readonly overlays = inject(OverlayService);
 
   constructor() {
     void this.dashboard.load();
+    const pageActions = inject(PageActions);
+    const destroyRef = inject(DestroyRef);
+    effect(() => {
+      if (!this.android) {
+        pageActions.show(this.headActions(), destroyRef);
+      }
+    });
+  }
+  protected newProduct(event: Event): void {
+    void this.productForms.create(
+      event.currentTarget instanceof HTMLElement ? event.currentTarget : null,
+    );
   }
 
   protected openStatus(status: AttentionStatus, event: Event): void {

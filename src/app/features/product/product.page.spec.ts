@@ -28,6 +28,8 @@ import { QuickActions } from '../../core/stock/quick-actions';
 import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
 import { productTitle } from './product-title';
 import { ProductPage } from './product.page';
+import { renderPageActions } from '../../../testing/page-actions';
+import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
 
 const json = (body: unknown, status = 200): HttpOutcome => ({
   kind: 'response',
@@ -105,6 +107,31 @@ const text = (element: Element | null | undefined): string =>
   (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 describe('ProductPage', () => {
+  it('offers Edit product in the header and reloads the product after a save', async () => {
+    const { http } = await open('/stock/3');
+    const edit = vi
+      .spyOn(TestBed.inject(ProductFormDialogs), 'edit')
+      .mockResolvedValue({ productId: 3, name: 'Greek yoghurt', purchased: false });
+    const actions = renderPageActions();
+    const button = actions.root.querySelector<HTMLButtonElement>('button');
+    expect(button?.textContent.trim()).toBe('Edit product');
+    const before = http.requests.length;
+    button?.click();
+    for (let i = 0; i < 6; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+    expect(edit).toHaveBeenCalledWith(3, button);
+    expect(http.requests.length).toBeGreaterThan(before);
+    actions.destroy();
+  });
+
+  it('shows Edit product as an app bar icon on Android', async () => {
+    await open('/stock/3', 'android');
+    const actions = renderPageActions();
+    expect(actions.root.querySelector('button')?.getAttribute('aria-label')).toBe('Edit product');
+    actions.destroy();
+  });
+
   it('shows amount, opened text, status, facts, barcodes and the product journal', async () => {
     const { element, http } = await open('/stock/3');
     expect(text(element.querySelector('.summary__amount'))).toBe('2 Pots');

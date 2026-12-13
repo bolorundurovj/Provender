@@ -5,6 +5,7 @@ export type StepStatus = 'waiting' | 'running' | 'done' | 'failed';
 
 export interface WorkflowStep<C> {
   readonly name: string;
+  readonly detail?: string;
   readonly run: (context: C) => Promise<ApiResult<Partial<C>>>;
   // Called before re-running a step whose last attempt had an ambiguous outcome; returns the
   // context update when the step had in fact taken effect, or null when it must run again.
@@ -13,6 +14,7 @@ export interface WorkflowStep<C> {
 
 export interface StepState {
   readonly name: string;
+  readonly detail: string | null;
   readonly status: StepStatus;
   readonly error: string | null;
 }
@@ -43,7 +45,12 @@ export class Workflow<C extends object> {
   ) {
     this.context = initial;
     this.stepState = signal(
-      definition.map((step) => ({ name: step.name, status: 'waiting', error: null })),
+      definition.map((step) => ({
+        name: step.name,
+        detail: step.detail ?? null,
+        status: 'waiting',
+        error: null,
+      })),
     );
     this.steps = this.stepState.asReadonly();
   }

@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  type TemplateRef,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { type StockItem } from '../../api/grocy/stock.models';
 import { CLOCK } from '../../core/clock/clock';
@@ -8,7 +18,9 @@ import { type AttentionStatus, type StockRow } from '../../core/stock/stock-sele
 import { StockStore } from '../../core/stock/stock.store';
 import { ProductActions } from '../../core/stock/product-actions';
 import { ProductActionsSheet } from '../../ui/product-actions/product-actions-sheet';
+import { PageActions } from '../../core/navigation/page-actions.service';
 import { UI_PLATFORM } from '../../platform/platform';
+import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { ChipComponent } from '../../ui/chip/chip.component';
 import { IconComponent } from '../../ui/icon/icon.component';
@@ -36,6 +48,8 @@ export class StockOverviewPage {
   private readonly productActions = inject(ProductActions);
   private readonly sheet = inject(ProductActionsSheet);
   protected readonly android = inject(UI_PLATFORM) === 'android';
+  private readonly productForms = inject(ProductFormDialogs);
+  private readonly headActions = viewChild.required<TemplateRef<unknown>>('headActions');
   private readonly now = inject(CLOCK);
   protected readonly sort = signal(DEFAULT_SORT);
   protected readonly grouped = signal(false);
@@ -67,6 +81,18 @@ export class StockOverviewPage {
 
   constructor() {
     void this.store.refresh();
+    const pageActions = inject(PageActions);
+    const destroyRef = inject(DestroyRef);
+    effect(() => {
+      if (!this.android) {
+        pageActions.show(this.headActions(), destroyRef);
+      }
+    });
+  }
+  protected newProduct(event: Event): void {
+    void this.productForms.create(
+      event.currentTarget instanceof HTMLElement ? event.currentTarget : null,
+    );
   }
 
   protected setText(event: Event): void {

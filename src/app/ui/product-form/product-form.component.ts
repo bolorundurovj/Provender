@@ -1,0 +1,308 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { CLOCK } from '../../core/clock/clock';
+import { CreateAdapters } from '../../core/master-data/create-adapters';
+import { ProductDrafts } from '../../core/products/product-drafts';
+import {
+  type FormChoice,
+  type ProductFormData,
+  ProductForms,
+  purchaseDueText,
+} from '../../core/products/product-forms';
+import { type ProductFormValues, type ProductSave } from '../../core/products/product-save';
+import { BookingNotices } from '../../core/transactions/booking-notices';
+import { NOTIFIER } from '../../core/notifications/notifier';
+import { UI_PLATFORM } from '../../platform/platform';
+import { ButtonComponent } from '../button/button.component';
+import { ChipComponent } from '../chip/chip.component';
+import { CreateInPlace } from '../create/create-in-place.service';
+import { type SegmentOption, SegmentedComponent } from '../forms/segmented.component';
+import { type SelectOption, SelectFieldComponent } from '../forms/select-field.component';
+import { StepperComponent } from '../forms/stepper.component';
+import { SwitchComponent } from '../forms/switch.component';
+import { TextFieldComponent } from '../forms/text-field.component';
+import { IconComponent } from '../icon/icon.component';
+import { OVERLAY_DATA, OVERLAY_HANDLE, type OverlayHandle } from '../overlay/overlay-ref';
+import { OverlayService } from '../overlay/overlay.service';
+import {
+  type SaveResult,
+  SavingDialogComponent,
+  type SavingDialogData,
+} from './saving-dialog.component';
+
+export interface ProductFormDialogData {
+  readonly data: ProductFormData;
+  // Barcodes that came from a scan, labelled "From the scan".
+  readonly scanned: readonly string[];
+  readonly keepDraft: boolean;
+}
+
+export interface SavedProduct {
+  readonly productId: number;
+  readonly name: string;
+  readonly purchased: boolean;
+}
+
+type DueType = ProductFormValues['dueType'];
+
+// Select fields cannot hold null, so 0 stands for "none".
+const NONE = 0;
+
+const DUE_TYPES: readonly SegmentOption<DueType>[] = [
+  { value: 'bestBefore', label: 'Best before date' },
+  { value: 'expiration', label: 'Expiration date' },
+];
+
+const DUE_HINTS: Readonly<Record<DueType, string>> = {
+  bestBefore: 'After the date the product is shown as overdue, but can still be used.',
+  expiration: 'After the date the product is shown as expired and should be consumed as spoiled.',
+};
+
+function trigger(event: Event): HTMLElement | null {
+  return event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+}
+
+function options(list: readonly FormChoice[], none: string): SelectOption<number>[] {
+  return [{ value: NONE, label: none }, ...list.map((c) => ({ value: c.id, label: c.label }))];
+}
+
+function orNull(id: number | null): number | null {
+  return id === null || id === NONE ? null : id;
+}
+
+// Android board PRODUCT FORM (full screen, one column) and web board PRODUCT FORM DRAWER (wide,
+// two columns, draft kept on this device). Related items are created in place (R-CIP-1, W5).
+@Component({
+  selector: 'pv-product-form',
+  imports: [
+    ButtonComponent,
+    ChipComponent,
+    IconComponent,
+    NgTemplateOutlet,
+    ReactiveFormsModule,
+    SegmentedComponent,
+    SelectFieldComponent,
+    StepperComponent,
+    SwitchComponent,
+    TextFieldComponent,
+  ],
+  templateUrl: './product-form.component.html',
+  styleUrl: './product-form.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProductFormComponent {
+  protected readonly handle = inject<OverlayHandle<SavedProduct>>(OVERLAY_HANDLE);
+  private readonly dialog = inject<ProductFormDialogData>(OVERLAY_DATA);
+  protected readonly android = inject(UI_PLATFORM) === 'android';
+  private readonly forms = inject(ProductForms);
+  private readonly drafts = inject(ProductDrafts);
+  private readonly adapters = inject(CreateAdapters);
+  private readonly createInPlace = inject(CreateInPlace);
+  private readonly overlays = inject(OverlayService);
+  private readonly notices = inject(BookingNotices);
+  private readonly notifier = inject(NOTIFIER);
+  private readonly now = inject(CLOCK);
+
+  protected readonly data = this.dialog.data;
+  protected readonly creating = this.data.editId === null;
+  protected readonly title = this.creating ? 'New product' : 'Edit product';
+  protected readonly keepDraft = this.dialog.keepDraft;
+  protected readonly dueTypes = DUE_TYPES;
+  protected readonly groups = signal<readonly FormChoice[]>(this.data.groups);
+  protected readonly locations = signal<readonly FormChoice[]>(this.data.locations);
+  protected readonly units = signal(this.data.units);
+  protected readonly newGroupId = signal<number | null>(null);
+  protected readonly barcodes = signal<readonly string[]>(this.data.values.barcodes);
+  protected readonly barcodeEntry = signal(!this.android);
+  protected readonly saving = signal(false);
+  private previous: ProductSave | null = null;
+
+  protected readonly storeOptions = options(this.data.stores, 'None');
+  protected readonly parentOptions = options(this.data.products, 'None');
+  protected readonly purchaseUnitOptions = computed(() =>
+    options(this.units(), 'Same as the stock unit'),
+  );
+
+  protected readonly form = new FormGroup({
+    name: new FormControl(this.data.values.name, { nonNullable: true }),
+    groupId: new FormControl<number | null>(this.data.values.groupId),
+    locationId: new FormControl(this.data.values.locationId, { nonNullable: true }),
+    unitId: new FormControl(this.data.values.unitId, { nonNullable: true }),
+    minStockAmount: new FormControl(this.data.values.minStockAmount, { nonNullable: true }),
+    defaultDueDays: new FormControl(this.data.values.defaultDueDays, { nonNullable: true }),
+    dueType: new FormControl<DueType>(this.data.values.dueType, { nonNullable: true }),
+    dueDaysAfterOpen: new FormControl(this.data.values.dueDaysAfterOpen, { nonNullable: true }),
+    dueDaysAfterFreezing: new FormControl(this.data.values.dueDaysAfterFreezing, {
+      nonNullable: true,
+    }),
+    quickConsumeAmount: new FormControl(this.data.values.quickConsumeAmount, {
+      nonNullable: true,
+    }),
+    storeId: new FormControl(this.data.values.storeId ?? NONE, { nonNullable: true }),
+    purchaseUnitId: new FormControl(this.data.values.purchaseUnitId ?? NONE, {
+      nonNullable: true,
+    }),
+    parentProductId: new FormControl(this.data.values.parentProductId ?? NONE, {
+      nonNullable: true,
+    }),
+    purchase: new FormControl(this.creating && this.data.values.purchaseAmount !== null, {
+      nonNullable: true,
+    }),
+    purchaseAmount: new FormControl(this.data.values.purchaseAmount ?? 1, { nonNullable: true }),
+    barcode: new FormControl('', { nonNullable: true }),
+  });
+
+  protected readonly raw = toSignal(this.form.valueChanges, {
+    initialValue: this.form.getRawValue(),
+  });
+
+  protected readonly groupText = computed(
+    () =>
+      this.groups().find((group) => group.id === this.raw().groupId)?.label ??
+      'Choose a product group',
+  );
+  protected readonly groupIsNew = computed(
+    () => this.newGroupId() !== null && this.newGroupId() === this.raw().groupId,
+  );
+  protected readonly dueTypeHint = computed(() => DUE_HINTS[this.raw().dueType ?? 'bestBefore']);
+  protected readonly nameMissing = computed(() => (this.raw().name ?? '').trim() === '');
+  protected readonly purchaseUnit = computed(() => this.unitText(this.raw().purchaseAmount ?? 1));
+  protected readonly purchaseNote = computed(() => {
+    const place = this.locations().find((l) => l.id === this.raw().locationId)?.label ?? '';
+    const due = purchaseDueText(this.raw().defaultDueDays ?? 0, this.now());
+    return this.android ? `Into ${place} · due ${due}` : `into ${place}, due ${due}`;
+  });
+  protected readonly amountText = computed(
+    () => `${String(this.raw().purchaseAmount ?? 1)} ${this.purchaseUnit()}`,
+  );
+  private readonly purchaseLabel = computed(() => `Purchase ${this.amountText()}`);
+  protected readonly saveLabel = computed(() => {
+    if (!this.creating) return 'Save changes';
+    return this.raw().purchase ? `Save and purchase ${this.amountText()}` : 'Save product';
+  });
+
+  constructor() {
+    if (this.keepDraft) {
+      this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+        this.drafts.write(this.values());
+      });
+    }
+  }
+
+  protected barcodeNote(code: string): string {
+    return this.creating && this.dialog.scanned.includes(code) ? 'From the scan' : '';
+  }
+
+  protected async pickGroup(event: Event): Promise<void> {
+    const result = await this.createInPlace.select(
+      {
+        title: 'Product group',
+        placeholder: 'Search or type a new group',
+        options: this.groups(),
+        selectedId: this.form.controls.groupId.value,
+        adapter: this.adapters.for('group'),
+      },
+      trigger(event),
+    );
+    if (!result) return;
+    if (result.created) {
+      this.groups.update((list) => [...list, { id: result.id, label: result.name }]);
+      this.newGroupId.set(result.id);
+    }
+    this.form.controls.groupId.setValue(result.id);
+  }
+
+  protected async newLocation(event: Event): Promise<void> {
+    const created = await this.createInPlace.create(this.adapters.for('location'), trigger(event));
+    if (!created) return;
+    this.locations.update((list) => [...list, { id: created.id, label: created.name }]);
+    this.form.controls.locationId.setValue(created.id);
+  }
+
+  protected async newUnit(event: Event): Promise<void> {
+    const created = await this.createInPlace.create(this.adapters.for('unit'), trigger(event));
+    if (!created) return;
+    this.units.update((list) => [
+      ...list,
+      { id: created.id, label: created.name, plural: created.name },
+    ]);
+    this.form.controls.unitId.setValue(created.id);
+  }
+
+  protected addBarcode(event?: Event): void {
+    event?.preventDefault();
+    const code = this.form.controls.barcode.value.trim();
+    if (code !== '' && !this.barcodes().includes(code)) {
+      this.barcodes.update((list) => [...list, code]);
+    }
+    this.form.controls.barcode.setValue('');
+  }
+
+  protected cancel(): void {
+    if (this.keepDraft) this.drafts.clear();
+    this.handle.close();
+  }
+
+  protected async save(): Promise<void> {
+    this.form.controls.name.markAsTouched();
+    if (this.saving() || this.nameMissing()) return;
+    this.addBarcode();
+    const values = this.values();
+    const save = this.forms.save(this.data, values, this.purchaseLabel(), this.previous);
+    this.saving.set(true);
+    const result = await this.overlays.open<SaveResult, SavingDialogData>(SavingDialogComponent, {
+      kind: 'dialog',
+      label: 'Saving to Grocy',
+      data: { save },
+    }).closed;
+    this.saving.set(false);
+    const productId = save.productId;
+    if (result === undefined || productId === null) {
+      // Closed after a failure: the next save continues from what this one stored.
+      this.previous = productId === null ? this.previous : save;
+      return;
+    }
+    if (this.keepDraft) this.drafts.clear();
+    this.announce(values.name.trim(), save, result);
+    this.handle.close({ productId, name: values.name.trim(), purchased: save.purchase !== null });
+  }
+
+  private announce(name: string, save: ProductSave, result: SaveResult): void {
+    const purchase = save.purchase;
+    if (!this.creating) {
+      this.notifier.show({ message: 'Product saved' });
+    } else if (purchase && result === 'saved') {
+      this.notices.saved(`${name} created and ${this.amountText()} added to stock`, purchase);
+    } else {
+      this.notifier.show({ message: `${name} created` });
+    }
+  }
+
+  private unitText(amount: number): string {
+    const unit = this.units().find((u) => u.id === this.raw().unitId);
+    return unit ? (amount === 1 ? unit.label : unit.plural) : '';
+  }
+
+  private values(): ProductFormValues {
+    const raw = this.form.getRawValue();
+    return {
+      name: raw.name,
+      groupId: raw.groupId,
+      locationId: raw.locationId,
+      unitId: raw.unitId,
+      purchaseUnitId: orNull(raw.purchaseUnitId),
+      barcodes: this.barcodes(),
+      minStockAmount: raw.minStockAmount,
+      defaultDueDays: raw.defaultDueDays,
+      dueType: raw.dueType,
+      dueDaysAfterOpen: raw.dueDaysAfterOpen,
+      dueDaysAfterFreezing: raw.dueDaysAfterFreezing,
+      quickConsumeAmount: raw.quickConsumeAmount,
+      storeId: orNull(raw.storeId),
+      parentProductId: orNull(raw.parentProductId),
+      purchaseAmount: this.creating && raw.purchase ? raw.purchaseAmount : null,
+    };
+  }
+}

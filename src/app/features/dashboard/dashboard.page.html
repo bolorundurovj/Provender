@@ -1,3 +1,9 @@
+<ng-template #headActions>
+  <button type="button" pvButton (click)="newProduct($event)">
+    <pv-icon name="plus" size="small" />New product
+  </button>
+</ng-template>
+
 @if (android) {
   <pv-android-dashboard />
 } @else {

@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  type TemplateRef,
+  computed,
+  effect,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
@@ -9,7 +18,9 @@ import { ShoppingListActions, errorReason } from '../../core/shopping/shopping-l
 import { formatAmount, formatMoney } from '../../core/stock/format';
 import { QuickActions } from '../../core/stock/quick-actions';
 import { statusDetail } from '../../core/stock/stock-selectors';
+import { PageActions } from '../../core/navigation/page-actions.service';
 import { UI_PLATFORM } from '../../platform/platform';
+import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { ChipComponent } from '../../ui/chip/chip.component';
 import { IconComponent } from '../../ui/icon/icon.component';
@@ -37,6 +48,8 @@ export class ProductPage {
   protected readonly actions = inject(QuickActions);
   protected readonly list = inject(ShoppingListActions);
   private readonly dialogs = inject(TransactionDialogs);
+  private readonly productForms = inject(ProductFormDialogs);
+  private readonly headActions = viewChild.required<TemplateRef<unknown>>('headActions');
   protected readonly android = inject(UI_PLATFORM) === 'android';
   private readonly now = inject(CLOCK);
   private readonly productId = toSignal(
@@ -95,6 +108,18 @@ export class ProductPage {
         void this.store.load(id);
       }
     });
+    const pageActions = inject(PageActions);
+    const destroyRef = inject(DestroyRef);
+    effect(() => {
+      pageActions.show(this.headActions(), destroyRef);
+    });
+  }
+
+  protected async editProduct(event: Event): Promise<void> {
+    const id = this.store.productId();
+    if (id !== null && (await this.productForms.edit(id, this.trigger(event)))) {
+      await this.store.load(id);
+    }
   }
 
   protected amount(details: ProductDetails): string {

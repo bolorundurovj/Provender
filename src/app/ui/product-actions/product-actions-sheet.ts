@@ -11,6 +11,7 @@ import { IconComponent } from '../icon/icon.component';
 import { type IconName } from '../icon/icons';
 import { OVERLAY_DATA, OVERLAY_HANDLE, type OverlayHandle } from '../overlay/overlay-ref';
 import { OverlayService } from '../overlay/overlay.service';
+import { ProductFormDialogs } from '../product-form/product-form-dialogs.service';
 import { TransactionDialogs } from '../transaction/transaction-dialogs.service';
 
 const ICONS: Readonly<Record<ProductActionKind, IconName>> = {
@@ -23,6 +24,7 @@ const ICONS: Readonly<Record<ProductActionKind, IconName>> = {
   inventory: 'inventory',
   addToList: 'cart',
   details: 'info',
+  edit: 'edit',
 };
 
 // Web board ACTIONS dialog and Android board a-actions bottom sheet.
@@ -75,6 +77,7 @@ export class ProductActionsSheet {
   private readonly android = inject(UI_PLATFORM) === 'android';
   private readonly dialogs = inject(TransactionDialogs);
   private readonly connectivity = inject(Connectivity);
+  private readonly productForms = inject(ProductFormDialogs);
 
   // Adds the actions that open a booking dialog, which only the ui layer can show.
   open(model: ProductActionsModel, trigger: HTMLElement | null = null): OverlayHandle {
@@ -105,7 +108,14 @@ export class ProductActionsSheet {
       disabledReason: purchase.disabledReason,
       run: () => void this.dialogs.inventory(model.productId, trigger),
     };
+    const edit: ProductActionView = {
+      kind: 'edit',
+      label: 'Edit product',
+      disabledReason: purchase.disabledReason,
+      run: () => void this.productForms.edit(model.productId, trigger),
+    };
     actions.splice(at < 0 ? actions.length : at, 0, purchase, consume, transfer, inventory);
+    actions.push(edit);
     return this.overlays.open(ProductActionsComponent, {
       kind: this.android ? 'sheet' : 'dialog',
       label: `Actions for ${model.name}`,

@@ -8,6 +8,7 @@ import stockFixture from '../../../../test/fixtures/grocy/4.7.1/stock.json';
 import volatileFixture from '../../../../test/fixtures/grocy/4.7.1/stock-volatile.json';
 import dueSoon from '../../../../test/fixtures/grocy/4.7.1/user-setting-due-soon-days.json';
 import { expectNoSeriousA11yViolations } from '../../../testing/axe';
+import { renderPageActions } from '../../../testing/page-actions';
 import { FakeHttpPort, recordedOutcome } from '../../../testing/fixtures';
 import { CLOCK } from '../../core/clock/clock';
 import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
@@ -15,6 +16,7 @@ import { NOTIFIER } from '../../core/notifications/notifier';
 import { QuickActions } from '../../core/stock/quick-actions';
 import { HTTP_PORT } from '../../platform/http/provide-http';
 import { OverlayService } from '../../ui/overlay/overlay.service';
+import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
 import { StockOverviewPage } from './stock-overview.page';
 
 describe('StockOverviewPage', () => {
@@ -167,6 +169,16 @@ describe('StockOverviewPage', () => {
     expect(dialog?.classList).toContain('panel--dialog');
     expect(dialog?.getAttribute('aria-label')).toBe('Actions for Greek yoghurt');
     TestBed.inject(OverlayService).closeTop();
+  });
+
+  it('offers New product in the page header, which opens the product form', () => {
+    const create = vi.spyOn(TestBed.inject(ProductFormDialogs), 'create').mockResolvedValue(null);
+    const actions = renderPageActions();
+    const button = actions.root.querySelector<HTMLButtonElement>('button');
+    expect(button?.textContent.trim()).toBe('New product');
+    button?.click();
+    expect(create).toHaveBeenCalledWith(button);
+    actions.destroy();
   });
 
   it('has no serious accessibility violations', async () => {

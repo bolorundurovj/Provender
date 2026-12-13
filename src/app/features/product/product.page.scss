@@ -309,3 +309,21 @@
 .product--android .line--journal .line__main {
   font-size: inherit;
 }
+
+.bar-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--pv-touch-target);
+  height: var(--pv-touch-target);
+  border: 0;
+  border-radius: var(--pv-radius-full);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--pv-color-primary);
+    outline-offset: -2px;
+  }
+}

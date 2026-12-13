@@ -19,7 +19,7 @@ function steps(
   const createProduct = vi.fn(() => ok({ productId: 42 }));
   const addBarcode = vi.fn((c: Context) => ok({ barcodeId: (c.productId ?? 0) + 1 }));
   const definition: WorkflowStep<Context>[] = [
-    { name: 'Create product', run: createProduct },
+    { name: 'Create product', detail: 'POST /api/objects/products', run: createProduct },
     { name: 'Add barcode', run: addBarcode },
     { name: 'Purchase', run: purchase, ...(reconcile ? { reconcile } : {}) },
   ];
@@ -32,6 +32,11 @@ describe('Workflow', () => {
     const { definition } = steps(purchase);
     const workflow = new Workflow(definition, { name: 'Oat drink' });
     expect(workflow.steps().map((step) => step.status)).toEqual(['waiting', 'waiting', 'waiting']);
+    expect(workflow.steps().map((step) => step.detail)).toEqual([
+      'POST /api/objects/products',
+      null,
+      null,
+    ]);
     expect(await workflow.run()).toEqual({
       status: 'done',
       context: { name: 'Oat drink', productId: 42, barcodeId: 43, purchased: true },
@@ -52,6 +57,7 @@ describe('Workflow', () => {
     expect(await workflow.run()).toMatchObject({ status: 'failed', step: 'Purchase' });
     expect(workflow.failedStep()).toEqual({
       name: 'Purchase',
+      detail: null,
       status: 'failed',
       error: "Amount can't be <= 0",
     });
