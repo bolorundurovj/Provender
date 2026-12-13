@@ -33,9 +33,11 @@ const itemSchema = v.pipe(
 );
 
 export interface ShoppingListNoteInput {
-  readonly note: string;
-  readonly amount: number;
-  readonly listId: number;
+  readonly note?: string;
+  readonly amount?: number;
+  readonly listId?: number;
+  readonly productId?: number;
+  readonly done?: boolean;
 }
 
 // Shopping list rows written through the generic objects API, used for free-text notes.
@@ -46,8 +48,16 @@ export const shoppingListRows: EntityDefinition<ShoppingListItem, ShoppingListNo
     note: input.note,
     amount: input.amount,
     shopping_list_id: input.listId,
+    product_id: input.productId,
+    done: input.done === undefined ? undefined : input.done ? 1 : 0,
   }),
-  fieldOfColumn: { note: 'note', amount: 'amount', shopping_list_id: 'listId' },
+  fieldOfColumn: {
+    note: 'note',
+    amount: 'amount',
+    shopping_list_id: 'listId',
+    product_id: 'productId',
+    done: 'done',
+  },
 };
 
 export function shoppingListItems(
@@ -92,6 +102,34 @@ export function removeProductFromShoppingList(
       type: 'json',
       value: { product_id: productId, list_id: listId, product_amount: amount },
     },
+    schema: v.null(),
+  };
+}
+
+export function addMissingProductsToShoppingList(listId = DEFAULT_SHOPPING_LIST): ApiRequest<null> {
+  return shoppingListAction('add-missing-products', { list_id: listId });
+}
+
+export function addOverdueProductsToShoppingList(listId = DEFAULT_SHOPPING_LIST): ApiRequest<null> {
+  return shoppingListAction('add-overdue-products', { list_id: listId });
+}
+
+export function clearShoppingList(
+  listId = DEFAULT_SHOPPING_LIST,
+  doneOnly = false,
+): ApiRequest<null> {
+  return shoppingListAction('clear', { list_id: listId, done_only: doneOnly });
+}
+
+function shoppingListAction(
+  action: 'add-missing-products' | 'add-overdue-products' | 'clear',
+  body: Readonly<Record<string, number | boolean>>,
+): ApiRequest<null> {
+  return {
+    service: 'grocy',
+    method: 'POST',
+    path: `stock/shoppinglist/${action}`,
+    body: { type: 'json', value: body },
     schema: v.null(),
   };
 }

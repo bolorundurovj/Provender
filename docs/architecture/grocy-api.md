@@ -88,8 +88,8 @@ The client wraps bookings in `sendBooking` (`src/app/api/grocy/bookings.ts`): wh
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | -------- | ------------------------- | ---------------------------------- |
 | POST `/stock/shoppinglist/add-product`                                                          | `product_id`, `list_id` (default 1), `product_amount`, `note` | 204      | SHOPPINGLIST_ITEMS_ADD    | `shoppinglist-add-product.json`    |
 | POST `/stock/shoppinglist/remove-product`                                                       | `product_id`, `list_id`, `product_amount`                     | 204      | SHOPPINGLIST_ITEMS_DELETE | `shoppinglist-remove-product.json` |
-| POST `/stock/shoppinglist/add-missing-products`, `add-overdue-products`, `add-expired-products` | `list_id`                                                     | 204      | SHOPPINGLIST_ITEMS_ADD    | OpenAPI only                       |
-| POST `/stock/shoppinglist/clear`                                                                | `list_id`, `done_only`                                        | 204      | SHOPPINGLIST_ITEMS_DELETE | OpenAPI only                       |
+| POST `/stock/shoppinglist/add-missing-products`, `add-overdue-products`, `add-expired-products` | `list_id`                                                     | 204      | SHOPPINGLIST_ITEMS_ADD    | `shopping-list.contract.test.ts`   |
+| POST `/stock/shoppinglist/clear`                                                                | `list_id`, `done_only`                                        | 204      | SHOPPINGLIST_ITEMS_DELETE | `shopping-list.contract.test.ts`   |
 
 ### Master data, users and system
 
