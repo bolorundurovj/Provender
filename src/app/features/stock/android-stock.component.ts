@@ -24,13 +24,14 @@ import { StockStore } from '../../core/stock/stock.store';
 import { ProductActions } from '../../core/stock/product-actions';
 import { ProductActionsSheet } from '../../ui/product-actions/product-actions-sheet';
 import { ChipComponent } from '../../ui/chip/chip.component';
+import { FailedBookingComponent } from '../../ui/failed-booking/failed-booking.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { StatusChipComponent, type StatusKind } from '../../ui/status-chip/status-chip.component';
 import { sortByStatus, statusChips } from './stock-sort';
 
 @Component({
   selector: 'pv-android-stock',
-  imports: [ChipComponent, IconComponent, RouterLink, StatusChipComponent],
+  imports: [FailedBookingComponent, ChipComponent, IconComponent, RouterLink, StatusChipComponent],
   templateUrl: './android-stock.component.html',
   styleUrl: './android-stock.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -14,7 +14,7 @@ import { addDays } from '../../api/grocy/stock-status';
 import { CLOCK, localIsoDate } from '../clock/clock';
 import { formatDueDate } from '../stock/format';
 import { TransactionCoordinator } from '../transactions/transaction-coordinator';
-import { type ProductFormValues, ProductSave } from './product-save';
+import { type BarcodeMove, type ProductFormValues, ProductSave } from './product-save';
 
 export interface FormChoice {
   readonly id: number;
@@ -35,6 +35,12 @@ export interface ProductFormData {
   readonly products: readonly FormChoice[];
   readonly existingBarcodes: readonly string[];
   readonly values: ProductFormValues;
+}
+
+export interface BarcodeOwner {
+  readonly barcodeId: number;
+  readonly productId: number;
+  readonly productName: string;
 }
 
 export function purchaseDueText(dueDays: number, now: Date): string {
@@ -159,6 +165,21 @@ export class ProductForms {
     };
   }
 
+  // The other product a barcode already belongs to (States S4), or null when it is free.
+  async barcodeOwner(data: ProductFormData, barcode: string): Promise<BarcodeOwner | null> {
+    const result = await this.api.request(listObjects(productBarcodes, { where: { barcode } }));
+    const row = result.ok
+      ? result.value.find((entry) => entry.productId !== data.editId)
+      : undefined;
+    if (!row) return null;
+    let name = data.products.find((product) => product.id === row.productId)?.label;
+    if (name === undefined) {
+      const found = await this.api.request(getObject(products, row.productId));
+      name = found.ok ? found.value.name : 'another product';
+    }
+    return { barcodeId: row.id, productId: row.productId, productName: name };
+  }
+
   // A save after a failed attempt continues from what that attempt stored in Grocy, so the
   // product and its barcodes are not created twice.
   save(
@@ -166,6 +187,7 @@ export class ProductForms {
     values: ProductFormValues,
     purchaseLabel: string,
     previous: ProductSave | null = null,
+    moves: readonly BarcodeMove[] = [],
   ): ProductSave {
     const editId = previous?.productId ?? data.editId;
     return new ProductSave(
@@ -175,6 +197,7 @@ export class ProductForms {
       {
         editId,
         knownBarcodes: previous ? previous.knownBarcodes : data.existingBarcodes,
+        moves,
         purchaseLabel: data.editId === null ? purchaseLabel : null,
       },
       localIsoDate(this.now()),

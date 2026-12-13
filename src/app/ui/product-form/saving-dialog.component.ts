@@ -83,7 +83,7 @@ export class SavingDialogComponent implements OnInit {
     return purchase !== null && this.failed()?.name === purchase;
   });
   protected readonly savedText = computed(() =>
-    this.steps().some((step) => step.name.startsWith('Add barcode'))
+    this.steps().some((step) => /^(Add|Move) barcode/.test(step.name))
       ? 'The product and barcode were saved.'
       : 'The product was saved.',
   );

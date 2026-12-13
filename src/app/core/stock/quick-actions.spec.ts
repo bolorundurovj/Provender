@@ -18,6 +18,8 @@ import { HTTP_PORT } from '../../platform/http/provide-http';
 import { CONNECTION_SOURCE } from '../connection/connection-config';
 import { Connectivity } from '../connectivity/connectivity.service';
 import { type Notification, NOTIFIER } from '../notifications/notifier';
+import { type BookingState } from '../transactions/booking-coordinator';
+import { BookingConflicts } from '../transactions/booking-conflicts';
 import { EMPTY_REASON, OFFLINE_REASON, QuickActions } from './quick-actions';
 import { StockStore } from './stock.store';
 
@@ -172,6 +174,41 @@ describe('QuickActions', () => {
     expect(notifications[0]?.message).toBe(
       'Greek yoghurt was changed on another device. Nothing was booked.',
     );
+  });
+
+  it('asks how to resolve a change made on another device and books again when confirmed', async () => {
+    const conflicts = TestBed.inject(BookingConflicts);
+    vi.spyOn(conflicts, 'canAsk', 'get').mockReturnValue(true);
+    const saved = {
+      status: 'saved',
+      result: { transactionId: 'abc', rows: [] },
+    } as unknown as BookingState;
+    const resolve = vi.spyOn(conflicts, 'resolve').mockResolvedValue(saved);
+    http.respond(detailsWith(4), recordedOutcome(stockLog), detailsWith(4), json({}));
+    expect((await actions.consumeOne(yoghurt))?.status).toBe('conflict');
+    await vi.waitFor(() => {
+      expect(notifications.at(-1)?.message).toBe('Consumed 1 Pot of Greek yoghurt');
+    });
+    expect(resolve).toHaveBeenCalledWith(
+      { status: 'conflict', expected: 2, actual: 4 },
+      { name: 'Greek yoghurt', label: 'Consume 1', shown: '2 Pots' },
+    );
+  });
+
+  it('shows a refused consume as a failed row that can be retried or discarded', async () => {
+    http.respond(...booked(), recordedOutcome(restricted));
+    await actions.consumeOne(yoghurt);
+    const failed = actions.failed().get(3);
+    expect(failed?.request.label).toBe('Consume 1');
+    http.respond(...booked(), recordedOutcome(consumeFixture), detailsWith(1), json({}));
+    if (failed) await actions.retry(yoghurt, failed);
+    expect(notifications.at(-1)?.message).toBe('Consumed 1 Pot of Greek yoghurt');
+    expect(actions.failed().size).toBe(0);
+    http.respond(...booked(), recordedOutcome(restricted));
+    await actions.consumeOne(yoghurt);
+    const again = actions.failed().get(3);
+    if (again) actions.discard(again);
+    expect(actions.failed().size).toBe(0);
   });
 
   it('states how much is in stock when there is not enough', async () => {

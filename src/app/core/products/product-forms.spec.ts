@@ -208,3 +208,54 @@ describe('ProductSave', () => {
     });
   });
 });
+
+describe('duplicate barcodes', () => {
+  const owned = (productId: number) =>
+    productRoutes().route(/GET .*objects\/product_barcodes/, () =>
+      json([
+        { ...barcodesFixture.response.body[0], id: 12, product_id: productId, barcode: '555' },
+      ]),
+    );
+
+  it('names the product that already has the barcode', async () => {
+    const { forms } = setup(owned(3));
+    const data = await loaded(forms);
+    expect(await forms.barcodeOwner(data, '555')).toEqual({
+      barcodeId: 12,
+      productId: 3,
+      productName: 'Greek yoghurt',
+    });
+  });
+
+  it('reads the owner name when the product is not in the list', async () => {
+    const { forms } = setup(owned(3));
+    const data = { ...(await loaded(forms)), products: [] };
+    expect((await forms.barcodeOwner(data, '555'))?.productName).toBe(product.name);
+    const lost = owned(42).route(/GET .*objects\/products\/42$/, () => ({ kind: 'network' }));
+    TestBed.resetTestingModule();
+    const second = setup(lost);
+    const empty = { ...(await loaded(second.forms)), products: [] };
+    expect((await second.forms.barcodeOwner(empty, '555'))?.productName).toBe('another product');
+  });
+
+  it('treats a barcode of the product being edited as free', async () => {
+    const { forms } = setup(owned(3));
+    const data = await loaded(forms, 3);
+    expect(await forms.barcodeOwner(data, '555')).toBeNull();
+  });
+
+  it('moves the barcode record to the new product instead of adding it again', async () => {
+    const { forms, http } = setup();
+    const data = await loaded(forms);
+    const values = withValues(data, { name: 'Fage', barcodes: ['555'], purchaseAmount: null });
+    const save = forms.save(data, values, 'x', null, [{ barcode: '555', barcodeId: 12 }]);
+    expect(save.workflow.steps().map((step) => step.detail)).toEqual([
+      'POST /api/objects/products',
+      'PUT /api/objects/product_barcodes/12',
+    ]);
+    expect(await save.workflow.run()).toMatchObject({ status: 'done' });
+    expect(body(calls(http, /PUT .*product_barcodes\/12$/)[0])).toEqual({ product_id: 7 });
+    expect(calls(http, /POST .*product_barcodes$/)).toHaveLength(0);
+    expect(save.knownBarcodes).toEqual(['555']);
+  });
+});

@@ -2,10 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { CLOCK } from '../../core/clock/clock';
 import { CreateAdapters } from '../../core/master-data/create-adapters';
 import { ProductDrafts } from '../../core/products/product-drafts';
 import {
+  type BarcodeOwner,
   type FormChoice,
   type ProductFormData,
   ProductForms,
@@ -46,6 +48,8 @@ export interface SavedProduct {
 }
 
 type DueType = ProductFormValues['dueType'];
+
+type DuplicateBarcode = BarcodeOwner & { readonly barcode: string };
 
 // Select fields cannot hold null, so 0 stands for "none".
 const NONE = 0;
@@ -117,6 +121,9 @@ export class ProductFormComponent {
   protected readonly barcodes = signal<readonly string[]>(this.data.values.barcodes);
   protected readonly barcodeEntry = signal(!this.android);
   protected readonly saving = signal(false);
+  protected readonly duplicate = signal<DuplicateBarcode | null>(null);
+  private readonly moves = signal<readonly DuplicateBarcode[]>([]);
+  private readonly router = inject(Router);
   private previous: ProductSave | null = null;
 
   protected readonly storeOptions = options(this.data.stores, 'None');
@@ -183,7 +190,15 @@ export class ProductFormComponent {
     return this.raw().purchase ? `Save and purchase ${this.amountText()}` : 'Save product';
   });
 
+  protected readonly duplicateText = computed(() => {
+    const name = (this.raw().name ?? '').trim();
+    const doing = this.creating ? 'creating' : 'editing';
+    const subject = name === '' ? `You are ${doing} a new product.` : `You are ${doing} “${name}”.`;
+    return `${subject} In Grocy a barcode can belong to only one product.`;
+  });
+
   constructor() {
+    void this.checkScanned();
     if (this.keepDraft) {
       this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
         this.drafts.write(this.values());
@@ -192,6 +207,8 @@ export class ProductFormComponent {
   }
 
   protected barcodeNote(code: string): string {
+    const moved = this.moves().find((move) => move.barcode === code);
+    if (moved) return `Moved from ${moved.productName}`;
     return this.creating && this.dialog.scanned.includes(code) ? 'From the scan' : '';
   }
 
@@ -231,13 +248,45 @@ export class ProductFormComponent {
     this.form.controls.unitId.setValue(created.id);
   }
 
-  protected addBarcode(event?: Event): void {
+  protected async addBarcode(event?: Event): Promise<void> {
     event?.preventDefault();
     const code = this.form.controls.barcode.value.trim();
-    if (code !== '' && !this.barcodes().includes(code)) {
+    this.form.controls.barcode.setValue('');
+    if (code === '' || this.barcodes().includes(code)) return;
+    const owner = await this.forms.barcodeOwner(this.data, code);
+    if (owner) {
+      this.duplicate.set({ ...owner, barcode: code });
+    } else {
       this.barcodes.update((list) => [...list, code]);
     }
-    this.form.controls.barcode.setValue('');
+  }
+
+  protected moveBarcode(): void {
+    const duplicate = this.duplicate();
+    if (!duplicate) return;
+    this.moves.update((list) => [...list, duplicate]);
+    this.barcodes.update((list) => [...list, duplicate.barcode]);
+    this.duplicate.set(null);
+  }
+
+  protected async openOwner(): Promise<void> {
+    const duplicate = this.duplicate();
+    if (!duplicate) return;
+    this.handle.close();
+    await this.router.navigate(['/stock', duplicate.productId]);
+  }
+
+  // Scanned barcodes that belong to another product wait for the user's choice (States S4).
+  private async checkScanned(): Promise<void> {
+    for (const code of this.barcodes()) {
+      if (!this.dialog.scanned.includes(code)) continue;
+      const owner = await this.forms.barcodeOwner(this.data, code);
+      if (owner) {
+        this.barcodes.update((list) => list.filter((entry) => entry !== code));
+        this.duplicate.set({ ...owner, barcode: code });
+        return;
+      }
+    }
   }
 
   protected cancel(): void {
@@ -248,9 +297,16 @@ export class ProductFormComponent {
   protected async save(): Promise<void> {
     this.form.controls.name.markAsTouched();
     if (this.saving() || this.nameMissing()) return;
-    this.addBarcode();
+    await this.addBarcode();
+    if (this.duplicate()) return;
     const values = this.values();
-    const save = this.forms.save(this.data, values, this.purchaseLabel(), this.previous);
+    const save = this.forms.save(
+      this.data,
+      values,
+      this.purchaseLabel(),
+      this.previous,
+      this.moves(),
+    );
     this.saving.set(true);
     const result = await this.overlays.open<SaveResult, SavingDialogData>(SavingDialogComponent, {
       kind: 'dialog',

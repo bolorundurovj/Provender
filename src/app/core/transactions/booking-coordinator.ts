@@ -151,6 +151,18 @@ export class BookingCoordinator {
     this.trackedState.update((list) => list.filter((entry) => entry.id !== bookingId));
   }
 
+  // Sends a booking that was not saved again; the old entry is replaced by the new attempt.
+  async retry(bookingId: number, expectedAmount?: number): Promise<BookingOutcome | null> {
+    const booking = this.trackedState().find((entry) => entry.id === bookingId);
+    if (!booking || booking.state.status === 'saved' || booking.state.status === 'pending') {
+      return null;
+    }
+    this.dismiss(bookingId);
+    return this.book(
+      expectedAmount === undefined ? booking.request : { ...booking.request, expectedAmount },
+    );
+  }
+
   private async execute(request: BookingRequest): Promise<BookingState> {
     const { command } = request;
     const [details, baseline] = await Promise.all([

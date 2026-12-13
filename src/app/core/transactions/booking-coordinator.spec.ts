@@ -68,6 +68,29 @@ describe('BookingCoordinator', () => {
     expect(changes).toEqual([]);
   });
 
+  it('books again against the new amount after a conflict, replacing the tracked entry', async () => {
+    http.respond(detailsWith(4), baselineLog);
+    const conflict = await coordinator.book({ ...consume(), expectedAmount: 1 });
+    const id = coordinator.bookings()[0]?.id ?? 0;
+    expect(conflict.status).toBe('conflict');
+    http.respond(detailsWith(4), baselineLog, recordedOutcome(consumeFixture));
+    expect(await coordinator.retry(id, 4)).toMatchObject({ status: 'saved' });
+    expect(coordinator.bookings().map((booking) => booking.state.status)).toEqual(['saved']);
+    expect(coordinator.bookings()[0]?.request.expectedAmount).toBe(4);
+  });
+
+  it('retries a failed booking with its original request and ignores other entries', async () => {
+    http.respond(detailsWith(2), baselineLog, recordedOutcome(restricted));
+    await coordinator.book({ ...consume(), expectedAmount: 2 });
+    const id = coordinator.bookings()[0]?.id ?? 0;
+    http.respond(detailsWith(2), baselineLog, recordedOutcome(consumeFixture));
+    expect(await coordinator.retry(id)).toMatchObject({ status: 'saved' });
+    const saved = coordinator.bookings()[0];
+    expect(saved?.request.expectedAmount).toBe(2);
+    expect(await coordinator.retry(saved?.id ?? 0)).toBeNull();
+    expect(await coordinator.retry(999)).toBeNull();
+  });
+
   it('books once when the same action is submitted twice while in flight', async () => {
     let release: (outcome: HttpOutcome) => void = () => undefined;
     http.respond(

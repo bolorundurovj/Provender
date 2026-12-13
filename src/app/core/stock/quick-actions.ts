@@ -1,9 +1,10 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import { type StockEntry, type StockItem } from '../../api/grocy/stock.models';
 import { bookingCommand } from '../../api/grocy/bookings';
 import { Connectivity } from '../connectivity/connectivity.service';
 import { NOTIFIER } from '../notifications/notifier';
-import { type BookingState } from '../transactions/booking-coordinator';
+import { type BookingState, type TrackedBooking } from '../transactions/booking-coordinator';
+import { BookingConflicts } from '../transactions/booking-conflicts';
 import { TransactionCoordinator } from '../transactions/transaction-coordinator';
 import { formatAmount } from './format';
 import { StockStore } from './stock.store';
@@ -25,6 +26,43 @@ export class QuickActions {
   private readonly coordinator = inject(TransactionCoordinator);
   private readonly connectivity = inject(Connectivity);
   private readonly notifier = inject(NOTIFIER);
+  private readonly conflicts = inject(BookingConflicts);
+
+  // Consume bookings Grocy refused, by product, shown as a failed row with Retry (States S3).
+  readonly failed = computed(() => {
+    const byProduct = new Map<number, TrackedBooking>();
+    for (const booking of this.coordinator.bookings()) {
+      const { state, request } = booking;
+      if (
+        request.command.action === 'consume' &&
+        state.status === 'failed' &&
+        state.error.kind !== 'InsufficientStock'
+      ) {
+        byProduct.set(request.command.productId, booking);
+      }
+    }
+    return byProduct;
+  });
+
+  async retry(item: StockItem, booking: TrackedBooking): Promise<void> {
+    const body = booking.request.command.request.body;
+    const fields = body?.type === 'json' ? (body.value as Record<string, unknown>) : {};
+    const amount = typeof fields['amount'] === 'number' ? fields['amount'] : 0;
+    const outcome = await this.coordinator.retry(booking.id, item.amount);
+    if (outcome && outcome.status !== 'duplicate') {
+      this.report(
+        item,
+        outcome,
+        { spoiled: fields['spoiled'] === true },
+        booking.request.label,
+        amount,
+      );
+    }
+  }
+
+  discard(booking: TrackedBooking): void {
+    this.coordinator.dismiss(booking.id);
+  }
 
   consumeAvailability(item: StockItem): Availability {
     if (!this.connectivity.online()) {
@@ -157,6 +195,10 @@ export class QuickActions {
       }
       case 'conflict':
         void this.store.refreshProduct(item.productId);
+        if (this.conflicts.canAsk) {
+          void this.resolveConflict(item, outcome, options, label, booked);
+          return;
+        }
         this.notifier.show({
           message: `${name} was changed on another device. Nothing was booked.`,
         });
@@ -179,6 +221,24 @@ export class QuickActions {
       case 'pending':
       case 'undone':
         return;
+    }
+  }
+
+  private async resolveConflict(
+    item: StockItem,
+    outcome: BookingState & { status: 'conflict' },
+    options: ConsumeOptions,
+    label: string,
+    booked: number,
+  ): Promise<void> {
+    const unit = this.store.units().get(item.product.quantityUnitStockId);
+    const retried = await this.conflicts.resolve(outcome, {
+      name: item.product.name,
+      label,
+      shown: formatAmount(outcome.expected, unit),
+    });
+    if (retried && retried.status !== 'duplicate') {
+      this.report(item, retried, options, label, booked);
     }
   }
 

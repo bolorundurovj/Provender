@@ -63,8 +63,15 @@ function missingId(): ApiResult<never> {
   };
 }
 
+// A barcode that belongs to another product and is moved to this one (States S4).
+export interface BarcodeMove {
+  readonly barcode: string;
+  readonly barcodeId: number;
+}
+
 export interface SavePlan {
   readonly editId: number | null;
+  readonly moves?: readonly BarcodeMove[];
   // Barcodes Grocy already has for this product; only the others are added.
   readonly knownBarcodes: readonly string[];
   readonly purchaseLabel: string | null;
@@ -107,18 +114,10 @@ export class ProductSave {
               return result.ok ? { ok: true, value: {} } : result;
             },
           },
-      ...this.newBarcodes.map((barcode): WorkflowStep<SaveContext> => ({
-        name: `Add barcode ${barcode}`,
-        detail: 'POST /api/objects/product_barcodes',
-        run: async (context) => {
-          if (context.productId === null) return missingId();
-          const result = await this.api.request(
-            createObject(productBarcodes, { productId: context.productId, barcode }),
-          );
-          return result.ok ? { ok: true, value: {} } : result;
-        },
-        reconcile: (context) => this.barcodeSaved(context, barcode),
-      })),
+      ...this.newBarcodes.map((barcode): WorkflowStep<SaveContext> => {
+        const move = plan.moves?.find((entry) => entry.barcode === barcode);
+        return move ? this.moveStep(move) : this.addStep(barcode);
+      }),
     ];
     if (plan.purchaseLabel !== null && values.purchaseAmount !== null) {
       steps.push({
@@ -152,12 +151,44 @@ export class ProductSave {
     );
     return [
       ...this.plan.knownBarcodes,
-      ...this.newBarcodes.filter((barcode) => done.has(`Add barcode ${barcode}`)),
+      ...this.newBarcodes.filter(
+        (barcode) => done.has(`Add barcode ${barcode}`) || done.has(`Move barcode ${barcode}`),
+      ),
     ];
   }
 
   get productId(): number | null {
     return this.workflow.result.productId;
+  }
+
+  private addStep(barcode: string): WorkflowStep<SaveContext> {
+    return {
+      name: `Add barcode ${barcode}`,
+      detail: 'POST /api/objects/product_barcodes',
+      run: async (context) => {
+        if (context.productId === null) return missingId();
+        const result = await this.api.request(
+          createObject(productBarcodes, { productId: context.productId, barcode }),
+        );
+        return result.ok ? { ok: true, value: {} } : result;
+      },
+      reconcile: (context) => this.barcodeSaved(context, barcode),
+    };
+  }
+
+  // Updates the existing barcode record, so Grocy never holds the barcode twice.
+  private moveStep(move: BarcodeMove): WorkflowStep<SaveContext> {
+    return {
+      name: `Move barcode ${move.barcode}`,
+      detail: `PUT /api/objects/product_barcodes/${String(move.barcodeId)}`,
+      run: async (context) => {
+        if (context.productId === null) return missingId();
+        const result = await this.api.request(
+          updateObject(productBarcodes, move.barcodeId, { productId: context.productId }),
+        );
+        return result.ok ? { ok: true, value: {} } : result;
+      },
+    };
   }
 
   private async book(context: SaveContext): Promise<ApiResult<Partial<SaveContext>>> {

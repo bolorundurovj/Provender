@@ -100,63 +100,76 @@
             </thead>
             <tbody>
               @for (row of group.rows; track row.item.productId) {
-                <tr>
-                  <th scope="row">
-                    <a class="product" [routerLink]="['/stock', row.item.productId]">
-                      <span class="product__tile"><pv-icon name="stock" size="small" /></span>
-                      <span class="product__text">
-                        <span class="product__name">{{ row.item.product.name }}</span>
-                        <span class="product__group">{{ groupName(row.item) }}</span>
-                      </span>
-                    </a>
-                  </th>
-                  <td class="pv-table__numeric amount">{{ amount(row.item) }}</td>
-                  <td>{{ location(row.item) }}</td>
-                  <td class="numeric">{{ due(row.item) }}</td>
-                  <td>
-                    @if (chipStatus(row); as status) {
-                      <pv-status-chip [status]="status" />
-                    }
-                  </td>
-                  <td class="pv-table__numeric">{{ money(row.item) }}</td>
-                  <td>
-                    <div class="row-actions">
-                      <button
-                        type="button"
-                        pvButton="outlined"
-                        class="row-action"
-                        [disabled]="!actions.consumeAvailability(row.item).enabled"
-                        [attr.aria-label]="quickLabel(row.item, 'consume')"
-                        [attr.title]="quickLabel(row.item, 'consume')"
-                        (click)="actions.consumeOne(row.item)"
-                      >
-                        <pv-icon name="consume" size="small" />{{
-                          row.item.product.quickConsumeAmount
-                        }}
-                      </button>
-                      <button
-                        type="button"
-                        pvButton="outlined"
-                        class="row-action"
-                        [disabled]="!actions.openAvailability(row.item).enabled"
-                        [attr.aria-label]="quickLabel(row.item, 'open')"
-                        [attr.title]="quickLabel(row.item, 'open')"
-                        (click)="actions.openOne(row.item)"
-                      >
-                        <pv-icon name="open" size="small" />
-                      </button>
-                      <button
-                        type="button"
-                        pvButton="outlined"
-                        class="row-action row-action--icon"
-                        [attr.aria-label]="'More actions for ' + row.item.product.name"
-                        (click)="openActions(row.item, $event)"
-                      >
-                        <pv-icon name="more" size="small" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
+                @if (actions.failed().get(row.item.productId); as failed) {
+                  <tr>
+                    <td colspan="7" class="failed-cell">
+                      <pv-failed-booking
+                        [name]="row.item.product.name"
+                        [label]="failed.request.label"
+                        (retry)="actions.retry(row.item, failed)"
+                        (discard)="actions.discard(failed)"
+                      />
+                    </td>
+                  </tr>
+                } @else {
+                  <tr>
+                    <th scope="row">
+                      <a class="product" [routerLink]="['/stock', row.item.productId]">
+                        <span class="product__tile"><pv-icon name="stock" size="small" /></span>
+                        <span class="product__text">
+                          <span class="product__name">{{ row.item.product.name }}</span>
+                          <span class="product__group">{{ groupName(row.item) }}</span>
+                        </span>
+                      </a>
+                    </th>
+                    <td class="pv-table__numeric amount">{{ amount(row.item) }}</td>
+                    <td>{{ location(row.item) }}</td>
+                    <td class="numeric">{{ due(row.item) }}</td>
+                    <td>
+                      @if (chipStatus(row); as status) {
+                        <pv-status-chip [status]="status" />
+                      }
+                    </td>
+                    <td class="pv-table__numeric">{{ money(row.item) }}</td>
+                    <td>
+                      <div class="row-actions">
+                        <button
+                          type="button"
+                          pvButton="outlined"
+                          class="row-action"
+                          [disabled]="!actions.consumeAvailability(row.item).enabled"
+                          [attr.aria-label]="quickLabel(row.item, 'consume')"
+                          [attr.title]="quickLabel(row.item, 'consume')"
+                          (click)="actions.consumeOne(row.item)"
+                        >
+                          <pv-icon name="consume" size="small" />{{
+                            row.item.product.quickConsumeAmount
+                          }}
+                        </button>
+                        <button
+                          type="button"
+                          pvButton="outlined"
+                          class="row-action"
+                          [disabled]="!actions.openAvailability(row.item).enabled"
+                          [attr.aria-label]="quickLabel(row.item, 'open')"
+                          [attr.title]="quickLabel(row.item, 'open')"
+                          (click)="actions.openOne(row.item)"
+                        >
+                          <pv-icon name="open" size="small" />
+                        </button>
+                        <button
+                          type="button"
+                          pvButton="outlined"
+                          class="row-action row-action--icon"
+                          [attr.aria-label]="'More actions for ' + row.item.product.name"
+                          (click)="openActions(row.item, $event)"
+                        >
+                          <pv-icon name="more" size="small" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
               }
             </tbody>
           </table>

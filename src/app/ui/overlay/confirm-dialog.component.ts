@@ -6,6 +6,8 @@ export interface ConfirmOptions {
   readonly title: string;
   readonly body: string;
   readonly confirmLabel: string;
+  // False for a confirmation that is not destructive; it then uses the primary colour.
+  readonly destructive?: boolean;
 }
 
 @Component({
@@ -15,7 +17,12 @@ export interface ConfirmOptions {
     <p class="confirm__body">{{ options.body }}</p>
     <div class="confirm__actions">
       <button type="button" pvButton="outlined" (click)="handle.close(false)">Cancel</button>
-      <button type="button" pvButton class="confirm__destructive" (click)="handle.close(true)">
+      <button
+        type="button"
+        pvButton
+        [class.confirm__destructive]="options.destructive !== false"
+        (click)="handle.close(true)"
+      >
         {{ options.confirmLabel }}
       </button>
     </div>`,

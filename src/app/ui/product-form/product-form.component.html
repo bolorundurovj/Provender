@@ -237,5 +237,17 @@
         <pv-icon name="plus" size="small" />Scan or enter a barcode
       </button>
     }
+    @if (duplicate(); as owner) {
+      <div class="pf__duplicate" role="alert">
+        <b class="pf__duplicate-title">This barcode belongs to {{ owner.productName }}</b>
+        <span class="pf__hint">{{ duplicateText() }}</span>
+        <div class="pf__duplicate-actions">
+          <button type="button" pvButton (click)="openOwner()">Open {{ owner.productName }}</button>
+          <button type="button" pvButton="outlined" (click)="moveBarcode()">
+            Move the barcode to this product
+          </button>
+        </div>
+      </div>
+    }
   </div>
 </ng-template>

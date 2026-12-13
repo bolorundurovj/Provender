@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { expectNoSeriousA11yViolations } from '../../../testing/axe';
 import add from '../../../../test/fixtures/grocy/4.7.1/booking-add.json';
 import systemConfig from '../../../../test/fixtures/grocy/4.7.1/system-config.json';
@@ -327,5 +328,81 @@ describe('Product form', () => {
     click(byText(top(), 'Cancel'));
     await settle();
     expect(byText(form(), 'Cellar')?.getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('Product form duplicate barcodes', () => {
+  const owned = (): RoutedHttpPort =>
+    productRoutes().route(/GET .*objects\/product_barcodes\?/, () =>
+      json([
+        {
+          id: 12,
+          product_id: 3,
+          barcode: '555',
+          qu_id: null,
+          amount: null,
+          shopping_location_id: null,
+          note: null,
+        },
+      ]),
+    );
+
+  async function enterBarcode(code: string): Promise<void> {
+    const barcode = form()?.querySelectorAll<HTMLInputElement>('pv-text-field input')[1];
+    type(barcode, code);
+    barcode?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle();
+  }
+
+  it('warns that the barcode belongs to another product and moves it on request', async () => {
+    const { dialogs, http } = setup('web', owned());
+    void dialogs.create();
+    await settle();
+    type(nameInput(), 'Fage Total 0%');
+    await settle();
+    await enterBarcode('555');
+    const card = form()?.querySelector('.pf__duplicate');
+    expect(card?.querySelector('b')?.textContent).toBe('This barcode belongs to Greek yoghurt');
+    expect(card?.textContent).toContain(
+      'You are creating “Fage Total 0%”. In Grocy a barcode can belong to only one product.',
+    );
+    expect(form()?.querySelector('.pf__code')).toBeNull();
+    click(byText(form(), 'Move the barcode to this product'));
+    await settle();
+    expect(form()?.querySelector('.pf__duplicate')).toBeNull();
+    expect(form()?.querySelector('.pf__barcode')?.textContent).toContain(
+      'Moved from Greek yoghurt',
+    );
+    click(byText(form(), 'Save and purchase 1 Piece'));
+    await settle();
+    expect(body(calls(http, /PUT .*product_barcodes\/12$/)[0])).toEqual({ product_id: 7 });
+    expect(calls(http, /POST .*product_barcodes$/)).toHaveLength(0);
+  });
+
+  it('does not save while the choice is open and opens the existing product', async () => {
+    const { dialogs, http } = setup('web', owned());
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const saved = dialogs.create();
+    await settle();
+    type(nameInput(), 'Fage');
+    await settle();
+    await enterBarcode('555');
+    click(byText(form(), 'Save and purchase 1 Piece'));
+    await settle();
+    expect(calls(http, /POST .*objects\/products$/)).toHaveLength(0);
+    click(byText(form(), 'Open Greek yoghurt'));
+    await settle();
+    expect(await saved).toBeNull();
+    expect(navigate).toHaveBeenCalledWith(['/stock', 3]);
+  });
+
+  it('holds back a scanned barcode that belongs to another product', async () => {
+    const { dialogs } = setup('android', owned());
+    void dialogs.create(null, { barcodes: ['555'] });
+    await settle();
+    expect(form()?.querySelector('.pf__duplicate')?.textContent).toContain(
+      'You are creating a new product.',
+    );
+    expect(form()?.querySelector('.pf__code')).toBeNull();
   });
 });

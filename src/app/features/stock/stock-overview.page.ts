@@ -23,6 +23,7 @@ import { UI_PLATFORM } from '../../platform/platform';
 import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { ChipComponent } from '../../ui/chip/chip.component';
+import { FailedBookingComponent } from '../../ui/failed-booking/failed-booking.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { StatusChipComponent, type StatusKind } from '../../ui/status-chip/status-chip.component';
 import { AndroidStockComponent } from './android-stock.component';
@@ -31,6 +32,7 @@ import { DEFAULT_SORT, type SortColumn, nextSort, sortRows, statusChips } from '
 @Component({
   selector: 'pv-stock-overview-page',
   imports: [
+    FailedBookingComponent,
     AndroidStockComponent,
     ButtonComponent,
     ChipComponent,

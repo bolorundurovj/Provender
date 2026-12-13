@@ -70,36 +70,45 @@
       <h2 class="group">{{ group.name }}</h2>
     }
     @for (row of group.rows; track row.item.productId) {
-      <div class="row">
-        <a class="row__main" [routerLink]="['/stock', row.item.productId]">
-          <span class="row__tile"><pv-icon name="stock" /></span>
-          <span class="row__text">
-            <span class="row__name">{{ row.item.product.name }}</span>
-            <span class="row__meta">{{ amount(row.item) }} · {{ location(row.item) }}</span>
-            @if (chipStatus(row); as status) {
-              <pv-status-chip class="row__chip" [status]="status" [detail]="chipDetail(row)" />
-            }
-          </span>
-        </a>
-        <button
-          type="button"
-          class="row__icon"
-          [disabled]="!actions.consumeAvailability(row.item).enabled"
-          [attr.aria-label]="quickLabel(row.item)"
-          [title]="quickLabel(row.item)"
-          (click)="actions.consumeOne(row.item)"
-        >
-          <pv-icon name="consume" />
-        </button>
-        <button
-          type="button"
-          class="row__icon"
-          [attr.aria-label]="'More actions for ' + row.item.product.name"
-          (click)="openActions(row.item, $event)"
-        >
-          <pv-icon name="more" />
-        </button>
-      </div>
+      @if (actions.failed().get(row.item.productId); as failed) {
+        <pv-failed-booking
+          [name]="row.item.product.name"
+          [label]="failed.request.label"
+          (retry)="actions.retry(row.item, failed)"
+          (discard)="actions.discard(failed)"
+        />
+      } @else {
+        <div class="row">
+          <a class="row__main" [routerLink]="['/stock', row.item.productId]">
+            <span class="row__tile"><pv-icon name="stock" /></span>
+            <span class="row__text">
+              <span class="row__name">{{ row.item.product.name }}</span>
+              <span class="row__meta">{{ amount(row.item) }} · {{ location(row.item) }}</span>
+              @if (chipStatus(row); as status) {
+                <pv-status-chip class="row__chip" [status]="status" [detail]="chipDetail(row)" />
+              }
+            </span>
+          </a>
+          <button
+            type="button"
+            class="row__icon"
+            [disabled]="!actions.consumeAvailability(row.item).enabled"
+            [attr.aria-label]="quickLabel(row.item)"
+            [title]="quickLabel(row.item)"
+            (click)="actions.consumeOne(row.item)"
+          >
+            <pv-icon name="consume" />
+          </button>
+          <button
+            type="button"
+            class="row__icon"
+            [attr.aria-label]="'More actions for ' + row.item.product.name"
+            (click)="openActions(row.item, $event)"
+          >
+            <pv-icon name="more" />
+          </button>
+        </div>
+      }
     }
   }
 

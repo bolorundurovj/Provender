@@ -150,6 +150,22 @@
   font-variant-numeric: var(--pv-font-numeric);
 }
 
+.pf__duplicate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-2);
+  padding: calc(var(--pv-space-3) + 2px);
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-medium);
+  background: var(--pv-color-surface-container-lowest);
+}
+
+.pf__duplicate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pv-space-2);
+}
+
 .pf__more {
   padding: var(--pv-space-3) 0;
   border-top: 1px solid var(--pv-color-outline-variant);

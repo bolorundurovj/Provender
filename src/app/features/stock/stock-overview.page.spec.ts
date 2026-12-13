@@ -7,6 +7,11 @@ import unitsFixture from '../../../../test/fixtures/grocy/4.7.1/objects-quantity
 import stockFixture from '../../../../test/fixtures/grocy/4.7.1/stock.json';
 import volatileFixture from '../../../../test/fixtures/grocy/4.7.1/stock-volatile.json';
 import dueSoon from '../../../../test/fixtures/grocy/4.7.1/user-setting-due-soon-days.json';
+import detailsFixture from '../../../../test/fixtures/grocy/4.7.1/stock-product-details.json';
+import stockLogFixture from '../../../../test/fixtures/grocy/4.7.1/stock-log-query.json';
+import restrictedFixture from '../../../../test/fixtures/grocy/4.7.1/restricted-consume.json';
+import { bookingCommand } from '../../api/grocy/bookings';
+import { TransactionCoordinator } from '../../core/transactions/transaction-coordinator';
 import { expectNoSeriousA11yViolations } from '../../../testing/axe';
 import { renderPageActions } from '../../../testing/page-actions';
 import { FakeHttpPort, recordedOutcome } from '../../../testing/fixtures';
@@ -179,6 +184,34 @@ describe('StockOverviewPage', () => {
     button?.click();
     expect(create).toHaveBeenCalledWith(button);
     actions.destroy();
+  });
+
+  it('shows a refused consume in place of the row with Retry and Discard (S3)', async () => {
+    const port = TestBed.inject(HTTP_PORT);
+    if (!(port instanceof FakeHttpPort)) throw new Error('expected the fake port');
+    port.respond(
+      recordedOutcome(detailsFixture),
+      recordedOutcome(stockLogFixture),
+      recordedOutcome(restrictedFixture),
+    );
+    await TestBed.inject(TransactionCoordinator).book({
+      command: bookingCommand('consume', 1, { amount: 1 }),
+      label: 'Consume 1',
+    });
+    await settle();
+    const row = element.querySelector<HTMLElement>('pv-failed-booking');
+    expect(row?.textContent).toContain('Milk');
+    expect(row?.textContent).toContain('“Consume 1” was not saved');
+    const quick = TestBed.inject(QuickActions);
+    const retry = vi.spyOn(quick, 'retry').mockResolvedValue();
+    const discard = vi.spyOn(quick, 'discard');
+    const buttons = [...(row?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+    buttons[0]?.click();
+    buttons[1]?.click();
+    expect(retry.mock.calls[0]?.[0].productId).toBe(1);
+    expect(retry.mock.calls[0]?.[1].request.label).toBe('Consume 1');
+    expect(discard).toHaveBeenCalledTimes(1);
+    await expectNoSeriousA11yViolations(row ?? element);
   });
 
   it('has no serious accessibility violations', async () => {
