@@ -16,6 +16,7 @@ import { NavDrawerComponent } from './nav-drawer.component';
 import { type UserMenuChoice, UserMenuComponent } from './user-menu.component';
 import { WebNavComponent } from './web-nav.component';
 import { SearchPalette } from '../../ui/search/search-palette';
+import { ConnectionNoticeComponent } from '../../ui/connection/connection-notice.component';
 
 const MENU_ROUTES: Readonly<Record<Exclude<UserMenuChoice, 'sign-out'>, string>> = {
   account: '/account',
@@ -26,6 +27,7 @@ const MENU_ROUTES: Readonly<Record<Exclude<UserMenuChoice, 'sign-out'>, string>>
 @Component({
   selector: 'pv-web-shell',
   imports: [
+    ConnectionNoticeComponent,
     NgTemplateOutlet,
     IconComponent,
     LogoComponent,

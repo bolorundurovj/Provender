@@ -30,7 +30,10 @@
     </header>
   }
 
-  <main id="main-content" class="main" tabindex="-1"><ng-content /></main>
+  <main id="main-content" class="main" tabindex="-1">
+    <pv-connection-notice class="connection" />
+    <ng-content />
+  </main>
 
   @if (showFab()) {
     <a class="fab" routerLink="/scan">

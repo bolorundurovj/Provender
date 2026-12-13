@@ -19,6 +19,7 @@ import { OverlayService } from '../../ui/overlay/overlay.service';
 import { ANDROID_MORE, ANDROID_TABS, FAB_PATHS } from '../navigation';
 import { type NavBadge } from '../web/web-nav.component';
 import { ShellStore } from '../shell.store';
+import { ConnectionNoticeComponent } from '../../ui/connection/connection-notice.component';
 
 const TAB_PATHS = new Set(ANDROID_TABS.map((tab) => tab.path));
 const NO_BACK_PATHS = new Set([...TAB_PATHS, CONNECT_PATH]);
@@ -30,7 +31,8 @@ function pathOf(url: string): string {
 
 @Component({
   selector: 'pv-android-shell',
-  imports: [NgTemplateOutlet, IconComponent, RouterLink],
+  imports: [
+    ConnectionNoticeComponent,NgTemplateOutlet, IconComponent, RouterLink],
   templateUrl: './android-shell.component.html',
   styleUrl: './android-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -17,6 +17,7 @@ import { CLOCK } from '../clock/clock';
 import { CONNECTION_SOURCE } from '../connection/connection-config';
 import { TransactionCoordinator } from '../transactions/transaction-coordinator';
 import { FOCUS_REFRESH_AFTER_MS, StockStore } from './stock.store';
+import { STOCK_CACHE_KEY } from './stock-cache';
 
 const json = (body: unknown): HttpOutcome => ({
   kind: 'response',
@@ -139,6 +140,8 @@ describe('StockStore', () => {
     await store.refresh();
     expect(store.items()).toHaveLength(5);
     expect(store.groupedRows().map((group) => group.name)).toEqual(['Other products']);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(localStorage.getItem(STOCK_CACHE_KEY)).toBeNull();
   });
 
   it('updates the booked product and counts after a coordinator booking without a full reload', async () => {
@@ -230,5 +233,33 @@ describe('StockStore', () => {
     expect(offline.currency()).toBe('USD');
     expect(offline.stale()).toBe(true);
     expect(offline.lastUpdated()?.toISOString()).toBe(snapshot.savedAt);
+  });
+
+  it('keeps loaded stock on this device and shows it after a restart until a load arrives', async () => {
+    http.respond(...fullLoad());
+    await store.refresh();
+    await vi.waitFor(() => {
+      expect(localStorage.getItem(STOCK_CACHE_KEY)).not.toBeNull();
+    });
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: HTTP_PORT, useValue: new FakeHttpPort() },
+        { provide: CLOCK, useValue: () => now },
+        {
+          provide: CONNECTION_SOURCE,
+          useValue: {
+            current: () =>
+              Promise.resolve({ grocy: { baseUrl: '', apiKey: 'key' }, barcodeBuddy: null }),
+          },
+        },
+      ],
+    });
+    const restarted = TestBed.inject(StockStore);
+    await vi.waitFor(() => {
+      expect(restarted.items()).toHaveLength(5);
+    });
+    expect(restarted.stale()).toBe(true);
+    expect(restarted.lastUpdated()).toEqual(now);
   });
 });

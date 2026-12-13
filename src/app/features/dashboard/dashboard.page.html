@@ -120,6 +120,7 @@
                   pvButton="text"
                   class="panel__link"
                   [attr.aria-label]="'Undo ' + entry.title"
+                  [disabled]="!online()"
                   (click)="dashboard.undo(entry)"
                 >
                   Undo

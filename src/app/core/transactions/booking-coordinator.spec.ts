@@ -91,6 +91,37 @@ describe('BookingCoordinator', () => {
     expect(await coordinator.retry(999)).toBeNull();
   });
 
+  it('marks a booking slow after 8 seconds and cancels it, then checks the stock log', async () => {
+    vi.useFakeTimers();
+    let release: (outcome: HttpOutcome) => void = () => undefined;
+    http.respond(
+      detailsWith(2),
+      baselineLog,
+      new Promise<HttpOutcome>((resolve) => {
+        release = resolve;
+      }),
+      baselineLog,
+    );
+    const pending = coordinator.book(consume());
+    await vi.advanceTimersByTimeAsync(0);
+    expect(coordinator.slow()).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(8_000);
+    expect(coordinator.slow().map((booking) => booking.request.label)).toEqual([
+      'Consume 1 Pot of Greek yoghurt',
+    ]);
+    const signal = http.requests[2]?.signal;
+    signal?.addEventListener('abort', () => {
+      release({ kind: 'cancelled' });
+    });
+    coordinator.cancel(coordinator.slow()[0]?.id ?? 0);
+    expect(signal?.aborted).toBe(true);
+    const outcome = await pending;
+    expect(['failed', 'uncertain']).toContain(outcome.status);
+    expect(coordinator.slow()).toHaveLength(0);
+    coordinator.cancel(999);
+    vi.useRealTimers();
+  });
+
   it('books once when the same action is submitted twice while in flight', async () => {
     let release: (outcome: HttpOutcome) => void = () => undefined;
     http.respond(

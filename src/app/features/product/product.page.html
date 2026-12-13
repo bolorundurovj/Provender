@@ -242,6 +242,7 @@
                 pvButton="text"
                 class="line__undo"
                 [attr.aria-label]="'Undo ' + entry.title"
+                [disabled]="!list.available"
                 (click)="store.undo(entry)"
               >
                 Undo

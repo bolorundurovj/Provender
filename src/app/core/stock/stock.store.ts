@@ -25,6 +25,7 @@ import {
   statusCounts,
   stockRows,
 } from './stock-selectors';
+import { StockCache } from './stock-cache';
 
 export const FOCUS_REFRESH_AFTER_MS = 30_000;
 
@@ -43,6 +44,7 @@ export interface StockSnapshot {
 export class StockStore {
   private readonly api = inject(Api);
   private readonly now = inject(CLOCK);
+  private readonly cache = inject(StockCache);
   private readonly itemsState = signal<readonly StockItem[]>([]);
   private readonly volatileState = signal<VolatileStock | null>(null);
   private readonly detailsState = signal<ReadonlyMap<number, ProductDetails>>(new Map());
@@ -92,6 +94,7 @@ export class StockStore {
   readonly groupedRows = computed(() => groupRows(this.filteredRows(), this.groupNames()));
 
   constructor() {
+    void this.restoreCached();
     const stop = inject(TransactionCoordinator).onChange((change) => {
       void this.refreshProduct(change.productId);
     });
@@ -209,8 +212,21 @@ export class StockStore {
       this.errorState.set(null);
       this.fromSnapshotState.set(false);
       this.lastUpdatedState.set(this.now());
+      // Only a complete load is kept: a cached overview without names would read wrongly later.
+      const snapshot = this.snapshot();
+      if (snapshot && groups.ok && places.ok && units.ok) {
+        void this.cache.write(snapshot);
+      }
     } finally {
       this.loadingState.set(false);
+    }
+  }
+
+  // Shows the stock last loaded on this device until a fresh load arrives (R-CON-4).
+  private async restoreCached(): Promise<void> {
+    const snapshot = await this.cache.read();
+    if (snapshot && this.lastUpdatedState() === null) {
+      this.restore(snapshot);
     }
   }
 

@@ -5,6 +5,7 @@ import { ChipComponent } from '../../ui/chip/chip.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { JOURNAL_ICONS } from '../../ui/journal/journal-icons';
 import { JOURNAL_FILTERS, JournalStore } from './journal.store';
+import { Connectivity } from '../../core/connectivity/connectivity.service';
 
 // Web board w-journal (table: Booking, When and who, Undo) and Android board a-journal (list).
 @Component({
@@ -16,6 +17,7 @@ import { JOURNAL_FILTERS, JournalStore } from './journal.store';
   providers: [JournalStore],
 })
 export class JournalPage {
+  protected readonly online = inject(Connectivity).online;
   protected readonly journal = inject(JournalStore);
   protected readonly android = inject(UI_PLATFORM) === 'android';
   protected readonly filters = JOURNAL_FILTERS;

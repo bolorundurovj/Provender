@@ -34,7 +34,7 @@
             <button
               type="button"
               class="row__undo"
-              [disabled]="journal.undoing() !== null"
+              [disabled]="journal.undoing() !== null || !online()"
               [attr.aria-label]="'Undo ' + entry.title"
               (click)="journal.undo(entry)"
             >
@@ -71,7 +71,7 @@
                     type="button"
                     pvButton="outlined"
                     class="table__undo-button"
-                    [disabled]="journal.undoing() !== null"
+                    [disabled]="journal.undoing() !== null || !online()"
                     [attr.aria-label]="'Undo ' + entry.title"
                     (click)="journal.undo(entry)"
                   >

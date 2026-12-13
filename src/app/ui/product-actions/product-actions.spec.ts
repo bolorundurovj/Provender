@@ -3,6 +3,7 @@ import { expectNoSeriousA11yViolations } from '../../../testing/axe';
 import { type ProductActionsModel } from '../../core/stock/product-actions';
 import { UI_PLATFORM, type UiPlatform } from '../../platform/platform';
 import { OverlayService } from '../overlay/overlay.service';
+import { Connectivity } from '../../core/connectivity/connectivity.service';
 import { ProductFormDialogs } from '../product-form/product-form-dialogs.service';
 import { TransactionDialogs } from '../transaction/transaction-dialogs.service';
 import { ProductActionsSheet } from './product-actions-sheet';
@@ -41,6 +42,7 @@ function open(platform: UiPlatform, run: () => void = vi.fn()): void {
         useValue: { purchase: purchaseDialog, consume: consumeDialog },
       },
       { provide: ProductFormDialogs, useValue: { edit: editDialog } },
+      { provide: Connectivity, useValue: { online: () => true } },
     ],
   });
   TestBed.inject(ProductActionsSheet).open(model(run));

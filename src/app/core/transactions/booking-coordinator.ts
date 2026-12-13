@@ -1,5 +1,5 @@
 import { computed, signal } from '@angular/core';
-import { type ApiRequester } from '../../api/core/api-client';
+import { type ApiRequester, SLOW_REQUEST_MS } from '../../api/core/api-client';
 import { type ApiError, type ApiErrorKind } from '../../api/core/api-error';
 import {
   type BookingAction,
@@ -60,12 +60,20 @@ function keyOf(command: BookingCommand): string {
 export class BookingCoordinator {
   private readonly trackedState = signal<readonly TrackedBooking[]>([]);
   private readonly inFlight = new Set<string>();
+  private readonly slowState = signal<ReadonlySet<number>>(new Set());
+  private readonly controllers = new Map<number, AbortController>();
   private readonly listeners = new Set<(change: BookingChange) => void>();
   private nextId = 0;
 
   readonly bookings = this.trackedState.asReadonly();
   readonly pending = computed(() =>
     this.trackedState().filter((booking) => booking.state.status === 'pending'),
+  );
+  // Bookings Grocy has not answered for 8 seconds; they can still be cancelled (States S2).
+  readonly slow = computed(() =>
+    this.trackedState().filter(
+      (booking) => booking.state.status === 'pending' && this.slowState().has(booking.id),
+    ),
   );
   readonly needsAttention = computed(() =>
     this.trackedState().filter((booking) =>
@@ -95,16 +103,33 @@ export class BookingCoordinator {
     this.nextId += 1;
     const id = this.nextId;
     this.trackedState.update((list) => [...list, { id, request, state: { status: 'pending' } }]);
+    const controller = new AbortController();
+    this.controllers.set(id, controller);
+    const slowTimer = setTimeout(() => {
+      this.slowState.update((ids) => new Set(ids).add(id));
+    }, SLOW_REQUEST_MS);
     try {
-      const state = await this.execute(request);
+      const state = await this.execute(request, controller.signal);
       this.setState(id, state);
       if (state.status === 'saved') {
         this.emit({ productId: request.command.productId, action: request.command.action });
       }
       return state;
     } finally {
+      clearTimeout(slowTimer);
       this.inFlight.delete(key);
+      this.controllers.delete(id);
+      this.slowState.update((ids) => {
+        const next = new Set(ids);
+        next.delete(id);
+        return next;
+      });
     }
+  }
+
+  // Stops waiting for a booking; whether Grocy recorded it is then checked in the stock log.
+  cancel(bookingId: number): void {
+    this.controllers.get(bookingId)?.abort();
   }
 
   async undo(bookingId: number): Promise<UndoOutcome> {
@@ -163,11 +188,17 @@ export class BookingCoordinator {
     );
   }
 
-  private async execute(request: BookingRequest): Promise<BookingState> {
-    const { command } = request;
+  private async execute(request: BookingRequest, abort: AbortSignal): Promise<BookingState> {
+    const command = {
+      ...request.command,
+      request: { ...request.command.request, signal: abort },
+    };
     const [details, baseline] = await Promise.all([
-      this.api.request(getProductDetails(command.productId)),
-      this.api.request(getStockLog({ productId: command.productId, limit: 1 })),
+      this.api.request({ ...getProductDetails(command.productId), signal: abort }),
+      this.api.request({
+        ...getStockLog({ productId: command.productId, limit: 1 }),
+        signal: abort,
+      }),
     ]);
     if (!details.ok) {
       return {

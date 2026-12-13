@@ -1,0 +1,58 @@
+@if (notice(); as notice) {
+  @switch (notice.kind) {
+    @case ('unauthorized') {
+      <div class="card card--error" role="alert">
+        <b>Grocy rejected the API key</b>
+        <span class="card__text">
+          The server responded with 401. The key may have been deleted. Create a new key in Grocy
+          under Settings › Manage API keys.
+        </span>
+        <button type="button" pvButton="outlined" class="card__key" (click)="enterKey()">
+          Enter a new key
+        </button>
+      </div>
+    }
+    @case ('unreachable') {
+      @if (notice.kind === 'unreachable') {
+        <div class="card" role="alert">
+          <b>Can't reach {{ notice.host }}</b>
+          <span class="card__text">
+            Check that this device is on your home network or VPN.
+            @if (notice.cached) {
+              The last loaded stock overview is still available to read.
+            }
+          </span>
+          <div class="card__actions">
+            <button type="button" pvButton (click)="connection.retry()">Retry</button>
+            @if (notice.cached) {
+              <button type="button" pvButton="outlined" (click)="connection.viewOffline()">
+                View offline
+              </button>
+            }
+          </div>
+        </div>
+      }
+    }
+    @case ('offline') {
+      @if (notice.kind === 'offline') {
+        <div class="banner" role="status">
+          @if (notice.since; as since) {
+            Offline. Showing stock as of {{ since }}. Bookings are disabled until the connection
+            returns.
+          } @else {
+            Offline. Bookings are disabled until the connection returns.
+          }
+        </div>
+      }
+    }
+  }
+}
+@if (slow().length > 0) {
+  <div class="card card--row" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    <span class="card__text card__grow">
+      Grocy has not responded for 8 seconds. The booking is still being sent.
+    </span>
+    <button type="button" pvButton="text" (click)="cancelSlow()">Cancel</button>
+  </div>
+}

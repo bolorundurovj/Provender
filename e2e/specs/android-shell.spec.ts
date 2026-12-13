@@ -10,6 +10,8 @@ const fixture = (name: string): unknown =>
   ).response.body;
 
 async function connectAndroid(page: Page): Promise<void> {
+  // Grocy is not part of these tests: other calls get an empty answer, not a network error.
+  await page.route('**/api/**', (route) => route.fulfill({ json: [] }));
   await page.route('**/api/system/info', (route) =>
     route.fulfill({ json: fixture('system-info') }),
   );

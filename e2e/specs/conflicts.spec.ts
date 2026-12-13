@@ -13,6 +13,7 @@ test.describe('booking conflict (S3)', () => {
   test.beforeEach(async ({ page }) => {
     await open(page, 'web', '/stock/3');
     await expect(page.getByRole('heading', { level: 1, name: 'Greek yoghurt' })).toBeVisible();
+    await expect(page.getByText('$1.50 at Supermarket')).toBeVisible();
     const details = fixture('stock-product-details') as Record<string, unknown>;
     await page.route('**/api/stock/products/3', (route) =>
       route.fulfill({ json: { ...details, stock_amount: 4 } }),
@@ -31,6 +32,8 @@ test.describe('booking conflict (S3)', () => {
 
   test('matches the conflict baseline', { tag: '@visual' }, async ({ page }) => {
     await expect(page.getByRole('alertdialog')).toBeVisible();
+    await expect(page.locator('pv-snackbar')).toBeHidden({ timeout: 10_000 });
+    await page.mouse.move(0, 0);
     await page.evaluate(() => document.fonts.ready);
     await expect(page).toHaveScreenshot('conflict.png', { animations: 'disabled' });
   });

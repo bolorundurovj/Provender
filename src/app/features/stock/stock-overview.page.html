@@ -106,6 +106,7 @@
                       <pv-failed-booking
                         [name]="row.item.product.name"
                         [label]="failed.request.label"
+                        [busy]="!actions.consumeAvailability(row.item).enabled"
                         (retry)="actions.retry(row.item, failed)"
                         (discard)="actions.discard(failed)"
                       />

@@ -41,6 +41,40 @@ describe('Api', () => {
     expect(http.lastRequest.url).toBe('/api/system/info');
   });
 
+  it('tracks what the last Grocy answer says about the connection', async () => {
+    const api = TestBed.inject(Api);
+    const respond = (status: number) =>
+      http.respond({
+        kind: 'response',
+        response: { status, contentType: 'application/json', body: '{"error_message":"x"}' },
+      });
+    expect(api.health()).toBe('ok');
+    http.respond({ kind: 'network' });
+    await api.request(getSystemInfo());
+    expect(api.health()).toBe('unreachable');
+    http.respond({ kind: 'cancelled' });
+    await api.request(getSystemInfo());
+    expect(api.health()).toBe('unreachable');
+    respond(400);
+    await api.request(getSystemInfo());
+    expect(api.health()).toBe('ok');
+    respond(401);
+    await api.request(getSystemInfo());
+    expect(api.health()).toBe('unauthorized');
+    http.respond({ kind: 'timeout' });
+    await api.request(getSystemInfo());
+    expect(api.health()).toBe('unreachable');
+    respond(500);
+    await api.request(getSystemInfo());
+    expect(api.health()).toBe('ok');
+    respond(502);
+    await api.request(getSystemInfo());
+    expect(api.health()).toBe('unreachable');
+    http.respond(recordedOutcome(systemInfo));
+    await api.request(getSystemInfo());
+    expect(api.health()).toBe('ok');
+  });
+
   it('exposes the number of slow requests as a signal', async () => {
     vi.useFakeTimers();
     let finish: (outcome: HttpOutcome) => void = () => undefined;

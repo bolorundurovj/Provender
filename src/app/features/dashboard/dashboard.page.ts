@@ -23,6 +23,7 @@ import { AndroidDashboardComponent } from './android-dashboard.component';
 import { DashboardStore } from './dashboard.store';
 import { openStatusPanel } from './status-panel.component';
 import { OverlayService } from '../../ui/overlay/overlay.service';
+import { Connectivity } from '../../core/connectivity/connectivity.service';
 
 const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
   expired: 'warn',
@@ -46,6 +47,7 @@ const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
   providers: [DashboardStore],
 })
 export class DashboardPage {
+  protected readonly online = inject(Connectivity).online;
   protected readonly dashboard = inject(DashboardStore);
   protected readonly actions = inject(QuickActions);
   protected readonly icons = CARD_ICONS;

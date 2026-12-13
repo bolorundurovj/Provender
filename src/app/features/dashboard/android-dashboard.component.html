@@ -54,6 +54,7 @@
             type="button"
             class="journal__undo"
             [attr.aria-label]="'Undo ' + entry.title"
+            [disabled]="!online()"
             (click)="dashboard.undo(entry)"
           >
             Undo

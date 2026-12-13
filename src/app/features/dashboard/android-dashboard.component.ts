@@ -8,6 +8,7 @@ import { type IconName } from '../../ui/icon/icons';
 import { type StatusKind } from '../../ui/status-chip/status-chip.component';
 import { DashboardStore } from './dashboard.store';
 import { openStatusPanel } from './status-panel.component';
+import { Connectivity } from '../../core/connectivity/connectivity.service';
 
 const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
   expired: 'warn',
@@ -24,6 +25,7 @@ const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AndroidDashboardComponent {
+  protected readonly online = inject(Connectivity).online;
   protected readonly dashboard = inject(DashboardStore);
   protected readonly cardIcons = CARD_ICONS;
   protected readonly journalIcons = JOURNAL_ICONS;
