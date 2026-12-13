@@ -225,6 +225,18 @@ export class ShoppingListStore {
     return true;
   }
 
+  async clearList(): Promise<boolean> {
+    const listId = this.activeListId;
+    if (listId === null) return false;
+    const result = await this.api.request(clearShoppingList(listId));
+    if (!result.ok) {
+      this.errorState.set(result.error);
+      return false;
+    }
+    await this.refresh();
+    return true;
+  }
+
   async createList(name: string): Promise<boolean> {
     const result = await this.api.request(createObject(shoppingLists, { name: name.trim() }));
     if (!result.ok) {

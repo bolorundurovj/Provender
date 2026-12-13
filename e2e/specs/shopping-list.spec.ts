@@ -49,13 +49,32 @@ test.describe('shopping list', () => {
   test('shows grouped products and list actions', async ({ page }) => {
     await openShoppingList(page, 'web');
     await expect(page.getByText('Butter')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Add missing products' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Add products below min. stock amount' }),
+    ).toBeVisible();
     await expectNoSeriousA11yViolations(page);
   });
 
   test('matches the w-shop screen', { tag: '@visual' }, async ({ page }) => {
     await openShoppingList(page, 'web');
     await expect(page).toHaveScreenshot('shopping-list.png', { animations: 'disabled' });
+  });
+
+  test('matches the new shopping list dialog', { tag: '@visual' }, async ({ page }) => {
+    await openShoppingList(page, 'web');
+    await page.getByRole('button', { name: 'New list' }).click();
+    await expect(page.getByRole('dialog', { name: 'New shopping list' })).toBeVisible();
+    await expect(page).toHaveScreenshot('new-shopping-list.png', { animations: 'disabled' });
+  });
+
+  test('shows the designed new-list dialog and passes accessibility', async ({ page }) => {
+    await openShoppingList(page, 'web');
+    await page.getByRole('button', { name: 'New list' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New shopping list' });
+    await expect(dialog).toContainText('Items can then be added to it.');
+    await expect(dialog.getByLabel('Name')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
   });
 
   test('matches the a-shop screen', { tag: '@visual' }, async ({ page }) => {
@@ -85,7 +104,7 @@ test.describe('shopping list', () => {
 
   test('offers to add done products to stock and keeps done notes removable', async ({ page }) => {
     await openShoppingList(page, 'web', true);
-    await expect(page.getByRole('button', { name: 'Add done items to stock' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add all done items to stock' })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Done/ })).toBeVisible();
   });
 

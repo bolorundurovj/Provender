@@ -15,19 +15,6 @@
       }
     </header>
 
-    @if (creatingList()) {
-      <form class="shopping__new-list" (submit)="createList(); $event.preventDefault()">
-        <label for="shopping-list-name">List name</label>
-        <input
-          id="shopping-list-name"
-          type="text"
-          [value]="listName()"
-          (input)="setListName($event)"
-        />
-        <button type="submit" pvButton [disabled]="listName().trim() === ''">Create list</button>
-      </form>
-    }
-
     <form class="shopping__add" (submit)="submitQuery($event)">
       <label for="shopping-query" class="visually-hidden">Add a product or a note</label>
       <pv-icon name="plus" size="small" />
@@ -35,7 +22,7 @@
         id="shopping-query"
         type="search"
         autocomplete="off"
-        placeholder="Add a product or a note"
+        placeholder="Add a product or a note and press Enter"
         [value]="query()"
         (input)="setQuery($event)"
       />
@@ -133,14 +120,6 @@
         <section class="shopping__group shopping__done" aria-labelledby="done-heading">
           <div class="shopping__group-head">
             <h2 id="done-heading">Done · {{ store.doneItems().length }}</h2>
-            <div class="shopping__done-actions">
-              <button type="button" pvButton="text" (click)="store.clearDone()">Clear done</button>
-              @if (store.doneItems().some((item) => item.productId !== null)) {
-                <button type="button" pvButton (click)="purchaseAll()">
-                  Add done items to stock
-                </button>
-              }
-            </div>
           </div>
           @for (item of store.doneItems(); track item.id) {
             <div class="shopping-row shopping-row--done">
@@ -170,7 +149,7 @@
     <aside class="shopping__mobile-menu" aria-label="Shopping list actions">
       <div class="shopping__sidebar-head">
         <h2>Shopping lists</h2>
-        <button type="button" pvButton="text" (click)="creatingList.set(true)">New list</button>
+        <button type="button" pvButton="text" (click)="openNewList($event)">New list</button>
       </div>
       <ul class="shopping__list-picker">
         @for (list of store.lists(); track list.id) {
@@ -189,69 +168,70 @@
           </li>
         }
       </ul>
-      <div class="shopping__list-actions">
-        <button type="button" pvButton="text" (click)="store.addMissingProducts()">
-          Add missing products
-        </button>
-        <button type="button" pvButton="text" (click)="store.addOverdueProducts()">
-          Add overdue products
-        </button>
-        <button type="button" pvButton="text" (click)="store.clearDone()">Clear done items</button>
-        @if (store.lists().length > 1) {
-          <button type="button" pvButton="text" class="shopping__delete" (click)="deleteList()">
-            Delete list
-          </button>
-        }
-      </div>
+      <ng-container *ngTemplateOutlet="listActions" />
     </aside>
   }
 
   @if (!android) {
-    <aside class="shopping__sidebar" aria-label="Shopping list actions">
-      <div class="shopping__sidebar-head">
-        <h2>Shopping lists</h2>
-        <button type="button" pvButton="text" (click)="creatingList.set(!creatingList())">
-          New list
-        </button>
-      </div>
-      <ul class="shopping__list-picker">
-        @for (list of store.lists(); track list.id) {
-          <li>
-            <button
-              type="button"
-              [class.shopping__list-choice--selected]="store.currentListId() === list.id"
-              [attr.aria-current]="store.currentListId() === list.id ? 'page' : null"
-              (click)="store.openList(list.id)"
-            >
-              <span>{{ list.name }}</span>
-              <span class="shopping__count">{{
-                store.currentListId() === list.id ? store.items().length : ''
-              }}</span>
-            </button>
-          </li>
-        }
-      </ul>
-      <div class="shopping__list-actions">
-        <button type="button" pvButton="text" (click)="store.addMissingProducts()">
-          Add missing products
-        </button>
-        <button type="button" pvButton="text" (click)="store.addOverdueProducts()">
-          Add overdue products
-        </button>
-        <button
-          type="button"
-          pvButton="text"
-          [disabled]="store.doneItems().length === 0"
-          (click)="store.clearDone()"
-        >
-          Clear done items
-        </button>
-        @if (store.lists().length > 1) {
-          <button type="button" pvButton="text" class="shopping__delete" (click)="deleteList()">
-            Delete list
-          </button>
-        }
-      </div>
+    <aside class="shopping__sidebar" aria-label="Shopping list management">
+      <section class="shopping__side-card" aria-labelledby="shopping-lists-heading">
+        <div class="shopping__sidebar-head">
+          <h2 id="shopping-lists-heading">Shopping lists</h2>
+          <button type="button" pvButton="text" (click)="openNewList($event)">New list</button>
+        </div>
+        <ul class="shopping__list-picker">
+          @for (list of store.lists(); track list.id) {
+            <li>
+              <button
+                type="button"
+                [class.shopping__list-choice--selected]="store.currentListId() === list.id"
+                [attr.aria-current]="store.currentListId() === list.id ? 'page' : null"
+                (click)="store.openList(list.id)"
+              >
+                <span>{{ list.name }}</span>
+                <span class="shopping__count">{{
+                  store.currentListId() === list.id ? store.items().length : ''
+                }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+      <section class="shopping__side-card" aria-labelledby="shopping-actions-heading">
+        <h2 id="shopping-actions-heading" class="shopping__actions-title">Actions</h2>
+        <ng-container *ngTemplateOutlet="listActions" />
+      </section>
     </aside>
   }
 </div>
+
+<ng-template #listActions>
+  <div class="shopping__list-actions">
+    <button type="button" (click)="store.addMissingProducts()">
+      <pv-icon name="low" size="small" />
+      <span>Add products below min. stock amount</span>
+    </button>
+    <button type="button" (click)="store.addOverdueProducts()">
+      <pv-icon name="hist" size="small" />
+      <span>Add overdue and expired products</span>
+    </button>
+    <button type="button" [disabled]="store.doneItems().length === 0" (click)="purchaseAll()">
+      <pv-icon name="plus" size="small" />
+      <span>Add all done items to stock</span>
+    </button>
+    <button type="button" [disabled]="store.doneItems().length === 0" (click)="store.clearDone()">
+      <pv-icon name="check" size="small" />
+      <span>Clear done items</span>
+    </button>
+    <button type="button" (click)="store.clearList()">
+      <pv-icon name="trash" size="small" />
+      <span>Clear list</span>
+    </button>
+    @if (store.lists().length > 1) {
+      <button type="button" class="shopping__delete" (click)="deleteList()">
+        <pv-icon name="trash" size="small" />
+        <span>Delete list</span>
+      </button>
+    }
+  </div>
+</ng-template>

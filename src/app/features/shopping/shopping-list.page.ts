@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import type { OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { type ProductRecord } from '../../api/grocy/master-data';
@@ -11,12 +12,13 @@ import { OverlayService } from '../../ui/overlay/overlay.service';
 import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
 import { ChipComponent } from '../../ui/chip/chip.component';
 import { formatAmount } from '../../core/stock/format';
+import { NewShoppingListDialogComponent } from './new-shopping-list-dialog.component';
 import { ShoppingItemSheetComponent } from './shopping-item-sheet.component';
 import { type ShoppingListRow, ShoppingListStore } from './shopping-list.store';
 
 @Component({
   selector: 'pv-shopping-list-page',
-  imports: [ButtonComponent, ChipComponent, IconComponent],
+  imports: [ButtonComponent, ChipComponent, IconComponent, NgTemplateOutlet],
   templateUrl: './shopping-list.page.html',
   styleUrl: './shopping-list.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,8 +32,6 @@ export class ShoppingListPage implements OnDestroy {
   private readonly router = inject(Router);
   protected readonly android = inject(UI_PLATFORM) === 'android';
   protected readonly query = signal('');
-  protected readonly listName = signal('');
-  protected readonly creatingList = signal(false);
   protected readonly showListMenu = signal(false);
   protected readonly stockRows = this.stock.items;
   protected readonly suggestions = computed(() => {
@@ -63,10 +63,6 @@ export class ShoppingListPage implements OnDestroy {
 
   protected setQuery(event: Event): void {
     if (event.target instanceof HTMLInputElement) this.query.set(event.target.value);
-  }
-
-  protected setListName(event: Event): void {
-    if (event.target instanceof HTMLInputElement) this.listName.set(event.target.value);
   }
 
   protected async addProduct(product: ProductRecord): Promise<void> {
@@ -134,12 +130,12 @@ export class ShoppingListPage implements OnDestroy {
     }
   }
 
-  protected async createList(): Promise<void> {
-    const name = this.listName().trim();
-    if (name && (await this.store.createList(name))) {
-      this.listName.set('');
-      this.creatingList.set(false);
-    }
+  protected openNewList(event: Event): void {
+    this.overlays.open<boolean>(NewShoppingListDialogComponent, {
+      kind: this.android ? 'sheet' : 'dialog',
+      label: 'New shopping list',
+      trigger: event.currentTarget instanceof HTMLElement ? event.currentTarget : null,
+    });
   }
 
   protected async deleteList(): Promise<void> {
