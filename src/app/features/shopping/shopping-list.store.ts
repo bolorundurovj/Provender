@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { type ApiError } from '../../api/core/api-error';
+import { type ApiRequest } from '../../api/core/api-client';
 import {
   type ProductRecord,
   type ShoppingList,
@@ -11,11 +12,15 @@ import {
 } from '../../api/grocy/master-data';
 import {
   type ShoppingListItem,
+  addMissingProductsToShoppingList,
+  addOverdueProductsToShoppingList,
+  addProductToShoppingList,
+  clearShoppingList,
   shoppingListItems,
   shoppingListRows,
 } from '../../api/grocy/shopping-list';
 import { Api } from '../../api/core/api.service';
-import { listObjects, updateObject } from '../../api/grocy/objects';
+import { createObject, deleteObject, listObjects, updateObject } from '../../api/grocy/objects';
 
 export const SHOPPING_LIST_POLL_MS = 5_000;
 
@@ -25,7 +30,7 @@ export interface ShoppingListRow extends ShoppingListItem {
   readonly productGroupName: string | null;
 }
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ShoppingListStore {
   private readonly api = inject(Api);
   private readonly document = inject(DOCUMENT);
@@ -39,6 +44,7 @@ export class ShoppingListStore {
   private activeListId: number | null = null;
 
   readonly lists = signal<readonly ShoppingList[]>([]);
+  readonly products = this.productsState.asReadonly();
   readonly currentListId = signal<number | null>(null);
   readonly loading = this.loadingState.asReadonly();
   readonly error = this.errorState.asReadonly();
@@ -145,6 +151,110 @@ export class ShoppingListStore {
       this.itemsState.update((items) =>
         items.map((row) => (row.id === item.id ? { ...row, done: before } : row)),
       );
+      return false;
+    }
+    await this.refresh();
+    return true;
+  }
+
+  async addProduct(productId: number, amount = 1): Promise<boolean> {
+    const listId = this.activeListId;
+    if (listId === null) return false;
+    const result = await this.api.request(addProductToShoppingList(productId, amount, listId));
+    if (!result.ok) {
+      this.errorState.set(result.error);
+      return false;
+    }
+    await this.refresh();
+    return true;
+  }
+
+  async addNote(note: string): Promise<boolean> {
+    const listId = this.activeListId;
+    if (listId === null || note.trim() === '') return false;
+    const result = await this.api.request(
+      createObject(shoppingListRows, { note: note.trim(), amount: 1, listId }),
+    );
+    if (!result.ok) {
+      this.errorState.set(result.error);
+      return false;
+    }
+    await this.refresh();
+    return true;
+  }
+
+  async updateItem(item: ShoppingListItem, amount: number, note: string): Promise<boolean> {
+    const result = await this.api.request(
+      updateObject(shoppingListRows, item.id, { amount, note }),
+    );
+    if (!result.ok) {
+      this.errorState.set(result.error);
+      return false;
+    }
+    await this.refresh();
+    return true;
+  }
+
+  async removeItem(itemId: number): Promise<boolean> {
+    const result = await this.api.request(deleteObject(shoppingListRows, itemId));
+    if (!result.ok) {
+      this.errorState.set(result.error);
+      return false;
+    }
+    await this.refresh();
+    return true;
+  }
+
+  async addMissingProducts(): Promise<boolean> {
+    return this.runListAction(addMissingProductsToShoppingList);
+  }
+
+  async addOverdueProducts(): Promise<boolean> {
+    return this.runListAction(addOverdueProductsToShoppingList);
+  }
+
+  async clearDone(): Promise<boolean> {
+    const listId = this.activeListId;
+    if (listId === null) return false;
+    const result = await this.api.request(clearShoppingList(listId, true));
+    if (!result.ok) {
+      this.errorState.set(result.error);
+      return false;
+    }
+    await this.refresh();
+    return true;
+  }
+
+  async createList(name: string): Promise<boolean> {
+    const result = await this.api.request(createObject(shoppingLists, { name: name.trim() }));
+    if (!result.ok) {
+      this.errorState.set(result.error);
+      return false;
+    }
+    await this.loadLists();
+    await this.openList(result.value);
+    return true;
+  }
+
+  async deleteList(listId: number): Promise<boolean> {
+    const result = await this.api.request(deleteObject(shoppingLists, listId));
+    if (!result.ok) {
+      this.errorState.set(result.error);
+      return false;
+    }
+    await this.loadLists();
+    const next = this.lists()[0];
+    if (next) await this.openList(next.id);
+    else this.stopPolling();
+    return true;
+  }
+
+  private async runListAction(action: (listId: number) => ApiRequest<null>): Promise<boolean> {
+    const listId = this.activeListId;
+    if (listId === null) return false;
+    const result = await this.api.request(action(listId));
+    if (!result.ok) {
+      this.errorState.set(result.error);
       return false;
     }
     await this.refresh();

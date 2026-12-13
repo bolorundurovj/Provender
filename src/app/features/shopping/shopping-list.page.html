@@ -1,0 +1,257 @@
+<div class="shopping" [class.shopping--android]="android">
+  <main class="shopping__main">
+    <header class="shopping__heading">
+      @if (android) {
+        <button
+          type="button"
+          pvButton="outlined"
+          class="shopping__switch"
+          aria-label="Shopping list options"
+          [attr.aria-expanded]="showListMenu()"
+          (click)="showListMenu.set(!showListMenu())"
+        >
+          <pv-icon name="more" size="small" />
+        </button>
+      }
+    </header>
+
+    @if (creatingList()) {
+      <form class="shopping__new-list" (submit)="createList(); $event.preventDefault()">
+        <label for="shopping-list-name">List name</label>
+        <input
+          id="shopping-list-name"
+          type="text"
+          [value]="listName()"
+          (input)="setListName($event)"
+        />
+        <button type="submit" pvButton [disabled]="listName().trim() === ''">Create list</button>
+      </form>
+    }
+
+    <form class="shopping__add" (submit)="submitQuery($event)">
+      <label for="shopping-query" class="visually-hidden">Add a product or a note</label>
+      <pv-icon name="plus" size="small" />
+      <input
+        id="shopping-query"
+        type="search"
+        autocomplete="off"
+        placeholder="Add a product or a note"
+        [value]="query()"
+        (input)="setQuery($event)"
+      />
+      <button type="submit" pvButton [disabled]="query().trim() === ''">Add</button>
+    </form>
+
+    @if (suggestions().length > 0) {
+      <ul class="shopping__suggestions" aria-label="Product suggestions">
+        @for (product of suggestions(); track product.id) {
+          <li>
+            <button type="button" (click)="addProduct(product)">
+              <span>{{ product.name }}</span>
+              <small>In stock: {{ inStock(product.id) }}</small>
+            </button>
+          </li>
+        }
+      </ul>
+      <button type="button" pvButton="text" class="shopping__note-action" (click)="addAsNote()">
+        Add “{{ query() }}” as a note
+      </button>
+    } @else if (query().trim()) {
+      <button type="button" pvButton="text" class="shopping__note-action" (click)="addAsNote()">
+        Add “{{ query() }}” as a note
+      </button>
+    }
+
+    @if (belowMinimum().length > 0) {
+      <section class="shopping__quick-add" aria-labelledby="quick-add-heading">
+        <h2 id="quick-add-heading">Below min. stock</h2>
+        <div class="shopping__chips">
+          @for (row of belowMinimum(); track row.item.productId) {
+            <button
+              type="button"
+              pvChip
+              (click)="
+                quickAdd(row.item.productId, row.item.product.minStockAmount - row.item.amount)
+              "
+            >
+              <pv-icon name="plus" size="small" /> {{ row.item.product.name }}
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    @if (store.error(); as error) {
+      <p class="shopping__error" role="alert">
+        Shopping list could not be updated: {{ error.kind }}.
+        <button type="button" pvButton="text" (click)="store.refresh()">Retry</button>
+      </p>
+    }
+
+    @if (store.loading() && store.items().length === 0) {
+      <p class="shopping__empty" role="status">Loading shopping list…</p>
+    } @else if (store.items().length === 0) {
+      <p class="shopping__empty">Your shopping list is empty.</p>
+    } @else {
+      <div class="shopping__groups">
+        @for (group of store.groupedItems(); track group.name) {
+          <section class="shopping__group" [attr.aria-label]="group.name">
+            <h2>{{ group.name }}</h2>
+            @for (item of group.items; track item.id) {
+              <div class="shopping-row">
+                <input
+                  type="checkbox"
+                  [checked]="item.done"
+                  [attr.aria-label]="'Mark ' + (item.productName ?? item.note) + ' as done'"
+                  (change)="toggle(item, $event)"
+                />
+                <button
+                  type="button"
+                  class="shopping-row__content"
+                  (click)="openItem(item, $event)"
+                >
+                  <span class="shopping-row__tile" aria-hidden="true">
+                    <pv-icon [name]="item.productId === null ? 'edit' : 'stock'" size="small" />
+                  </span>
+                  <span class="shopping-row__details">
+                    <span class="shopping-row__name">{{ item.productName ?? item.note }}</span>
+                    @if (item.productName) {
+                      <small>In stock: {{ inStock(item.productId ?? 0) }}</small>
+                    } @else {
+                      <small>Note</small>
+                    }
+                  </span>
+                </button>
+                <span class="shopping-row__amount">{{ amount(item) }}</span>
+              </div>
+            }
+          </section>
+        }
+      </div>
+
+      @if (store.doneItems().length > 0) {
+        <section class="shopping__group shopping__done" aria-labelledby="done-heading">
+          <div class="shopping__group-head">
+            <h2 id="done-heading">Done · {{ store.doneItems().length }}</h2>
+            <div class="shopping__done-actions">
+              <button type="button" pvButton="text" (click)="store.clearDone()">Clear done</button>
+              @if (store.doneItems().some((item) => item.productId !== null)) {
+                <button type="button" pvButton (click)="purchaseAll()">
+                  Add done items to stock
+                </button>
+              }
+            </div>
+          </div>
+          @for (item of store.doneItems(); track item.id) {
+            <div class="shopping-row shopping-row--done">
+              <input
+                type="checkbox"
+                checked
+                [attr.aria-label]="'Mark ' + (item.productName ?? item.note) + ' as not done'"
+                (change)="toggle(item, $event)"
+              />
+              <button type="button" class="shopping-row__content" (click)="openItem(item, $event)">
+                <span class="shopping-row__tile" aria-hidden="true">
+                  <pv-icon [name]="item.productId === null ? 'edit' : 'stock'" size="small" />
+                </span>
+                <span class="shopping-row__details">
+                  <span class="shopping-row__name">{{ item.productName ?? item.note }}</span>
+                </span>
+              </button>
+              <span class="shopping-row__amount">{{ amount(item) }}</span>
+            </div>
+          }
+        </section>
+      }
+    }
+  </main>
+
+  @if (android && showListMenu()) {
+    <aside class="shopping__mobile-menu" aria-label="Shopping list actions">
+      <div class="shopping__sidebar-head">
+        <h2>Shopping lists</h2>
+        <button type="button" pvButton="text" (click)="creatingList.set(true)">New list</button>
+      </div>
+      <ul class="shopping__list-picker">
+        @for (list of store.lists(); track list.id) {
+          <li>
+            <button
+              type="button"
+              [class.shopping__list-choice--selected]="store.currentListId() === list.id"
+              [attr.aria-current]="store.currentListId() === list.id ? 'page' : null"
+              (click)="store.openList(list.id); showListMenu.set(false)"
+            >
+              <span>{{ list.name }}</span>
+              <span class="shopping__count">{{
+                store.currentListId() === list.id ? store.items().length : ''
+              }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      <div class="shopping__list-actions">
+        <button type="button" pvButton="text" (click)="store.addMissingProducts()">
+          Add missing products
+        </button>
+        <button type="button" pvButton="text" (click)="store.addOverdueProducts()">
+          Add overdue products
+        </button>
+        <button type="button" pvButton="text" (click)="store.clearDone()">Clear done items</button>
+        @if (store.lists().length > 1) {
+          <button type="button" pvButton="text" class="shopping__delete" (click)="deleteList()">
+            Delete list
+          </button>
+        }
+      </div>
+    </aside>
+  }
+
+  @if (!android) {
+    <aside class="shopping__sidebar" aria-label="Shopping list actions">
+      <div class="shopping__sidebar-head">
+        <h2>Shopping lists</h2>
+        <button type="button" pvButton="text" (click)="creatingList.set(!creatingList())">
+          New list
+        </button>
+      </div>
+      <ul class="shopping__list-picker">
+        @for (list of store.lists(); track list.id) {
+          <li>
+            <button
+              type="button"
+              [class.shopping__list-choice--selected]="store.currentListId() === list.id"
+              [attr.aria-current]="store.currentListId() === list.id ? 'page' : null"
+              (click)="store.openList(list.id)"
+            >
+              <span>{{ list.name }}</span>
+              <span class="shopping__count">{{
+                store.currentListId() === list.id ? store.items().length : ''
+              }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      <div class="shopping__list-actions">
+        <button type="button" pvButton="text" (click)="store.addMissingProducts()">
+          Add missing products
+        </button>
+        <button type="button" pvButton="text" (click)="store.addOverdueProducts()">
+          Add overdue products
+        </button>
+        <button
+          type="button"
+          pvButton="text"
+          [disabled]="store.doneItems().length === 0"
+          (click)="store.clearDone()"
+        >
+          Clear done items
+        </button>
+        @if (store.lists().length > 1) {
+          <button type="button" pvButton="text" class="shopping__delete" (click)="deleteList()">
+            Delete list
+          </button>
+        }
+      </div>
+    </aside>
+  }
+</div>

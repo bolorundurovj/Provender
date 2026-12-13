@@ -21,6 +21,7 @@ const ROUTES: Readonly<Record<string, string>> = {
   'objects/stock_log': 'stock-log',
   'objects/products': 'objects-products',
   'objects/shopping_list': 'objects-shopping-list',
+  'objects/shopping_lists': 'objects-shopping-lists',
   users: 'users-list',
   'stock/products/3': 'stock-product-details',
   'stock/products/3/entries': 'stock-product-entries',

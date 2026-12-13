@@ -32,7 +32,13 @@ export const routes: Routes = [
     canActivate: [requireConnection],
     loadComponent: () => import('./features/product/product.page').then((m) => m.ProductPage),
   },
-  placeholder('shopping-list', 'Shopping list'),
+  {
+    path: 'shopping-list',
+    title: 'Shopping list',
+    canActivate: [requireConnection],
+    loadComponent: () =>
+      import('./features/shopping/shopping-list.page').then((m) => m.ShoppingListPage),
+  },
   placeholder('recipes', 'Recipes'),
   placeholder('meal-plan', 'Meal plan'),
   placeholder('locations', 'Locations'),

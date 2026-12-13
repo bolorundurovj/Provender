@@ -1,0 +1,120 @@
+import { expect, type Page, test } from '@playwright/test';
+import { expectNoSeriousA11yViolations } from '../support/a11y';
+import { connect, fixture, mockGrocy } from '../support/grocy';
+
+async function openShoppingList(
+  page: Page,
+  platform: 'web' | 'android',
+  includeDone = false,
+): Promise<void> {
+  await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+  await mockGrocy(page);
+  if (includeDone) {
+    const rows = fixture('objects-shopping-list') as {
+      id: number;
+      product_id: number | null;
+      note: string | null;
+      amount: number;
+      shopping_list_id: number;
+      done: number;
+      qu_id: number;
+      row_created_timestamp: string;
+    }[];
+    const first = rows[0];
+    if (!first) throw new Error('Shopping list fixture has no rows');
+    const doneRows = [
+      ...rows.map((row) => ({ ...row, done: 1 })),
+      {
+        ...first,
+        id: 2,
+        product_id: null,
+        note: 'Paper towels',
+        done: 1,
+      },
+    ];
+    await page.route('**/api/objects/shopping_list**', (route) => {
+      if (new URL(route.request().url()).pathname.endsWith('/objects/shopping_list')) {
+        return route.fulfill({ json: doneRows });
+      }
+      return route.fallback();
+    });
+  }
+  await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
+  await page.goto('/shopping-list');
+  await expect(page.getByRole('heading', { level: 1, name: 'Shopping list' })).toBeVisible();
+  if (!includeDone) await expect(page.getByRole('heading', { name: 'Dairy' })).toBeVisible();
+}
+
+test.describe('shopping list', () => {
+  test('shows grouped products and list actions', async ({ page }) => {
+    await openShoppingList(page, 'web');
+    await expect(page.getByText('Butter')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add missing products' })).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+  });
+
+  test('matches the w-shop screen', { tag: '@visual' }, async ({ page }) => {
+    await openShoppingList(page, 'web');
+    await expect(page).toHaveScreenshot('shopping-list.png', { animations: 'disabled' });
+  });
+
+  test('matches the a-shop screen', { tag: '@visual' }, async ({ page }) => {
+    test.skip(
+      page.viewportSize()?.width !== 412,
+      'The Android shopping list is checked at phone size',
+    );
+    await openShoppingList(page, 'android');
+    await expect(page).toHaveScreenshot('android-shopping-list.png', { animations: 'disabled' });
+  });
+
+  test('matches the a-shop-item sheet', { tag: '@visual' }, async ({ page }) => {
+    test.skip(page.viewportSize()?.width !== 412, 'Android shopping is checked at phone size');
+    await openShoppingList(page, 'android');
+    await page.getByRole('button', { name: /Butter/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Butter' })).toBeVisible();
+    await expect(page).toHaveScreenshot('android-shopping-item.png', { animations: 'disabled' });
+  });
+
+  test('matches the a-shop-lists and a-shop-more states', { tag: '@visual' }, async ({ page }) => {
+    test.skip(page.viewportSize()?.width !== 412, 'Android shopping is checked at phone size');
+    await openShoppingList(page, 'android');
+    await page.getByRole('button', { name: 'Shopping list options' }).click();
+    await expect(page.getByRole('complementary', { name: 'Shopping list actions' })).toBeVisible();
+    await expect(page).toHaveScreenshot('android-shopping-lists.png', { animations: 'disabled' });
+  });
+
+  test('offers to add done products to stock and keeps done notes removable', async ({ page }) => {
+    await openShoppingList(page, 'web', true);
+    await expect(page.getByRole('button', { name: 'Add done items to stock' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Done/ })).toBeVisible();
+  });
+
+  test('opens item details with amount, note and product actions', async ({ page }) => {
+    await openShoppingList(page, 'web');
+    await page.getByRole('button', { name: /Butter/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Butter' });
+    await expect(sheet.getByRole('spinbutton', { name: 'Amount' })).toBeVisible();
+    await expect(sheet.getByLabel('Note')).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Purchase now' })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Product details' })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Remove from list' })).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+  });
+
+  test('opens the Android list and action menu', async ({ page }) => {
+    test.skip(page.viewportSize()?.width !== 412, 'Android shopping is checked at phone size');
+    await openShoppingList(page, 'android');
+    await page.getByRole('button', { name: 'Shopping list options' }).click();
+    await expect(page.getByRole('complementary', { name: 'Shopping list actions' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Weekly shop' })).toBeVisible();
+  });
+
+  test('confirms list deletion with the number of items', async ({ page }) => {
+    await openShoppingList(page, 'web');
+    await page.getByRole('button', { name: 'Delete list' }).click();
+    const dialog = page.getByRole('alertdialog', { name: 'Delete Shopping list?' });
+    await expect(dialog).toContainText('This list has 1 item.');
+    await expect(dialog.getByRole('button', { name: 'Delete list' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeVisible();
+  });
+});
