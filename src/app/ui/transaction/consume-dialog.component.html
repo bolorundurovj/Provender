@@ -81,6 +81,9 @@
               Consume {{ shortage()?.available }}
             </button>
           }
+          <button type="button" pvButton="outlined" (click)="handle.close('inventory')">
+            Inventory
+          </button>
         </div>
       </div>
     }

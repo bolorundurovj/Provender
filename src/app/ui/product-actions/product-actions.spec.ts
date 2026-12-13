@@ -78,6 +78,8 @@ describe('ProductActionsSheet', () => {
       'Consume 1 Pot Not in stock',
       'Purchase',
       'Consume Not in stock',
+      'Transfer Not in stock',
+      'Inventory',
       'Add to shopping list',
       'Product details',
     ]);

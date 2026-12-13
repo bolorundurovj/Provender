@@ -11,6 +11,74 @@ import { interactionCount, startCountingInteractions } from '../support/interact
 
 const GREEK_YOGHURT = 3;
 
+// Grocy merges added stock into an entry with the same due date and location, and undoing the
+// booking then removes the whole entry; a date no other entry has keeps each test's stock apart.
+let dueOffset = 0;
+function uniqueDueDate(): string {
+  dueOffset += 1;
+  const date = new Date(
+    Date.UTC(2040, 0, 1) + (Date.now() % 100_000) * 86_400_000 + dueOffset * 86_400_000,
+  );
+  return date.toISOString().slice(0, 10);
+}
+
+test.describe('transfer and inventory against the test Grocy', { tag: '@testenv' }, () => {
+  test.beforeEach(async ({ page, baseURL }) => {
+    await connect(page, baseURL ?? '', testEnvironmentKey());
+    await page.goto(`/stock/${String(GREEK_YOGHURT)}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Greek yoghurt' })).toBeVisible();
+  });
+
+  test('books inventory corrections down and up as Grocy journal entries', async ({ page }) => {
+    const before = await grocyAmount(GREEK_YOGHURT);
+    const snackbar = page.locator('pv-snackbar');
+    await page.getByRole('button', { name: 'Inventory', exact: true }).click();
+    let dialog = page.getByRole('dialog', { name: 'Inventory · Greek yoghurt' });
+    await dialog.getByRole('button', { name: 'Decrease New stock amount' }).click();
+    await dialog.getByRole('button', { name: 'Save stock amount' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(snackbar).toContainText('Stock amount of Greek yoghurt is now');
+    expect(await grocyAmount(GREEK_YOGHURT)).toBe(before - 1);
+    expect(await latestLogRow(GREEK_YOGHURT)).toMatchObject({
+      transaction_type: 'inventory-correction',
+      amount: -1,
+      undone: 0,
+    });
+    await snackbar.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(before);
+    await page.getByRole('button', { name: 'Inventory', exact: true }).click();
+    dialog = page.getByRole('dialog', { name: 'Inventory · Greek yoghurt' });
+    await dialog.getByRole('button', { name: 'Increase New stock amount' }).click();
+    await dialog.getByLabel('Due date for added stock').fill(uniqueDueDate());
+    await dialog.getByRole('button', { name: 'Save stock amount' }).click();
+    await expect(dialog).toBeHidden();
+    expect(await grocyAmount(GREEK_YOGHURT)).toBe(before + 1);
+    expect(await latestLogRow(GREEK_YOGHURT)).toMatchObject({
+      transaction_type: 'inventory-correction',
+      amount: 1,
+      undone: 0,
+    });
+    await snackbar.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(before);
+  });
+
+  test('transfers to another location and undoes it', async ({ page }) => {
+    const before = await grocyAmount(GREEK_YOGHURT);
+    await page.getByRole('button', { name: 'Transfer', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Transfer · Greek yoghurt' });
+    await dialog.getByRole('button', { name: 'Freezer' }).click();
+    await dialog.getByRole('button', { name: 'Transfer 1 Pot' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('pv-snackbar')).toContainText(
+      'Transferred 1 Pot of Greek yoghurt from Fridge to Freezer',
+    );
+    expect(await latestLogRow(GREEK_YOGHURT)).toMatchObject({ undone: 0 });
+    expect(await grocyAmount(GREEK_YOGHURT)).toBe(before);
+    await page.locator('pv-snackbar').getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(async () => (await latestLogRow(GREEK_YOGHURT))?.undone).toBe(1);
+  });
+});
+
 test.describe('stock workflows against the test Grocy', { tag: '@testenv' }, () => {
   test.describe.configure({ mode: 'serial' });
 
@@ -141,8 +209,11 @@ test.describe('purchase against the test Grocy', { tag: '@testenv' }, () => {
     await expect(dialog).toBeHidden();
     await expect(page.locator('pv-snackbar')).toContainText('Purchased 1 Pot of Greek yoghurt');
     expect(await grocyAmount(GREEK_YOGHURT)).toBe(before + 1);
-    const newest = (await grocyEntries(GREEK_YOGHURT)).at(-1);
-    expect(newest).toMatchObject({ amount: 1 });
+    expect(await latestLogRow(GREEK_YOGHURT)).toMatchObject({
+      transaction_type: 'purchase',
+      amount: 1,
+      undone: 0,
+    });
     await page.locator('pv-snackbar').getByRole('button', { name: 'Undo' }).click();
     await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(before);
   });

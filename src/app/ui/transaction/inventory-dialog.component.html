@@ -1,0 +1,91 @@
+<form class="tx" [formGroup]="form" (ngSubmit)="save()">
+  <div class="tx__head">
+    @if (android) {
+      <button type="button" class="tx__icon-button" aria-label="Close" (click)="handle.close()">
+        <pv-icon name="close" />
+      </button>
+    }
+    <h2 class="tx__title">{{ draft.title }}</h2>
+    @if (android) {
+      <button type="submit" class="tx__head-save" [disabled]="saving()">Save</button>
+    } @else {
+      <button type="button" class="tx__icon-button" aria-label="Close" (click)="handle.close()">
+        <pv-icon name="close" size="small" />
+      </button>
+    }
+  </div>
+
+  <div class="tx__body">
+    <div class="tx__product">
+      <span class="tx__tile"><pv-icon name="stock" /></span>
+      <span class="tx__product-text">
+        <span class="tx__name">{{ draft.name }}</span>
+        <span class="tx__stock">{{ draft.stockText }}</span>
+      </span>
+    </div>
+
+    <div class="tx__field">
+      <pv-stepper
+        label="New stock amount"
+        formControlName="amount"
+        [min]="0"
+        [unit]="draft.unitFor(amount())"
+      />
+      <span class="tx__hint" [class.tx__hint--change]="draft.difference(amount()) !== 0">{{
+        draft.hint(amount())
+      }}</span>
+    </div>
+
+    @if (adds()) {
+      <div class="tx__field">
+        <pv-text-field label="Due date for added stock" type="date" formControlName="dueDate" />
+        <div class="tx__chips" role="group" aria-label="Due date choices">
+          @for (choice of draft.dueChoices; track choice.date) {
+            <button
+              type="button"
+              pvChip
+              [selected]="values().dueDate === choice.date"
+              (click)="form.controls.dueDate.setValue(choice.date)"
+            >
+              {{ choice.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="tx__field">
+        <span class="tx__label" id="tx-added">Location for added stock</span>
+        <div class="tx__chips" role="group" aria-labelledby="tx-added">
+          @for (location of locations(); track location.id) {
+            <button
+              type="button"
+              pvChip
+              [selected]="values().locationId === location.id"
+              (click)="form.controls.locationId.setValue(location.id)"
+            >
+              {{ location.label }}
+            </button>
+          }
+          <button type="button" pvChip class="tx__new" (click)="newLocation($event)">
+            <pv-icon name="plus" size="small" />New location
+          </button>
+        </div>
+      </div>
+    }
+
+    <div class="tx__info">
+      Enter the amount you actually have. Grocy books the difference as an inventory correction.
+    </div>
+
+    @if (error(); as message) {
+      <div class="tx__error" role="alert">{{ message }}</div>
+    }
+  </div>
+
+  @if (!android) {
+    <div class="tx__footer">
+      <button type="button" pvButton="text" (click)="handle.close()">Cancel</button>
+      <button type="submit" pvButton [disabled]="saving()">Save stock amount</button>
+    </div>
+  }
+</form>

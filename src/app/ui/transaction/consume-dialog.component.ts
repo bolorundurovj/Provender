@@ -31,7 +31,7 @@ export interface ConsumeDialogData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConsumeDialogComponent {
-  protected readonly handle = inject<OverlayHandle<boolean>>(OVERLAY_HANDLE);
+  protected readonly handle = inject<OverlayHandle<boolean | 'inventory'>>(OVERLAY_HANDLE);
   protected readonly draft = inject<ConsumeDialogData>(OVERLAY_DATA).draft;
   protected readonly android = inject(UI_PLATFORM) === 'android';
   protected readonly saving = signal(false);

@@ -19,6 +19,8 @@ const ICONS: Readonly<Record<ProductActionKind, IconName>> = {
   openOne: 'open',
   purchase: 'plus',
   consume: 'minus',
+  transfer: 'transfer',
+  inventory: 'inventory',
   addToList: 'cart',
   details: 'info',
 };
@@ -91,7 +93,19 @@ export class ProductActionsSheet {
     };
     const at = model.actions.findIndex((action) => action.kind === 'addToList');
     const actions = [...model.actions];
-    actions.splice(at < 0 ? actions.length : at, 0, purchase, consume);
+    const transfer: ProductActionView = {
+      kind: 'transfer',
+      label: 'Transfer',
+      disabledReason: consume.disabledReason,
+      run: () => void this.dialogs.transfer(model.productId, trigger),
+    };
+    const inventory: ProductActionView = {
+      kind: 'inventory',
+      label: 'Inventory',
+      disabledReason: purchase.disabledReason,
+      run: () => void this.dialogs.inventory(model.productId, trigger),
+    };
+    actions.splice(at < 0 ? actions.length : at, 0, purchase, consume, transfer, inventory);
     return this.overlays.open(ProductActionsComponent, {
       kind: this.android ? 'sheet' : 'dialog',
       label: `Actions for ${model.name}`,

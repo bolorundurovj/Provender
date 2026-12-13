@@ -1,0 +1,93 @@
+<form class="tx" [formGroup]="form" (ngSubmit)="save()">
+  <div class="tx__head">
+    @if (android) {
+      <button type="button" class="tx__icon-button" aria-label="Close" (click)="handle.close()">
+        <pv-icon name="close" />
+      </button>
+    }
+    <h2 class="tx__title">{{ draft.title }}</h2>
+    @if (android) {
+      <button type="submit" class="tx__head-save" [disabled]="saving() || !check().ready">
+        Transfer
+      </button>
+    } @else {
+      <button type="button" class="tx__icon-button" aria-label="Close" (click)="handle.close()">
+        <pv-icon name="close" size="small" />
+      </button>
+    }
+  </div>
+
+  <div class="tx__body">
+    <div class="tx__product">
+      <span class="tx__tile"><pv-icon name="stock" /></span>
+      <span class="tx__product-text">
+        <span class="tx__name">{{ draft.name }}</span>
+        <span class="tx__stock">{{ draft.stockText }}</span>
+      </span>
+    </div>
+
+    <div class="tx__field">
+      <pv-stepper
+        label="Amount"
+        formControlName="amount"
+        [min]="1"
+        [unit]="draft.unitFor(values().amount ?? 1)"
+      />
+      @if (check().error; as message) {
+        <span class="tx__error-text" role="alert">{{ message }}</span>
+      } @else if (check().hint; as hint) {
+        <span class="tx__hint">{{ hint }}</span>
+      }
+    </div>
+
+    <div class="tx__field">
+      <span class="tx__label" id="tx-from">From location</span>
+      <div class="tx__chips" role="group" aria-labelledby="tx-from">
+        @for (location of draft.from; track location.id) {
+          <button
+            type="button"
+            pvChip
+            [selected]="values().fromId === location.id"
+            (click)="form.controls.fromId.setValue(location.id)"
+          >
+            {{ location.label }}
+          </button>
+        } @empty {
+          <span class="tx__hint">Not in stock.</span>
+        }
+      </div>
+    </div>
+
+    <div class="tx__field">
+      <span class="tx__label" id="tx-to">To location</span>
+      <div class="tx__chips" role="group" aria-labelledby="tx-to">
+        @for (location of destinations(); track location.id) {
+          <button
+            type="button"
+            pvChip
+            [selected]="values().toId === location.id"
+            (click)="form.controls.toId.setValue(location.id)"
+          >
+            {{ location.label }}
+          </button>
+        }
+        <button type="button" pvChip class="tx__new" (click)="newLocation($event)">
+          <pv-icon name="plus" size="small" />New location
+        </button>
+      </div>
+    </div>
+
+    @if (error(); as message) {
+      <div class="tx__error" role="alert">{{ message }}</div>
+    }
+  </div>
+
+  @if (!android) {
+    <div class="tx__footer">
+      <button type="button" pvButton="text" (click)="handle.close()">Cancel</button>
+      <button type="submit" pvButton [disabled]="saving() || !check().ready">
+        {{ draft.saveLabel(values().amount ?? 1) }}
+      </button>
+    </div>
+  }
+</form>

@@ -1,15 +1,21 @@
 import { Injectable, inject } from '@angular/core';
 import { Api } from '../../api/core/api.service';
-import { type ApiError } from '../../api/core/api-error';
+import { type ApiError, type ApiResult } from '../../api/core/api-error';
 import { bookingCommand } from '../../api/grocy/bookings';
 import { locations, stores } from '../../api/grocy/master-data';
 import { listObjects } from '../../api/grocy/objects';
 import { getProductLocations } from '../../api/grocy/stock';
-import { NEVER_DUE_DATE, type ProductDetails } from '../../api/grocy/stock.models';
+import {
+  NEVER_DUE_DATE,
+  type ProductDetails,
+  type StockAtLocation,
+} from '../../api/grocy/stock.models';
 import { addDays } from '../../api/grocy/stock-status';
 import { CLOCK, localIsoDate } from '../clock/clock';
+import { NOTIFIER } from '../notifications/notifier';
 import { formatAmount, formatDueDate } from '../stock/format';
 import { StockStore } from '../stock/stock.store';
+import { type BookingOutcome } from './booking-coordinator';
 import { BookingNotices } from './booking-notices';
 import { TransactionCoordinator } from './transaction-coordinator';
 
@@ -213,6 +219,156 @@ export class PurchaseDraft {
   }
 }
 
+export interface TransferValues {
+  readonly amount: number;
+  readonly fromId: number | null;
+  readonly toId: number | null;
+}
+
+// Move stock between locations (R-TX-1).
+export class TransferDraft {
+  readonly title: string;
+  readonly name: string;
+  readonly stockText: string;
+  readonly defaults: TransferValues;
+
+  constructor(
+    readonly details: ProductDetails,
+    readonly from: readonly LocationStock[],
+    readonly locations: readonly Choice[],
+    private readonly book: (values: TransferValues, label: string) => Promise<SubmitResult>,
+  ) {
+    const product = details.product;
+    this.name = product.name;
+    this.title = `Transfer · ${product.name}`;
+    const home = locations.find((choice) => choice.id === product.locationId)?.label ?? '';
+    this.stockText = stockText(details, home);
+    this.defaults = { amount: 1, fromId: from[0]?.id ?? null, toId: null };
+  }
+
+  unitFor(amount: number): string {
+    return unitFor(this.details, amount);
+  }
+
+  amountText(amount: number): string {
+    return formatAmount(amount, this.details.quantityUnitStock);
+  }
+
+  saveLabel(amount: number): string {
+    return `Transfer ${this.amountText(amount)}`;
+  }
+
+  destinations(fromId: number | null): readonly Choice[] {
+    return this.locations.filter((choice) => choice.id !== fromId);
+  }
+
+  check(values: TransferValues): AmountCheck & { readonly ready: boolean } {
+    const source = this.from.find((choice) => choice.id === values.fromId);
+    if (!source) {
+      return { error: null, hint: null, ready: false };
+    }
+    if (values.amount > source.available) {
+      return {
+        error: `Only ${this.amountText(source.available)} at ${source.name}.`,
+        hint: null,
+        ready: false,
+      };
+    }
+    if (values.toId === values.fromId) {
+      return { error: 'Choose a different destination.', hint: null, ready: false };
+    }
+    return {
+      error: null,
+      hint: `${this.amountText(source.available)} at ${source.name}`,
+      ready: values.toId !== null && values.amount > 0,
+    };
+  }
+
+  submit(values: TransferValues): Promise<SubmitResult> {
+    if (!this.check(values).ready) {
+      return Promise.resolve({
+        ok: false,
+        message: 'Choose an amount, a location and a destination.',
+      });
+    }
+    return this.book(values, this.saveLabel(values.amount));
+  }
+}
+
+export interface InventoryValues {
+  readonly amount: number;
+  readonly dueDate: string;
+  readonly locationId: number;
+}
+
+// Correct the stock amount; Grocy books the difference as an inventory correction (R-TX-1).
+export class InventoryDraft {
+  readonly title: string;
+  readonly name: string;
+  readonly stockText: string;
+  readonly defaults: InventoryValues;
+  readonly dueChoices: readonly DueChoice[];
+
+  constructor(
+    readonly details: ProductDetails,
+    readonly locations: readonly Choice[],
+    now: Date,
+    private readonly book: (values: InventoryValues, label: string) => Promise<SubmitResult>,
+  ) {
+    const product = details.product;
+    this.name = product.name;
+    this.title = `Inventory · ${product.name}`;
+    const home = locations.find((choice) => choice.id === product.locationId)?.label ?? '';
+    this.stockText = stockText(details, home);
+    const today = localIsoDate(now);
+    const never = product.defaultDueDays < 0;
+    const due = never ? NEVER_DUE_DATE : addDays(today, product.defaultDueDays);
+    this.dueChoices = never
+      ? [{ label: 'Never overdue', date: NEVER_DUE_DATE }]
+      : [
+          { label: formatDueDate(due, now), date: due },
+          { label: 'Never overdue', date: NEVER_DUE_DATE },
+        ];
+    this.defaults = { amount: details.stockAmount, dueDate: due, locationId: product.locationId };
+  }
+
+  unitFor(amount: number): string {
+    return unitFor(this.details, amount);
+  }
+
+  difference(amount: number): number {
+    return amount - this.details.stockAmount;
+  }
+
+  // "Adds 2 Pots", "Removes 1 Pot" or "No change", as on the board.
+  hint(amount: number): string {
+    const difference = this.difference(amount);
+    if (difference === 0) {
+      return 'No change';
+    }
+    const text = formatAmount(Math.abs(difference), this.details.quantityUnitStock);
+    return difference > 0 ? `Adds ${text}` : `Removes ${text}`;
+  }
+
+  submit(values: InventoryValues): Promise<SubmitResult> {
+    if (values.amount < 0) {
+      return Promise.resolve({ ok: false, message: 'Enter an amount of 0 or more.' });
+    }
+    return this.book(values, 'Save stock amount');
+  }
+}
+
+function withStock(places: ApiResult<readonly StockAtLocation[]>): LocationStock[] {
+  return (places.ok ? places.value : [])
+    .filter((place) => place.amount > 0)
+    .map((place) => ({
+      id: place.locationId,
+      name: place.locationName,
+      label: `${place.locationName} (${formatAmount(place.amount, undefined)})`,
+      available: place.amount,
+    }));
+}
+
 @Injectable({ providedIn: 'root' })
 export class TransactionDrafts {
   private readonly api = inject(Api);
@@ -220,6 +376,7 @@ export class TransactionDrafts {
   private readonly coordinator = inject(TransactionCoordinator);
   private readonly notices = inject(BookingNotices);
   private readonly now = inject(CLOCK);
+  private readonly notifier = inject(NOTIFIER);
 
   async purchase(productId: number): Promise<PurchaseDraft | ApiError> {
     const [details, storeList, locationList] = await Promise.all([
@@ -252,21 +409,123 @@ export class TransactionDrafts {
     if (!details) {
       return this.missing(productId);
     }
-    const locations: LocationStock[] = (places.ok ? places.value : [])
-      .filter((place) => place.amount > 0)
-      .map((place) => ({
-        id: place.locationId,
-        name: place.locationName,
-        label: `${place.locationName} (${formatAmount(place.amount, undefined)})`,
-        available: place.amount,
-      }));
     return new ConsumeDraft(
       kind,
       details,
-      locations,
+      withStock(places),
       this.stock.locations().get(details.product.locationId) ?? details.locationName ?? '',
       (values, label) => this.bookConsume(kind, details, values, label),
     );
+  }
+
+  async transfer(productId: number): Promise<TransferDraft | ApiError> {
+    const [details, places, all] = await Promise.all([
+      this.stock.loadProduct(productId),
+      this.api.request(getProductLocations(productId)),
+      this.api.request(listObjects(locations)),
+    ]);
+    if (!details) {
+      return this.missing(productId);
+    }
+    return new TransferDraft(
+      details,
+      withStock(places),
+      all.ok ? all.value.map((item) => ({ id: item.id, label: item.name })) : [],
+      (values, label) => this.bookTransfer(details, values, label),
+    );
+  }
+
+  async inventory(productId: number): Promise<InventoryDraft | ApiError> {
+    const [details, all] = await Promise.all([
+      this.stock.loadProduct(productId),
+      this.api.request(listObjects(locations)),
+    ]);
+    if (!details) {
+      return this.missing(productId);
+    }
+    return new InventoryDraft(
+      details,
+      all.ok ? all.value.map((item) => ({ id: item.id, label: item.name })) : [],
+      this.now(),
+      (values, label) => this.bookInventory(details, values, label),
+    );
+  }
+
+  private async bookTransfer(
+    details: ProductDetails,
+    values: TransferValues,
+    label: string,
+  ): Promise<SubmitResult> {
+    const { fromId, toId } = values;
+    if (fromId === null || toId === null) {
+      return { ok: false, message: 'Choose a location and a destination.' };
+    }
+    const product = details.product;
+    const outcome = await this.coordinator.book({
+      command: bookingCommand('transfer', product.id, {
+        amount: values.amount,
+        fromLocationId: fromId,
+        toLocationId: toId,
+      }),
+      label,
+      expectedAmount: this.current(details),
+    });
+    const names = this.stock.locations();
+    const amount = formatAmount(values.amount, details.quantityUnitStock);
+    return this.finish(
+      details,
+      outcome,
+      label,
+      `Transferred ${amount} of ${product.name} from ${names.get(fromId) ?? ''} to ${names.get(toId) ?? ''}`,
+    );
+  }
+
+  private async bookInventory(
+    details: ProductDetails,
+    values: InventoryValues,
+    label: string,
+  ): Promise<SubmitResult> {
+    const product = details.product;
+    const current = this.current(details);
+    if (values.amount === current) {
+      this.notifier.show({ message: 'Stock amount unchanged' });
+      return { ok: true };
+    }
+    const adds = values.amount > current;
+    const outcome = await this.coordinator.book({
+      command: bookingCommand('inventory', product.id, {
+        newAmount: values.amount,
+        ...(adds ? { dueDate: values.dueDate, locationId: values.locationId } : {}),
+      }),
+      label,
+      expectedAmount: current,
+    });
+    const amount = formatAmount(values.amount, details.quantityUnitStock);
+    return this.finish(details, outcome, label, `Stock amount of ${product.name} is now ${amount}`);
+  }
+
+  private current(details: ProductDetails): number {
+    return this.stock.details().get(details.product.id)?.stockAmount ?? details.stockAmount;
+  }
+
+  private finish(
+    details: ProductDetails,
+    outcome: BookingOutcome,
+    label: string,
+    message: string,
+  ): SubmitResult {
+    if (outcome.status === 'duplicate') {
+      return { ok: false, message: 'This booking is already being saved.' };
+    }
+    if (outcome.status === 'saved') {
+      this.notices.saved(message, outcome);
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      message:
+        this.notices.problem(outcome, details.product.name, label) ?? `“${label}” was not saved.`,
+    };
   }
 
   private missing(productId: number): ApiError {

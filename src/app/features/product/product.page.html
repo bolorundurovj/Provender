@@ -56,6 +56,22 @@
             <button
               type="button"
               pvButton="text"
+              [disabled]="!canConsume()"
+              (click)="transfer($event)"
+            >
+              Transfer
+            </button>
+            <button
+              type="button"
+              pvButton="text"
+              [disabled]="!list.available"
+              (click)="inventory($event)"
+            >
+              Inventory
+            </button>
+            <button
+              type="button"
+              pvButton="text"
               [disabled]="!list.available"
               (click)="addToList(details)"
             >
@@ -70,6 +86,12 @@
             </button>
             <button type="button" pvChip [disabled]="!canOpen()" (click)="openOne($event)">
               <pv-icon name="open" size="small" />Mark as opened
+            </button>
+            <button type="button" pvChip [disabled]="!canConsume()" (click)="transfer($event)">
+              <pv-icon name="transfer" size="small" />Transfer
+            </button>
+            <button type="button" pvChip [disabled]="!list.available" (click)="inventory($event)">
+              <pv-icon name="inventory" size="small" />Inventory
             </button>
             <button type="button" pvChip [disabled]="!list.available" (click)="addToList(details)">
               <pv-icon name="cart" size="small" />Add to shopping list

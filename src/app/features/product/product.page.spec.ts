@@ -215,6 +215,8 @@ describe('ProductPage', () => {
     expect([...element.querySelectorAll('.summary__chips button')].map((b) => text(b))).toEqual([
       'Consume',
       'Mark as opened',
+      'Transfer',
+      'Inventory',
       'Add to shopping list',
     ]);
     await expectNoSeriousA11yViolations(element);

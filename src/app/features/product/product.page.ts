@@ -140,6 +140,20 @@ export class ProductPage {
     }
   }
 
+  protected transfer(event: Event): void {
+    const id = this.store.productId();
+    if (id !== null) {
+      void this.dialogs.transfer(id, this.trigger(event));
+    }
+  }
+
+  protected inventory(event: Event): void {
+    const id = this.store.productId();
+    if (id !== null) {
+      void this.dialogs.inventory(id, this.trigger(event));
+    }
+  }
+
   private trigger(event: Event): HTMLElement | null {
     return event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
   }

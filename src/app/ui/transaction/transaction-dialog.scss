@@ -138,6 +138,17 @@
   color: var(--pv-color-on-expired-container);
 }
 
+.tx__hint--change {
+  color: var(--pv-color-primary);
+}
+
+.tx__info {
+  padding: calc(var(--pv-space-2) + 2px) calc(var(--pv-space-3) + 2px);
+  border-radius: var(--pv-radius-small);
+  background: var(--pv-color-secondary-container);
+  color: var(--pv-color-on-secondary-container);
+}
+
 .tx__error-text {
   color: var(--pv-color-expired);
   font-size: var(--pv-type-supporting-size);
