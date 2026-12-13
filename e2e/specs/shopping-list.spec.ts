@@ -49,6 +49,7 @@ test.describe('shopping list', () => {
   test('shows grouped products and list actions', async ({ page }) => {
     await openShoppingList(page, 'web');
     await expect(page.getByText('Butter')).toBeVisible();
+    await expect(page.locator('.shopping__add > pv-icon')).toHaveCount(0);
     await expect(
       page.getByRole('button', { name: 'Add products below min. stock amount' }),
     ).toBeVisible();
