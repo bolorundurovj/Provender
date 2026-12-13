@@ -1,0 +1,101 @@
+<form class="tx" [formGroup]="form" (ngSubmit)="save()">
+  <div class="tx__head">
+    @if (android) {
+      <button type="button" class="tx__icon-button" aria-label="Close" (click)="handle.close()">
+        <pv-icon name="close" />
+      </button>
+    }
+    <h2 class="tx__title">{{ draft.title }}</h2>
+    @if (android) {
+      <button type="submit" class="tx__head-save" [disabled]="saving() || check().error !== null">
+        {{ draft.kind === 'consume' ? 'Consume' : 'Mark' }}
+      </button>
+    } @else {
+      <button type="button" class="tx__icon-button" aria-label="Close" (click)="handle.close()">
+        <pv-icon name="close" size="small" />
+      </button>
+    }
+  </div>
+
+  <div class="tx__body">
+    <div class="tx__product">
+      <span class="tx__tile"><pv-icon name="stock" /></span>
+      <span class="tx__product-text">
+        <span class="tx__name">{{ draft.name }}</span>
+        <span class="tx__stock">{{ draft.stockText }}</span>
+      </span>
+    </div>
+
+    <div class="tx__field">
+      <pv-stepper
+        label="Amount"
+        formControlName="amount"
+        [min]="1"
+        [unit]="draft.unitFor(values().amount ?? 1)"
+      />
+      @if (check().error; as message) {
+        <span class="tx__error-text" role="alert">{{ message }}</span>
+      } @else if (check().hint; as hint) {
+        <span class="tx__hint">{{ hint }}</span>
+      }
+    </div>
+
+    @if (draft.kind === 'consume') {
+      <div class="tx__field">
+        <span class="tx__label" id="tx-from">Consume from</span>
+        <div class="tx__chips" role="group" aria-labelledby="tx-from">
+          <button
+            type="button"
+            pvChip
+            [selected]="values().locationId === null"
+            (click)="form.controls.locationId.setValue(null)"
+          >
+            All locations
+          </button>
+          @for (location of draft.locations; track location.id) {
+            <button
+              type="button"
+              pvChip
+              [selected]="values().locationId === location.id"
+              (click)="form.controls.locationId.setValue(location.id)"
+            >
+              {{ location.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="tx__switch">
+        <pv-switch label="Spoiled" formControlName="spoiled" />
+        <span class="tx__hint">Records the amount as wasted in the stock journal</span>
+      </div>
+    }
+
+    @if (problem(); as problem) {
+      <div class="tx__problem" role="alert">
+        <strong>{{ problem.title }}</strong>
+        <span>{{ problem.body }}</span>
+        <div class="tx__problem-actions">
+          @if ((shortage()?.available ?? 0) > 0) {
+            <button type="button" pvButton (click)="consumeAvailable()">
+              Consume {{ shortage()?.available }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (error(); as message) {
+      <div class="tx__error" role="alert">{{ message }}</div>
+    }
+  </div>
+
+  @if (!android) {
+    <div class="tx__footer">
+      <button type="button" pvButton="text" (click)="handle.close()">Cancel</button>
+      <button type="submit" pvButton [disabled]="saving() || check().error !== null">
+        {{ saveLabel() }}
+      </button>
+    </div>
+  }
+</form>

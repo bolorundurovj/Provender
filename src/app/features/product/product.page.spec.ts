@@ -25,6 +25,7 @@ import { CLOCK } from '../../core/clock/clock';
 import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
 import { type Notification, NOTIFIER } from '../../core/notifications/notifier';
 import { QuickActions } from '../../core/stock/quick-actions';
+import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
 import { productTitle } from './product-title';
 import { ProductPage } from './product.page';
 
@@ -146,19 +147,26 @@ describe('ProductPage', () => {
     await expectNoSeriousA11yViolations(element);
   });
 
-  it('books Consume 1, Mark as opened and a stock entry through the quick actions', async () => {
+  it('books Consume 1 and a stock entry, and opens the booking dialogs', async () => {
     const { element } = await open('/stock/3');
     const quick = TestBed.inject(QuickActions);
+    const dialogs = TestBed.inject(TransactionDialogs);
     const one = vi.spyOn(quick, 'consumeOne').mockResolvedValue(null);
-    const opened = vi.spyOn(quick, 'openOne').mockResolvedValue(null);
     const entry = vi.spyOn(quick, 'consumeEntry').mockResolvedValue(null);
+    const opened = vi.spyOn(dialogs, 'open').mockResolvedValue(false);
+    const consume = vi.spyOn(dialogs, 'consume').mockResolvedValue(false);
+    const purchase = vi.spyOn(dialogs, 'purchase').mockResolvedValue(false);
+    const button = (label: string): HTMLButtonElement | undefined =>
+      [...element.querySelectorAll<HTMLButtonElement>('button')].find((b) => text(b) === label);
     element.querySelector<HTMLButtonElement>('.summary__primary')?.click();
-    [...element.querySelectorAll<HTMLButtonElement>('button')]
-      .find((b) => text(b) === 'Mark as opened')
-      ?.click();
+    button('Mark as opened')?.click();
+    button('Consume…')?.click();
+    button('Purchase')?.click();
     element.querySelector<HTMLButtonElement>('.entries__consume')?.click();
     expect(one).toHaveBeenCalledWith(expect.objectContaining({ productId: 3 }));
-    expect(opened).toHaveBeenCalledWith(expect.objectContaining({ productId: 3 }));
+    expect(opened).toHaveBeenCalledWith(3, expect.any(HTMLButtonElement));
+    expect(consume).toHaveBeenCalledWith(3, expect.any(HTMLButtonElement));
+    expect(purchase).toHaveBeenCalledWith(3, expect.any(HTMLButtonElement));
     expect(entry).toHaveBeenCalledWith(
       expect.objectContaining({ productId: 3 }),
       expect.objectContaining({ stockId: '6b1d3708d3ca5' }),
@@ -205,6 +213,7 @@ describe('ProductPage', () => {
     expect(text(element.querySelector('.entry__amount'))).toBe('2 Pots');
     expect(text(element.querySelector('.entry__meta'))).toBe('Fridge · $1.50 per Pot');
     expect([...element.querySelectorAll('.summary__chips button')].map((b) => text(b))).toEqual([
+      'Consume',
       'Mark as opened',
       'Add to shopping list',
     ]);

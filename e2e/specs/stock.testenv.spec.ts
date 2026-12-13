@@ -3,6 +3,7 @@ import {
   connect,
   grocyAmount,
   grocyEntries,
+  latestLogRow,
   shoppingListAmount,
   testEnvironmentKey,
 } from '../support/grocy';
@@ -142,6 +143,31 @@ test.describe('purchase against the test Grocy', { tag: '@testenv' }, () => {
     expect(await grocyAmount(GREEK_YOGHURT)).toBe(before + 1);
     const newest = (await grocyEntries(GREEK_YOGHURT)).at(-1);
     expect(newest).toMatchObject({ amount: 1 });
+    await page.locator('pv-snackbar').getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(before);
+  });
+});
+
+test.describe('consume dialog against the test Grocy', { tag: '@testenv' }, () => {
+  test('records a spoiled consume in the stock log and undoes it', async ({ page, baseURL }) => {
+    const before = await grocyAmount(GREEK_YOGHURT);
+    await connect(page, baseURL ?? '', testEnvironmentKey());
+    await page.goto(`/stock/${String(GREEK_YOGHURT)}`);
+    await page.getByRole('button', { name: 'Consume…', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Consume · Greek yoghurt' });
+    await dialog.getByRole('switch', { name: 'Spoiled' }).click();
+    await dialog.getByRole('button', { name: 'Consume 1 Pot' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('pv-snackbar')).toContainText(
+      'Consumed 1 Pot of Greek yoghurt (spoiled)',
+    );
+    expect(await latestLogRow(GREEK_YOGHURT)).toMatchObject({
+      transaction_type: 'consume',
+      spoiled: 1,
+      amount: -1,
+      undone: 0,
+    });
+    expect(await grocyAmount(GREEK_YOGHURT)).toBe(before - 1);
     await page.locator('pv-snackbar').getByRole('button', { name: 'Undo' }).click();
     await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(before);
   });

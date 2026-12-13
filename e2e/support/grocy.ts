@@ -24,6 +24,7 @@ const ROUTES: Readonly<Record<string, string>> = {
   users: 'users-list',
   'stock/products/3': 'stock-product-details',
   'stock/products/3/entries': 'stock-product-entries',
+  'stock/products/3/locations': 'stock-product-locations',
   'objects/product_barcodes': 'objects-product-barcodes',
   'objects/shopping_locations': 'objects-shopping-locations',
 };
@@ -80,4 +81,20 @@ export async function grocyEntries(
     { headers: { 'GROCY-API-KEY': testEnvironmentKey() } },
   );
   return (await response.json()) as { id: number; stock_id: string; amount: number }[];
+}
+
+export async function latestLogRow(
+  productId: number,
+): Promise<{ transaction_type: string; spoiled: number; amount: number; undone: number } | null> {
+  const response = await fetch(
+    `http://127.0.0.1:9283/api/objects/stock_log?query%5B%5D=product_id%3D${String(productId)}&order=id%3Adesc&limit=1`,
+    { headers: { 'GROCY-API-KEY': testEnvironmentKey() } },
+  );
+  const rows = (await response.json()) as {
+    transaction_type: string;
+    spoiled: number;
+    amount: number;
+    undone: number;
+  }[];
+  return rows[0] ?? null;
 }

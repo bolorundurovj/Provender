@@ -7,7 +7,7 @@ import { OFFLINE_REASON, QuickActions } from './quick-actions';
 import { StockStore } from './stock.store';
 
 export type ProductActionKind =
-  'consumeOne' | 'consumeAll' | 'openOne' | 'purchase' | 'addToList' | 'details';
+  'consumeOne' | 'consumeAll' | 'openOne' | 'purchase' | 'consume' | 'addToList' | 'details';
 
 export interface ProductActionView {
   readonly kind: ProductActionKind;

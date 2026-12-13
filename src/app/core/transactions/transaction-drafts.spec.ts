@@ -4,6 +4,10 @@ import locationsFixture from '../../../../test/fixtures/grocy/4.7.1/objects-loca
 import storesFixture from '../../../../test/fixtures/grocy/4.7.1/objects-shopping-locations.json';
 import restricted from '../../../../test/fixtures/grocy/4.7.1/restricted-purchase.json';
 import details from '../../../../test/fixtures/grocy/4.7.1/stock-product-details.json';
+import consumeFixture from '../../../../test/fixtures/grocy/4.7.1/booking-consume.json';
+import insufficient from '../../../../test/fixtures/grocy/4.7.1/booking-consume-insufficient.json';
+import openFixture from '../../../../test/fixtures/grocy/4.7.1/booking-open.json';
+import productLocations from '../../../../test/fixtures/grocy/4.7.1/stock-product-locations.json';
 import notFound from '../../../../test/fixtures/grocy/4.7.1/stock-product-not-found.json';
 import stockLog from '../../../../test/fixtures/grocy/4.7.1/stock-log-query.json';
 import { RoutedHttpPort, recordedOutcome } from '../../../testing/fixtures';
@@ -13,7 +17,7 @@ import { HTTP_PORT } from '../../platform/http/provide-http';
 import { CLOCK } from '../clock/clock';
 import { CONNECTION_SOURCE } from '../connection/connection-config';
 import { type Notification, NOTIFIER } from '../notifications/notifier';
-import { type PurchaseDraft, TransactionDrafts } from './transaction-drafts';
+import { type ConsumeDraft, type PurchaseDraft, TransactionDrafts } from './transaction-drafts';
 
 const json = (body: unknown): HttpOutcome => ({
   kind: 'response',
@@ -24,6 +28,7 @@ function setup(product: unknown = details.response.body) {
   const http = new RoutedHttpPort([
     [/GET \/api\/stock\/products\/3$/, () => json(product)],
     [/GET \/api\/stock\/products\/99$/, () => recordedOutcome(notFound)],
+    [/GET \/api\/stock\/products\/3\/locations/, () => recordedOutcome(productLocations)],
     [/shopping_locations/, () => recordedOutcome(storesFixture)],
     [/objects\/locations/, () => recordedOutcome(locationsFixture)],
     [/objects\/stock_log/, () => recordedOutcome(stockLog)],
@@ -150,5 +155,88 @@ describe('TransactionDrafts.purchase', () => {
       ok: false,
       message: 'Greek yoghurt: “Purchase 1 Pot” was not saved. Permission missing: STOCK_PURCHASE',
     });
+  });
+});
+
+async function consumeDraft(
+  drafts: TransactionDrafts,
+  kind: 'consume' | 'open' = 'consume',
+): Promise<ConsumeDraft> {
+  const draft = await drafts.consume(3, kind);
+  if (!('defaults' in draft)) {
+    throw new Error(`no draft: ${draft.kind}`);
+  }
+  return draft;
+}
+
+describe('TransactionDrafts.consume', () => {
+  it('offers the locations with stock and checks the amount against them', async () => {
+    const draft = await consumeDraft(setup().drafts);
+    expect(draft.title).toBe('Consume · Greek yoghurt');
+    expect(draft.defaults).toEqual({ amount: 1, locationId: null, spoiled: false });
+    expect(draft.locations).toEqual([{ id: 2, name: 'Fridge', label: 'Fridge (2)', available: 2 }]);
+    expect(draft.check({ amount: 2, locationId: null, spoiled: false })).toEqual({
+      error: null,
+      hint: '2 Pots available',
+    });
+    expect(draft.check({ amount: 3, locationId: 2, spoiled: false })).toEqual({
+      error: 'Only 2 Pots in stock at Fridge.',
+      hint: null,
+    });
+    expect(draft.available(9)).toBe(0);
+    expect(draft.saveLabel(2)).toBe('Consume 2 Pots');
+    expect(draft.insufficient(2, 1)).toEqual({
+      title: 'Only 1 Pot of Greek yoghurt in stock',
+      body: 'You entered 2. Consume the 1 Pot in stock, or use Inventory if the stock amount is wrong.',
+    });
+  });
+
+  it('consumes as spoiled from one location and says so in the toast', async () => {
+    const { http, notices, drafts } = setup();
+    const draft = await consumeDraft(drafts);
+    http.route(/POST \/api\/stock\/products\/3\/consume/, () => recordedOutcome(consumeFixture));
+    expect(await draft.submit({ amount: 1, locationId: 2, spoiled: true })).toEqual({ ok: true });
+    const post = http.requests.find((request) => request.url.endsWith('/consume'));
+    expect(post?.body).toEqual({
+      type: 'json',
+      value: { amount: 1, spoiled: true, location_id: 2 },
+    });
+    expect(notices.at(-1)?.message).toBe('Consumed 1 Pot of Greek yoghurt (spoiled)');
+  });
+
+  it('returns the amount Grocy has when there is not enough stock', async () => {
+    const { http, drafts } = setup();
+    const draft = await consumeDraft(drafts);
+    http.route(/POST \/api\/stock\/products\/3\/consume/, () => recordedOutcome(insufficient));
+    const result = await draft.submit({ amount: 5, locationId: null, spoiled: false });
+    expect(result).toMatchObject({ ok: false, available: 2 });
+    expect(await draft.submit({ amount: 0, locationId: null, spoiled: false })).toMatchObject({
+      ok: false,
+      message: 'Enter an amount greater than 0.',
+    });
+  });
+
+  it('marks an amount as opened against the unopened stock', async () => {
+    const { http, notices, drafts } = setup();
+    const draft = await consumeDraft(drafts, 'open');
+    expect(draft.title).toBe('Mark as opened · Greek yoghurt');
+    expect(draft.saveLabel(1)).toBe('Mark as opened');
+    expect(draft.check({ amount: 3, locationId: null, spoiled: false }).error).toBe(
+      'Only 2 Pots unopened in stock.',
+    );
+    expect(draft.check({ amount: 1, locationId: null, spoiled: false }).hint).toBe(
+      '2 Pots unopened',
+    );
+    http.route(/POST \/api\/stock\/products\/3\/open/, () => recordedOutcome(openFixture));
+    expect(await draft.submit(draft.defaults)).toEqual({ ok: true });
+    const post = http.requests.find((request) => request.url.endsWith('/open'));
+    expect(post?.body).toEqual({ type: 'json', value: { amount: 1 } });
+    expect(notices.at(-1)?.message).toBe('Marked 1 Pot of Greek yoghurt as opened');
+  });
+
+  it('reports a product that cannot be loaded', async () => {
+    const { http, drafts } = setup();
+    http.route(/products\/99\/locations/, () => recordedOutcome(notFound));
+    expect(await drafts.consume(99)).toMatchObject({ kind: 'NotFound' });
   });
 });

@@ -13,6 +13,7 @@ async function settle(): Promise<void> {
 }
 
 const purchaseDialog = vi.fn(() => Promise.resolve(true));
+const consumeDialog = vi.fn(() => Promise.resolve(true));
 
 const panel = (): HTMLElement | null => document.querySelector('pv-overlay-panel');
 
@@ -33,7 +34,10 @@ function open(platform: UiPlatform, run: () => void = vi.fn()): void {
   TestBed.configureTestingModule({
     providers: [
       { provide: UI_PLATFORM, useValue: platform },
-      { provide: TransactionDialogs, useValue: { purchase: purchaseDialog } },
+      {
+        provide: TransactionDialogs,
+        useValue: { purchase: purchaseDialog, consume: consumeDialog },
+      },
     ],
   });
   TestBed.inject(ProductActionsSheet).open(model(run));
@@ -73,6 +77,7 @@ describe('ProductActionsSheet', () => {
     expect(labels).toEqual([
       'Consume 1 Pot Not in stock',
       'Purchase',
+      'Consume Not in stock',
       'Add to shopping list',
       'Product details',
     ]);

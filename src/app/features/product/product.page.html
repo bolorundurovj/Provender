@@ -42,7 +42,15 @@
             <pv-icon name="plus" size="small" />Purchase
           </button>
           @if (!android) {
-            <button type="button" pvButton="text" [disabled]="!canOpen()" (click)="openOne()">
+            <button
+              type="button"
+              pvButton="text"
+              [disabled]="!canConsume()"
+              (click)="consume($event)"
+            >
+              Consume…
+            </button>
+            <button type="button" pvButton="text" [disabled]="!canOpen()" (click)="openOne($event)">
               Mark as opened
             </button>
             <button
@@ -57,7 +65,10 @@
         </div>
         @if (android) {
           <div class="summary__chips">
-            <button type="button" pvChip [disabled]="!canOpen()" (click)="openOne()">
+            <button type="button" pvChip [disabled]="!canConsume()" (click)="consume($event)">
+              <pv-icon name="minus" size="small" />Consume
+            </button>
+            <button type="button" pvChip [disabled]="!canOpen()" (click)="openOne($event)">
               <pv-icon name="open" size="small" />Mark as opened
             </button>
             <button type="button" pvChip [disabled]="!list.available" (click)="addToList(details)">

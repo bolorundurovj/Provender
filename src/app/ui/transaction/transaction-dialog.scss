@@ -138,6 +138,33 @@
   color: var(--pv-color-on-expired-container);
 }
 
+.tx__error-text {
+  color: var(--pv-color-expired);
+  font-size: var(--pv-type-supporting-size);
+}
+
+.tx__switch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-1);
+}
+
+.tx__problem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-2);
+  padding: var(--pv-space-3) var(--pv-space-4);
+  border-radius: var(--pv-radius-medium);
+  background: var(--pv-color-due-soon-container);
+  color: var(--pv-color-on-due-soon-container);
+}
+
+.tx__problem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pv-space-2);
+}
+
 .tx__footer {
   display: flex;
   gap: var(--pv-space-2);

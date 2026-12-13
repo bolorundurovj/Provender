@@ -126,11 +126,22 @@ export class ProductPage {
     }
   }
 
-  protected openOne(): void {
-    const item = this.item();
-    if (item) {
-      void this.actions.openOne(item);
+  protected openOne(event: Event): void {
+    const id = this.store.productId();
+    if (id !== null) {
+      void this.dialogs.open(id, this.trigger(event));
     }
+  }
+
+  protected consume(event: Event): void {
+    const id = this.store.productId();
+    if (id !== null) {
+      void this.dialogs.consume(id, this.trigger(event));
+    }
+  }
+
+  private trigger(event: Event): HTMLElement | null {
+    return event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
   }
 
   protected consumeEntry(entry: StockEntry): void {
@@ -151,10 +162,7 @@ export class ProductPage {
   protected purchase(event: Event): void {
     const id = this.store.productId();
     if (id !== null) {
-      void this.dialogs.purchase(
-        id,
-        event.currentTarget instanceof HTMLElement ? event.currentTarget : null,
-      );
+      void this.dialogs.purchase(id, this.trigger(event));
     }
   }
 

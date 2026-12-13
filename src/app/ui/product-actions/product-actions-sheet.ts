@@ -18,6 +18,7 @@ const ICONS: Readonly<Record<ProductActionKind, IconName>> = {
   consumeAll: 'consume',
   openOne: 'open',
   purchase: 'plus',
+  consume: 'minus',
   addToList: 'cart',
   details: 'info',
 };
@@ -81,9 +82,16 @@ export class ProductActionsSheet {
       disabledReason: this.connectivity.online() ? null : OFFLINE_REASON,
       run: () => void this.dialogs.purchase(model.productId, trigger),
     };
+    const consume: ProductActionView = {
+      kind: 'consume',
+      label: 'Consume',
+      disabledReason:
+        model.actions.find((action) => action.kind === 'consumeOne')?.disabledReason ?? null,
+      run: () => void this.dialogs.consume(model.productId, trigger),
+    };
     const at = model.actions.findIndex((action) => action.kind === 'addToList');
     const actions = [...model.actions];
-    actions.splice(at < 0 ? actions.length : at, 0, purchase);
+    actions.splice(at < 0 ? actions.length : at, 0, purchase, consume);
     return this.overlays.open(ProductActionsComponent, {
       kind: this.android ? 'sheet' : 'dialog',
       label: `Actions for ${model.name}`,
