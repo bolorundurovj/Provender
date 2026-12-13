@@ -22,7 +22,11 @@
         <span class="app-bar__spacer"></span>
       }
       <h1 class="app-bar__title">{{ title() }}</h1>
-      <span class="app-bar__actions"><ng-content select="[pvBarActions]" /></span>
+      <span class="app-bar__actions">
+        @if (pageActions(); as actions) {
+          <ng-container *ngTemplateOutlet="actions" />
+        }
+      </span>
     </header>
   }
 

@@ -1,0 +1,108 @@
+<ng-template #barActions>
+  <button
+    type="button"
+    class="bar-action"
+    [attr.aria-label]="grouped() ? 'Show as one list' : 'Group by product group'"
+    [attr.aria-pressed]="grouped()"
+    (click)="grouped.set(!grouped())"
+  >
+    <pv-icon name="group" />
+  </button>
+  <a class="bar-action" routerLink="/journal" aria-label="Stock journal">
+    <pv-icon name="journal" />
+  </a>
+</ng-template>
+
+<div class="stock">
+  <div class="filter">
+    <label for="android-stock-filter" class="visually-hidden">Filter products</label>
+    <div class="filter__field">
+      <pv-icon name="search" size="small" />
+      <input
+        id="android-stock-filter"
+        type="search"
+        placeholder="Filter products"
+        [value]="store.filters().text"
+        (input)="setText($event)"
+      />
+    </div>
+  </div>
+
+  <div class="chips" role="group" aria-label="Status">
+    @for (chip of chips(); track chip.label) {
+      <button
+        type="button"
+        pvChip
+        [selected]="store.filters().status === chip.status"
+        [count]="chip.count"
+        (click)="setStatus(chip.status)"
+      >
+        {{ chip.label }}
+      </button>
+    }
+  </div>
+
+  <div class="chips chips--locations" role="group" aria-label="Location">
+    <button
+      type="button"
+      pvChip
+      [selected]="store.filters().locationId === null"
+      (click)="setLocation(null)"
+    >
+      All locations
+    </button>
+    @for (location of locations(); track location[0]) {
+      <button
+        type="button"
+        pvChip
+        [selected]="store.filters().locationId === location[0]"
+        (click)="setLocation(location[0])"
+      >
+        {{ location[1] }}
+      </button>
+    }
+  </div>
+
+  <p class="summary">{{ summary() }}</p>
+
+  @for (group of groups(); track group.name) {
+    @if (group.name !== null) {
+      <h2 class="group">{{ group.name }}</h2>
+    }
+    @for (row of group.rows; track row.item.productId) {
+      <div class="row">
+        <a class="row__main" [routerLink]="['/stock', row.item.productId]">
+          <span class="row__tile"><pv-icon name="stock" /></span>
+          <span class="row__text">
+            <span class="row__name">{{ row.item.product.name }}</span>
+            <span class="row__meta">{{ amount(row.item) }} · {{ location(row.item) }}</span>
+            @if (chipStatus(row); as status) {
+              <pv-status-chip class="row__chip" [status]="status" [detail]="chipDetail(row)" />
+            }
+          </span>
+        </a>
+        <button
+          type="button"
+          class="row__icon"
+          [disabled]="!actions.consumeAvailability(row.item).enabled"
+          [attr.aria-label]="quickLabel(row.item)"
+          [title]="quickLabel(row.item)"
+          (click)="actions.consumeOne(row.item)"
+        >
+          <pv-icon name="consume" />
+        </button>
+        <a
+          class="row__icon"
+          [routerLink]="['/stock', row.item.productId]"
+          [attr.aria-label]="'More actions for ' + row.item.product.name"
+        >
+          <pv-icon name="more" />
+        </a>
+      </div>
+    }
+  }
+
+  @if (store.filteredRows().length === 0) {
+    <p class="empty">No products match these filters.</p>
+  }
+</div>

@@ -1,4 +1,4 @@
-import { Location } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,6 +11,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { CONNECT_PATH } from '../../core/connection/require-connection.guard';
+import { PageActions } from '../../core/navigation/page-actions.service';
 import { PageTitle } from '../../core/navigation/page-title.service';
 import { SYSTEM_BACK } from '../../platform/system/system-back';
 import { IconComponent } from '../../ui/icon/icon.component';
@@ -29,7 +30,7 @@ function pathOf(url: string): string {
 
 @Component({
   selector: 'pv-android-shell',
-  imports: [IconComponent, RouterLink],
+  imports: [NgTemplateOutlet, IconComponent, RouterLink],
   templateUrl: './android-shell.component.html',
   styleUrl: './android-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +40,7 @@ export class AndroidShellComponent {
 
   protected readonly shell = inject(ShellStore);
   protected readonly title = inject(PageTitle).title;
+  protected readonly pageActions = inject(PageActions).template;
   protected readonly tabs = ANDROID_TABS;
   private readonly router = inject(Router);
   private readonly location = inject(Location);

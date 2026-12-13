@@ -67,3 +67,63 @@ test.describe('web stock overview', () => {
     await expect(page).toHaveScreenshot('stock-overview.png');
   });
 });
+
+test.describe('Android stock overview', () => {
+  test.beforeEach(async ({ page }) => {
+    test.skip(
+      page.viewportSize()?.width !== 412,
+      'The Android stock overview is checked at phone size',
+    );
+    await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+    await mockGrocy(page);
+    await connect(page, 'https://grocy.home.lan', 'recorded-key', 'android');
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Stock' })
+      .click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Stock overview' })).toBeVisible();
+    await expect(page.locator('.row__name')).toHaveCount(5);
+  });
+
+  test('lists products most urgent first and combines the filters', async ({ page }) => {
+    const names = page.locator('.row__name');
+    await expect(names).toHaveText(['Milk', 'Bread', 'Greek yoghurt', 'Eggs', 'Frozen peas']);
+    await page
+      .getByRole('group', { name: 'Status' })
+      .getByRole('button', { name: /^Expired/ })
+      .click();
+    await expect(names).toHaveText(['Milk']);
+    await page.getByRole('group', { name: 'Status' }).getByRole('button', { name: /^All/ }).click();
+    await page
+      .getByRole('group', { name: 'Location' })
+      .getByRole('button', { name: 'Fridge' })
+      .click();
+    await page.getByLabel('Filter products').fill('yog');
+    await expect(names).toHaveText(['Greek yoghurt']);
+    await page.getByLabel('Filter products').fill('peas');
+    await expect(page.getByText('No products match these filters.')).toBeVisible();
+  });
+
+  test('groups by product group from the app bar', async ({ page }) => {
+    await page.getByRole('button', { name: 'Group by product group' }).click();
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Bakery', 'Dairy', 'Frozen']);
+    await expect(page.getByRole('button', { name: 'Show as one list' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(page.getByRole('link', { name: 'Stock journal' })).toHaveAttribute(
+      'href',
+      '/journal',
+    );
+  });
+
+  test('has no serious accessibility violations', async ({ page }) => {
+    await expectNoSeriousA11yViolations(page);
+  });
+
+  test('matches the a-stock baselines', { tag: '@visual' }, async ({ page }) => {
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.snackbar__message')).toBeHidden({ timeout: 10_000 });
+    await expect(page).toHaveScreenshot('android-stock.png');
+  });
+});

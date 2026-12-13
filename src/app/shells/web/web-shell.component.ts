@@ -1,7 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { PageActions } from '../../core/navigation/page-actions.service';
 import { PageTitle } from '../../core/navigation/page-title.service';
 import { type ThemePreference, ThemeService } from '../../core/theme/theme.service';
 import { SegmentedComponent } from '../../ui/forms/segmented.component';
@@ -22,7 +24,14 @@ const MENU_ROUTES: Readonly<Record<Exclude<UserMenuChoice, 'sign-out'>, string>>
 
 @Component({
   selector: 'pv-web-shell',
-  imports: [IconComponent, LogoComponent, ReactiveFormsModule, SegmentedComponent, WebNavComponent],
+  imports: [
+    NgTemplateOutlet,
+    IconComponent,
+    LogoComponent,
+    ReactiveFormsModule,
+    SegmentedComponent,
+    WebNavComponent,
+  ],
   templateUrl: './web-shell.component.html',
   styleUrl: './web-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,6 +39,7 @@ const MENU_ROUTES: Readonly<Record<Exclude<UserMenuChoice, 'sign-out'>, string>>
 export class WebShellComponent {
   protected readonly shell = inject(ShellStore);
   protected readonly title = inject(PageTitle).title;
+  protected readonly pageActions = inject(PageActions).template;
   protected readonly navigation = WEB_NAVIGATION;
   protected readonly themes: readonly { value: ThemePreference; label: string }[] = [
     { value: 'light', label: 'Light' },

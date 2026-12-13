@@ -62,7 +62,11 @@
     </div>
     <header class="page-header">
       <h1 class="page-header__title">{{ title() }}</h1>
-      <div class="page-header__actions"><ng-content select="[pvPageActions]" /></div>
+      <div class="page-header__actions">
+        @if (pageActions(); as actions) {
+          <ng-container *ngTemplateOutlet="actions" />
+        }
+      </div>
     </header>
     <main id="main-content" class="main" tabindex="-1"><ng-content /></main>
   </div>

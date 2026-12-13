@@ -1,4 +1,29 @@
-import { type StockRow } from '../../core/stock/stock-selectors';
+import {
+  type AttentionStatus,
+  type StockFilters,
+  type StockRow,
+  filterRows,
+} from '../../core/stock/stock-selectors';
+
+export interface StatusChip {
+  readonly status: AttentionStatus | null;
+  readonly label: string;
+  readonly count: number;
+}
+
+export function statusChips(
+  rows: readonly StockRow[],
+  filters: StockFilters,
+  counts: Readonly<Record<AttentionStatus, number>>,
+): readonly StatusChip[] {
+  return [
+    { status: null, label: 'All', count: filterRows(rows, { ...filters, status: null }).length },
+    { status: 'dueSoon', label: 'Due soon', count: counts.dueSoon },
+    { status: 'overdue', label: 'Overdue', count: counts.overdue },
+    { status: 'expired', label: 'Expired', count: counts.expired },
+    { status: 'belowMin', label: 'Below min. stock', count: counts.belowMin },
+  ];
+}
 
 export type SortColumn = 'product' | 'amount' | 'due' | 'value';
 export type SortDirection = 'ascending' | 'descending';
@@ -30,6 +55,23 @@ export function sortRows(rows: readonly StockRow[], sort: StockSort): readonly S
   return [...rows].sort(
     (a, b) =>
       sign * compare(a, b, sort.column) || a.item.product.name.localeCompare(b.item.product.name),
+  );
+}
+
+const STATUS_RANK: Readonly<Record<StockRow['status'], number>> = {
+  expired: 0,
+  overdue: 1,
+  dueSoon: 2,
+  belowMin: 3,
+  ok: 4,
+};
+
+// Android board order: products that need attention first, most urgent first, then by name.
+export function sortByStatus(rows: readonly StockRow[]): readonly StockRow[] {
+  return [...rows].sort(
+    (a, b) =>
+      STATUS_RANK[a.status] - STATUS_RANK[b.status] ||
+      a.item.product.name.localeCompare(b.item.product.name),
   );
 }
 

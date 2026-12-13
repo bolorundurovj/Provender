@@ -1,5 +1,14 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  type TemplateRef,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, RouterOutlet, provideRouter } from '@angular/router';
 import user from '../../../../test/fixtures/grocy/4.7.1/user.json';
@@ -7,6 +16,7 @@ import { expectNoSeriousA11yViolations } from '../../../testing/axe';
 import { FakeHttpPort, recordedOutcome } from '../../../testing/fixtures';
 import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
 import { CredentialStore } from '../../core/credentials/credential-store';
+import { PageActions } from '../../core/navigation/page-actions.service';
 import { ThemeService } from '../../core/theme/theme.service';
 import { PlaceholderPage } from '../../features/placeholder/placeholder.page';
 import { HTTP_PORT } from '../../platform/http/provide-http';
@@ -17,16 +27,25 @@ import { WebShellComponent } from './web-shell.component';
 
 @Component({
   imports: [RouterOutlet, WebShellComponent],
-  template: `<pv-web-shell>
-    @if (actions()) {
-      <button pvPageActions type="button">New product</button>
-    }
-    <router-outlet />
-  </pv-web-shell>`,
+  template: `<ng-template #pageActions><button type="button">New product</button></ng-template>
+    <pv-web-shell>
+      <router-outlet />
+    </pv-web-shell>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class HostComponent {
   readonly actions = signal(false);
+  private readonly template = viewChild.required<TemplateRef<unknown>>('pageActions');
+
+  constructor() {
+    const pageActions = inject(PageActions);
+    const destroyRef = inject(DestroyRef);
+    effect(() => {
+      if (this.actions()) {
+        pageActions.show(this.template(), destroyRef);
+      }
+    });
+  }
 }
 
 const paths = WEB_NAVIGATION.flatMap((group) => group.items);
@@ -193,7 +212,7 @@ describe('WebShellComponent', () => {
     expect(overlay.querySelector('pv-overlay-panel')).toBeNull();
   });
 
-  it('projects page actions into the header and passes axe', async () => {
+  it('shows the page actions in the header and passes axe', async () => {
     const fixture = TestBed.createComponent(HostComponent);
     fixture.componentInstance.actions.set(true);
     await fixture.whenStable();

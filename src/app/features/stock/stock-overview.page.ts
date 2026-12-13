@@ -4,23 +4,33 @@ import { type StockItem } from '../../api/grocy/stock.models';
 import { CLOCK } from '../../core/clock/clock';
 import { formatAmount, formatDueDate } from '../../core/stock/format';
 import { QuickActions } from '../../core/stock/quick-actions';
-import { type AttentionStatus, type StockRow, filterRows } from '../../core/stock/stock-selectors';
+import { type AttentionStatus, type StockRow } from '../../core/stock/stock-selectors';
 import { StockStore } from '../../core/stock/stock.store';
+import { UI_PLATFORM } from '../../platform/platform';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { ChipComponent } from '../../ui/chip/chip.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { StatusChipComponent, type StatusKind } from '../../ui/status-chip/status-chip.component';
-import { DEFAULT_SORT, type SortColumn, formatMoney, nextSort, sortRows } from './stock-sort';
-
-interface StatusChip {
-  readonly status: AttentionStatus | null;
-  readonly label: string;
-  readonly count: number;
-}
+import { AndroidStockComponent } from './android-stock.component';
+import {
+  DEFAULT_SORT,
+  type SortColumn,
+  formatMoney,
+  nextSort,
+  sortRows,
+  statusChips,
+} from './stock-sort';
 
 @Component({
   selector: 'pv-stock-overview-page',
-  imports: [ButtonComponent, ChipComponent, IconComponent, RouterLink, StatusChipComponent],
+  imports: [
+    AndroidStockComponent,
+    ButtonComponent,
+    ChipComponent,
+    IconComponent,
+    RouterLink,
+    StatusChipComponent,
+  ],
   templateUrl: './stock-overview.page.html',
   styleUrl: './stock-overview.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,20 +38,14 @@ interface StatusChip {
 export class StockOverviewPage {
   protected readonly store = inject(StockStore);
   protected readonly actions = inject(QuickActions);
+  protected readonly android = inject(UI_PLATFORM) === 'android';
   private readonly now = inject(CLOCK);
   protected readonly sort = signal(DEFAULT_SORT);
   protected readonly grouped = signal(false);
 
-  protected readonly chips = computed<readonly StatusChip[]>(() => {
-    const counts = this.store.filterCounts();
-    return [
-      { status: null, label: 'All', count: this.withoutStatus() },
-      { status: 'dueSoon', label: 'Due soon', count: counts.dueSoon },
-      { status: 'overdue', label: 'Overdue', count: counts.overdue },
-      { status: 'expired', label: 'Expired', count: counts.expired },
-      { status: 'belowMin', label: 'Below min. stock', count: counts.belowMin },
-    ];
-  });
+  protected readonly chips = computed(() =>
+    statusChips(this.store.rows(), this.store.filters(), this.store.filterCounts()),
+  );
 
   protected readonly groups = computed(() => {
     const sort = this.sort();
@@ -131,9 +135,5 @@ export class StockOverviewPage {
 
   protected chipStatus(row: StockRow): StatusKind | null {
     return row.status === 'ok' ? null : row.status;
-  }
-
-  private withoutStatus(): number {
-    return filterRows(this.store.rows(), { ...this.store.filters(), status: null }).length;
   }
 }
