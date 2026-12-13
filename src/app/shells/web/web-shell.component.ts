@@ -15,6 +15,7 @@ import { ShellStore } from '../shell.store';
 import { NavDrawerComponent } from './nav-drawer.component';
 import { type UserMenuChoice, UserMenuComponent } from './user-menu.component';
 import { WebNavComponent } from './web-nav.component';
+import { SearchPalette } from '../../ui/search/search-palette';
 
 const MENU_ROUTES: Readonly<Record<Exclude<UserMenuChoice, 'sign-out'>, string>> = {
   account: '/account',
@@ -35,6 +36,7 @@ const MENU_ROUTES: Readonly<Record<Exclude<UserMenuChoice, 'sign-out'>, string>>
   templateUrl: './web-shell.component.html',
   styleUrl: './web-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown)': 'onShortcut($event)' },
 })
 export class WebShellComponent {
   protected readonly shell = inject(ShellStore);
@@ -52,6 +54,7 @@ export class WebShellComponent {
   );
   private readonly overlays = inject(OverlayService);
   private readonly router = inject(Router);
+  private readonly palette = inject(SearchPalette);
 
   constructor() {
     this.theme.valueChanges.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((value) => {
@@ -80,6 +83,19 @@ export class WebShellComponent {
       await this.shell.signOut();
     } else if (choice) {
       await this.router.navigateByUrl(MENU_ROUTES[choice]);
+    }
+  }
+
+  protected openSearch(event: Event): void {
+    this.palette.open(event.currentTarget instanceof HTMLElement ? event.currentTarget : null);
+  }
+
+  protected onShortcut(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      this.palette.open(
+        document.activeElement instanceof HTMLElement ? document.activeElement : null,
+      );
     }
   }
 }

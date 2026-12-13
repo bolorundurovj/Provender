@@ -22,7 +22,7 @@ async function connectAndroid(page: Page): Promise<void> {
   await page.getByLabel('API key').fill('recorded-key');
   await page.getByRole('button', { name: 'Test connection' }).click();
   await page.getByRole('button', { name: 'Save and continue' }).click();
-  await expect(page.getByRole('button', { name: 'Search Provender' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Search Provender' })).toBeVisible();
 }
 
 test.describe('Android shell', () => {

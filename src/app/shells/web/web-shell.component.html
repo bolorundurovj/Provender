@@ -11,7 +11,12 @@
       </span>
     </div>
     <div class="search">
-      <button type="button" class="search__button" aria-keyshortcuts="Control+K">
+      <button
+        type="button"
+        class="search__button"
+        aria-keyshortcuts="Control+K Meta+K"
+        (click)="openSearch($event)"
+      >
         <pv-icon name="search" size="small" />
         <span class="search__label">Search</span>
         <kbd class="search__key">Ctrl K</kbd>

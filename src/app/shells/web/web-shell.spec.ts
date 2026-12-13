@@ -24,6 +24,7 @@ import { SECRET_STORE } from '../../platform/secure-storage/secret-store';
 import { WEB_NAVIGATION } from '../navigation';
 import { ShellStore } from '../shell.store';
 import { WebShellComponent } from './web-shell.component';
+import { SearchPalette } from '../../ui/search/search-palette';
 
 @Component({
   imports: [RouterOutlet, WebShellComponent],
@@ -138,8 +139,19 @@ describe('WebShellComponent', () => {
     expect(element.querySelector('.account__avatar')?.textContent).toBe('AD');
     expect(element.querySelector('.status')?.textContent).toContain('Grocy at grocy.home.lan');
     expect(element.querySelector('.search__button')?.getAttribute('aria-keyshortcuts')).toBe(
-      'Control+K',
+      'Control+K Meta+K',
     );
+  });
+
+  it('opens the search palette from the button and with Ctrl K or Cmd K', () => {
+    const open = vi.spyOn(TestBed.inject(SearchPalette), 'open').mockReturnValue();
+    const button = element.querySelector<HTMLButtonElement>('.search__button');
+    button?.click();
+    expect(open).toHaveBeenLastCalledWith(button);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'K', metaKey: true }));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k' }));
+    expect(open).toHaveBeenCalledTimes(3);
   });
 
   it('switches the theme from the sidebar', async () => {

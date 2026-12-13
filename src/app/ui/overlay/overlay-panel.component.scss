@@ -41,6 +41,18 @@
   animation-name: panel-enter-up;
 }
 
+:host(.panel--palette) {
+  display: flex;
+  flex-direction: column;
+  width: min(calc(var(--pv-space-8) * 21.25), calc(100vw - var(--pv-space-8)));
+  max-height: calc(100vh - var(--pv-space-8) * 3.75);
+  overflow: hidden;
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: calc(var(--pv-radius-medium) + 2px);
+  box-shadow: var(--pv-elevation-5);
+  animation-name: panel-enter-up;
+}
+
 :host(.panel--menu) {
   min-width: calc(var(--pv-space-8) * 7);
   padding: var(--pv-space-1) 0;

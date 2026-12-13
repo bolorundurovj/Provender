@@ -171,6 +171,8 @@ export class OverlayService {
         return global.centerHorizontally().centerVertically();
       case 'dialog':
         return global.centerHorizontally().centerVertically();
+      case 'palette':
+        return global.top('72px').centerHorizontally();
     }
   }
 }

@@ -109,7 +109,9 @@ describe('AndroidShellComponent', () => {
   });
 
   it('shows the search bar and Scan button on the Dashboard', () => {
-    expect(element.querySelector('.search-bar__button')?.textContent).toContain('Search Provender');
+    const search = element.querySelector('.search-bar__button');
+    expect(search?.textContent).toContain('Search Provender');
+    expect(search?.getAttribute('href')).toBe('/search');
     expect(element.querySelector('h1.visually-hidden')?.textContent).toBe('Dashboard');
     expect(element.querySelector('.fab')?.textContent).toContain('Scan');
     expect(element.querySelector('.app-bar')).toBeNull();

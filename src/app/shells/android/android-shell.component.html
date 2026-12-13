@@ -3,10 +3,10 @@
     <h1 class="visually-hidden">{{ title() }}</h1>
     <div class="search-bar">
       <div class="search-bar__field">
-        <button type="button" class="search-bar__button">
+        <a class="search-bar__button" routerLink="/search">
           <pv-icon name="search" />
           Search Provender
-        </button>
+        </a>
         <a class="search-bar__avatar" routerLink="/settings" aria-label="Settings and household">
           {{ avatar() }}
         </a>

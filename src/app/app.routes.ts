@@ -52,6 +52,12 @@ export const routes: Routes = [
   placeholder('settings', 'Settings'),
   placeholder('account', 'My account'),
   {
+    path: 'search',
+    title: 'Search',
+    canActivate: [requireConnection],
+    loadComponent: () => import('./features/search/search.page').then((m) => m.SearchPage),
+  },
+  {
     path: 'more',
     title: 'More',
     canActivate: [requireConnection],

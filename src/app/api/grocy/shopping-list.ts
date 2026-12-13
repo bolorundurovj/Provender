@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { type ApiRequest } from '../core/api-client';
+import { type EntityDefinition } from './objects';
 
 export const DEFAULT_SHOPPING_LIST = 1;
 
@@ -30,6 +31,24 @@ const itemSchema = v.pipe(
     done: row.done === 1,
   })),
 );
+
+export interface ShoppingListNoteInput {
+  readonly note: string;
+  readonly amount: number;
+  readonly listId: number;
+}
+
+// Shopping list rows written through the generic objects API, used for free-text notes.
+export const shoppingListRows: EntityDefinition<ShoppingListItem, ShoppingListNoteInput> = {
+  name: 'shopping_list',
+  schema: itemSchema,
+  toFields: (input) => ({
+    note: input.note,
+    amount: input.amount,
+    shopping_list_id: input.listId,
+  }),
+  fieldOfColumn: { note: 'note', amount: 'amount', shopping_list_id: 'listId' },
+};
 
 export function shoppingListItems(
   listId = DEFAULT_SHOPPING_LIST,
