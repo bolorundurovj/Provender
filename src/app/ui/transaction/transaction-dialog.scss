@@ -1,0 +1,204 @@
+// Web board TRANSACTION DRAWER (480 px, 18 px title, footer with Cancel and the long save label)
+// and Android board TRANSACTION DIALOG (full screen, close and save in a 64 px top bar).
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.tx {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tx__head {
+  display: flex;
+  gap: var(--pv-space-3);
+  align-items: center;
+  padding: calc(var(--pv-space-4) + 2px) calc(var(--pv-space-4) + var(--pv-space-1));
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+}
+
+.tx__title {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.tx__icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--pv-space-8) + 2px);
+  height: calc(var(--pv-space-8) + 2px);
+  border: 0;
+  border-radius: var(--pv-radius-small);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tx__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--pv-space-4);
+  padding: var(--pv-space-4) calc(var(--pv-space-4) + var(--pv-space-1));
+  overflow-y: auto;
+}
+
+.tx__product {
+  display: flex;
+  gap: var(--pv-space-3);
+  align-items: center;
+}
+
+.tx__tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--pv-space-8) + var(--pv-space-2));
+  height: calc(var(--pv-space-8) + var(--pv-space-2));
+  border-radius: calc(var(--pv-radius-small) + 2px);
+  background: var(--pv-color-secondary-container);
+  color: var(--pv-color-on-secondary-container);
+}
+
+.tx__product-text,
+.tx__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-1);
+}
+
+.tx__field {
+  gap: var(--pv-space-2);
+}
+
+.tx__name {
+  font-weight: 600;
+}
+
+.tx__stock,
+.tx__hint,
+.tx__label,
+.tx__total-label {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-supporting-size);
+  font-variant-numeric: var(--pv-font-numeric);
+}
+
+.tx__label {
+  font-weight: 600;
+}
+
+.tx__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pv-space-2);
+}
+
+.tx__new {
+  border-style: dashed;
+  color: var(--pv-color-primary);
+}
+
+.tx__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pv-space-3);
+  align-items: end;
+}
+
+.tx__total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-1);
+}
+
+.tx__total-value {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--pv-space-8) + var(--pv-space-2));
+  padding: 0 var(--pv-space-3);
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-field);
+  color: var(--pv-color-on-surface-variant);
+  font-variant-numeric: var(--pv-font-numeric);
+}
+
+.tx__error {
+  padding: calc(var(--pv-space-2) + 2px) calc(var(--pv-space-3) + 2px);
+  border-radius: var(--pv-radius-small);
+  background: var(--pv-color-expired-container);
+  color: var(--pv-color-on-expired-container);
+}
+
+.tx__footer {
+  display: flex;
+  gap: var(--pv-space-2);
+  justify-content: flex-end;
+  padding: calc(var(--pv-space-3) + 2px) calc(var(--pv-space-4) + var(--pv-space-1));
+  border-top: 1px solid var(--pv-color-outline-variant);
+}
+
+.tx__icon-button:focus-visible,
+.tx__head-save:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+}
+
+:host-context([data-platform='android']) {
+  .tx__head {
+    gap: var(--pv-space-1);
+    min-height: calc(var(--pv-space-8) * 2);
+    padding: 0 var(--pv-space-2) 0 var(--pv-space-1);
+    border-bottom: 0;
+  }
+
+  .tx__icon-button {
+    width: var(--pv-touch-target);
+    height: var(--pv-touch-target);
+    border-radius: var(--pv-radius-full);
+  }
+
+  .tx__title {
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  .tx__head-save {
+    min-height: var(--pv-touch-target);
+    padding: 0 var(--pv-space-3);
+    border: 0;
+    background: none;
+    color: var(--pv-color-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .tx__body {
+    padding: var(--pv-space-2) var(--pv-space-4) var(--pv-space-6);
+  }
+
+  .tx__product {
+    gap: var(--pv-space-4);
+    padding: var(--pv-space-3);
+    border-radius: var(--pv-radius-large);
+    background: var(--pv-color-surface-container-low);
+  }
+
+  .tx__tile {
+    width: var(--pv-touch-target);
+    height: var(--pv-touch-target);
+    border-radius: var(--pv-radius-medium);
+  }
+
+  .tx__error {
+    border-radius: var(--pv-radius-medium);
+  }
+}

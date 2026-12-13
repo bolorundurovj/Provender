@@ -125,3 +125,24 @@ test.describe('product page against the test Grocy', { tag: '@testenv' }, () => 
     await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(total);
   });
 });
+
+test.describe('purchase against the test Grocy', { tag: '@testenv' }, () => {
+  test('purchases with the product defaults and undoes from the toast', async ({
+    page,
+    baseURL,
+  }) => {
+    const before = await grocyAmount(GREEK_YOGHURT);
+    await connect(page, baseURL ?? '', testEnvironmentKey());
+    await page.goto(`/stock/${String(GREEK_YOGHURT)}`);
+    await page.getByRole('button', { name: 'Purchase', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Purchase · Greek yoghurt' });
+    await dialog.getByRole('button', { name: 'Purchase 1 Pot' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('pv-snackbar')).toContainText('Purchased 1 Pot of Greek yoghurt');
+    expect(await grocyAmount(GREEK_YOGHURT)).toBe(before + 1);
+    const newest = (await grocyEntries(GREEK_YOGHURT)).at(-1);
+    expect(newest).toMatchObject({ amount: 1 });
+    await page.locator('pv-snackbar').getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(() => grocyAmount(GREEK_YOGHURT)).toBe(before);
+  });
+});

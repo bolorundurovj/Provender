@@ -3,6 +3,7 @@ import { expectNoSeriousA11yViolations } from '../../../testing/axe';
 import { type ProductActionsModel } from '../../core/stock/product-actions';
 import { UI_PLATFORM, type UiPlatform } from '../../platform/platform';
 import { OverlayService } from '../overlay/overlay.service';
+import { TransactionDialogs } from '../transaction/transaction-dialogs.service';
 import { ProductActionsSheet } from './product-actions-sheet';
 
 async function settle(): Promise<void> {
@@ -11,21 +12,30 @@ async function settle(): Promise<void> {
   }
 }
 
+const purchaseDialog = vi.fn(() => Promise.resolve(true));
+
 const panel = (): HTMLElement | null => document.querySelector('pv-overlay-panel');
 
 function model(run: () => void): ProductActionsModel {
   return {
+    productId: 3,
     name: 'Greek yoghurt',
     summary: '0 Pots · Fridge',
     actions: [
       { kind: 'consumeOne', label: 'Consume 1 Pot', disabledReason: 'Not in stock', run },
+      { kind: 'addToList', label: 'Add to shopping list', disabledReason: null, run },
       { kind: 'details', label: 'Product details', disabledReason: null, run },
     ],
   };
 }
 
 function open(platform: UiPlatform, run: () => void = vi.fn()): void {
-  TestBed.configureTestingModule({ providers: [{ provide: UI_PLATFORM, useValue: platform }] });
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: UI_PLATFORM, useValue: platform },
+      { provide: TransactionDialogs, useValue: { purchase: purchaseDialog } },
+    ],
+  });
   TestBed.inject(ProductActionsSheet).open(model(run));
 }
 
@@ -44,15 +54,30 @@ describe('ProductActionsSheet', () => {
     await settle();
     expect(panel()?.classList).toContain('panel--sheet');
     expect(panel()?.querySelector('.actions__summary')?.textContent).toBe('0 Pots · Fridge');
-    const [consume, details] = [
-      ...(panel()?.querySelectorAll<HTMLButtonElement>('.actions__item') ?? []),
-    ];
+    const items = [...(panel()?.querySelectorAll<HTMLButtonElement>('.actions__item') ?? [])];
+    const [consume, details] = [items[0], items.at(-1)];
     expect(consume?.disabled).toBe(true);
     const reason = panel()?.querySelector(`#${consume?.getAttribute('aria-describedby') ?? ''}`);
     expect(reason?.textContent).toBe('Not in stock');
     await expectNoSeriousA11yViolations(panel() ?? document.body);
     details?.click();
     expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds Purchase before Add to shopping list and opens the purchase dialog', async () => {
+    open('web');
+    await settle();
+    const labels = [...(panel()?.querySelectorAll('.actions__item') ?? [])].map((item) =>
+      item.textContent.trim(),
+    );
+    expect(labels).toEqual([
+      'Consume 1 Pot Not in stock',
+      'Purchase',
+      'Add to shopping list',
+      'Product details',
+    ]);
+    [...(panel()?.querySelectorAll<HTMLButtonElement>('.actions__item') ?? [])][1]?.click();
+    expect(purchaseDialog).toHaveBeenCalledWith(3, null);
   });
 
   it('shows a dialog on the web', async () => {

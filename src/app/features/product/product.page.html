@@ -32,6 +32,15 @@
           >
             <pv-icon name="minus" size="small" />{{ consumeText(details) }}
           </button>
+          <button
+            type="button"
+            pvButton="tonal"
+            class="summary__primary"
+            [disabled]="!list.available"
+            (click)="purchase($event)"
+          >
+            <pv-icon name="plus" size="small" />Purchase
+          </button>
           @if (!android) {
             <button type="button" pvButton="text" [disabled]="!canOpen()" (click)="openOne()">
               Mark as opened

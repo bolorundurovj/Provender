@@ -14,6 +14,7 @@ import { ButtonComponent } from '../../ui/button/button.component';
 import { ChipComponent } from '../../ui/chip/chip.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { StatusChipComponent } from '../../ui/status-chip/status-chip.component';
+import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
 import {
   type ViewContext,
   barcodeNote,
@@ -35,6 +36,7 @@ export class ProductPage {
   protected readonly store = inject(ProductStore);
   protected readonly actions = inject(QuickActions);
   protected readonly list = inject(ShoppingListActions);
+  private readonly dialogs = inject(TransactionDialogs);
   protected readonly android = inject(UI_PLATFORM) === 'android';
   private readonly now = inject(CLOCK);
   private readonly productId = toSignal(
@@ -144,6 +146,16 @@ export class ProductPage {
       amount: 1,
       label: `${formatAmount(1, details.quantityUnitStock)} of ${details.product.name}`,
     });
+  }
+
+  protected purchase(event: Event): void {
+    const id = this.store.productId();
+    if (id !== null) {
+      void this.dialogs.purchase(
+        id,
+        event.currentTarget instanceof HTMLElement ? event.currentTarget : null,
+      );
+    }
   }
 
   protected retry(): void {

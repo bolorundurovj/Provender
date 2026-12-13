@@ -6,7 +6,8 @@ import { formatAmount } from './format';
 import { OFFLINE_REASON, QuickActions } from './quick-actions';
 import { StockStore } from './stock.store';
 
-export type ProductActionKind = 'consumeOne' | 'consumeAll' | 'openOne' | 'addToList' | 'details';
+export type ProductActionKind =
+  'consumeOne' | 'consumeAll' | 'openOne' | 'purchase' | 'addToList' | 'details';
 
 export interface ProductActionView {
   readonly kind: ProductActionKind;
@@ -16,6 +17,7 @@ export interface ProductActionView {
 }
 
 export interface ProductActionsModel {
+  readonly productId: number;
   readonly name: string;
   readonly summary: string;
   readonly actions: readonly ProductActionView[];
@@ -39,6 +41,7 @@ export class ProductActions {
     const location = this.stock.locations().get(item.product.locationId);
     const amount = formatAmount(item.amount, unit);
     return {
+      productId: item.productId,
       name: item.product.name,
       summary: location ? `${amount} · ${location}` : amount,
       actions: [

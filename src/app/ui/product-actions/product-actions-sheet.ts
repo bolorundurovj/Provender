@@ -4,16 +4,20 @@ import {
   type ProductActionView,
   type ProductActionsModel,
 } from '../../core/stock/product-actions';
+import { Connectivity } from '../../core/connectivity/connectivity.service';
+import { OFFLINE_REASON } from '../../core/stock/quick-actions';
 import { UI_PLATFORM } from '../../platform/platform';
 import { IconComponent } from '../icon/icon.component';
 import { type IconName } from '../icon/icons';
 import { OVERLAY_DATA, OVERLAY_HANDLE, type OverlayHandle } from '../overlay/overlay-ref';
 import { OverlayService } from '../overlay/overlay.service';
+import { TransactionDialogs } from '../transaction/transaction-dialogs.service';
 
 const ICONS: Readonly<Record<ProductActionKind, IconName>> = {
   consumeOne: 'minus',
   consumeAll: 'consume',
   openOne: 'open',
+  purchase: 'plus',
   addToList: 'cart',
   details: 'info',
 };
@@ -66,12 +70,24 @@ export class ProductActionsComponent {
 export class ProductActionsSheet {
   private readonly overlays = inject(OverlayService);
   private readonly android = inject(UI_PLATFORM) === 'android';
+  private readonly dialogs = inject(TransactionDialogs);
+  private readonly connectivity = inject(Connectivity);
 
+  // Adds the actions that open a booking dialog, which only the ui layer can show.
   open(model: ProductActionsModel, trigger: HTMLElement | null = null): OverlayHandle {
+    const purchase: ProductActionView = {
+      kind: 'purchase',
+      label: 'Purchase',
+      disabledReason: this.connectivity.online() ? null : OFFLINE_REASON,
+      run: () => void this.dialogs.purchase(model.productId, trigger),
+    };
+    const at = model.actions.findIndex((action) => action.kind === 'addToList');
+    const actions = [...model.actions];
+    actions.splice(at < 0 ? actions.length : at, 0, purchase);
     return this.overlays.open(ProductActionsComponent, {
       kind: this.android ? 'sheet' : 'dialog',
       label: `Actions for ${model.name}`,
-      data: model,
+      data: { ...model, actions },
       trigger,
     });
   }
