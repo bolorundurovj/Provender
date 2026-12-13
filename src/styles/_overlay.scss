@@ -1,3 +1,8 @@
+@use '@angular/cdk' as cdk;
+
+// Hides the CDK live announcer region that repeats snackbars for screen readers.
+@include cdk.a11y-visually-hidden;
+
 .pv-scrim {
   background: var(--pv-color-scrim);
 }
