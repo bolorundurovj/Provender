@@ -55,6 +55,10 @@ Built on the Angular CDK overlay, focus trap and live announcer (`src/app/ui/ove
 
 `/dev/overlays` (development builds, `?platform=android` for Android) exercises each overlay; `e2e/specs/overlays.spec.ts` covers stacking, Esc, back, focus, snackbar timing, reduced motion, axe and visual baselines.
 
+## Create in place
+
+`src/app/ui/create` lets a form create a missing related item without leaving it (G2, R-CIP-1, R-CIP-2). `CreateInPlace.select()` opens the selector (Android bottom sheet, web dialog) with search, options with a count and a check on the current one, and a first row Create “…” when the typed name has no match; for entities that only need a name it creates straight away, otherwise it opens the create dialog with the name filled in. `CreateInPlace.create()` opens the create dialog (name, plural name for quantity units, "This is a freezer" for locations). Both resolve to the new item and announce "<Noun> “<name>” created and selected"; the caller puts the id into its own form control, so nothing else in the form changes. On a Grocy error the dialog stays open with the message and the form is untouched. The Grocy side is `CreateAdapters` (`src/app/core/master-data`) for product groups, locations, stores, quantity units and shopping lists. `/dev/create` (development builds) shows the pattern.
+
 ## Web shell
 
 `src/app/shells/web` frames every web page (board w-dash): a 248 px sidebar with the logo, the connected Grocy host, a search button (Ctrl K placeholder until the command palette, PROVE-44), the navigation groups Stock, Household, Scanning and Administration (`src/app/shells/navigation.ts`), an update notice slot (`[pvUpdateNotice]`), the account menu (My account, Users and permissions, Settings, Sign out) and the Light/Dark/System switch. The page header shows the route `title` and the actions a page hands over with `PageActions.show(template, destroyRef)` (`src/app/core/navigation`); the Android app bar shows the same actions. Below 820 px the sidebar becomes a menu drawer opened from a 56 px top bar; tables scroll horizontally inside `.pv-table-scroll`.

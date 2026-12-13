@@ -1,0 +1,127 @@
+// Web board SELECTOR (480 px dialog, 40 px rows) and Android board SELECTOR SHEET
+// (22 px title, 56 px search field and rows, Create row on the primary container).
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.selector {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pv-space-2) + 2px);
+  min-height: 0;
+}
+
+.selector__title {
+  margin: 0;
+  font-size: var(--pv-type-item-size);
+  font-weight: 600;
+}
+
+.selector__search {
+  display: flex;
+  gap: var(--pv-space-2);
+  align-items: center;
+  height: calc(var(--pv-space-8) + var(--pv-space-2));
+  padding: 0 var(--pv-space-3);
+  border: 1px solid var(--pv-color-outline);
+  border-radius: var(--pv-radius-field);
+  color: var(--pv-color-on-surface-variant);
+}
+
+.selector__search:focus-within {
+  outline: 2px solid var(--pv-color-primary);
+}
+
+.selector__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--pv-color-on-surface);
+  font: inherit;
+}
+
+.selector__list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.selector__option {
+  display: flex;
+  gap: var(--pv-space-2);
+  align-items: center;
+  min-height: calc(var(--pv-space-8) + var(--pv-space-2));
+  padding: 0 calc(var(--pv-space-2) + 2px);
+  border: 0;
+  border-radius: var(--pv-radius-small);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.selector__option:hover,
+.selector__option:focus-visible {
+  background: var(--pv-color-surface-container-high);
+}
+
+.selector__option:focus-visible {
+  outline: 2px solid var(--pv-color-primary);
+}
+
+.selector__option--create {
+  background: var(--pv-color-primary-container);
+  color: var(--pv-color-on-primary-container);
+  font-weight: 600;
+}
+
+.selector__label {
+  flex: 1;
+}
+
+.selector__meta {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-label-size);
+}
+
+.selector__check {
+  color: var(--pv-color-primary);
+}
+
+.selector__error {
+  margin: 0;
+  padding: var(--pv-space-1) calc(var(--pv-space-2) + 2px);
+  color: var(--pv-color-expired);
+}
+
+:host-context([data-platform='android']) {
+  .selector {
+    padding: 0 var(--pv-space-4);
+  }
+
+  .selector__title {
+    padding: 0 var(--pv-space-2);
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  .selector__search {
+    height: calc(var(--pv-space-8) + var(--pv-space-6));
+    padding: 0 var(--pv-space-4);
+    border: 0;
+    border-radius: var(--pv-radius-extra-large);
+    background: var(--pv-color-surface-container-highest);
+  }
+
+  .selector__option {
+    min-height: var(--pv-row-min-android);
+    padding-left: var(--pv-space-2);
+    border-radius: 0;
+    font-size: var(--pv-type-item-size);
+  }
+}

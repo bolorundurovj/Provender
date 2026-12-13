@@ -1,0 +1,46 @@
+<div class="selector">
+  <h2 class="selector__title">{{ data.title }}</h2>
+  <div class="selector__search">
+    <label for="selector-search" class="visually-hidden">Search</label>
+    <pv-icon name="search" size="small" />
+    <input
+      id="selector-search"
+      type="search"
+      autocomplete="off"
+      [placeholder]="data.placeholder"
+      [value]="query()"
+      (input)="setQuery($event)"
+    />
+  </div>
+  <div class="selector__list">
+    @if (createName(); as name) {
+      <button
+        type="button"
+        class="selector__option selector__option--create"
+        [disabled]="creating()"
+        (click)="create(name)"
+      >
+        <pv-icon name="plus" size="small" />Create “{{ name }}”
+      </button>
+    }
+    @if (error(); as error) {
+      <p class="selector__error" role="alert">{{ error }}</p>
+    }
+    @for (option of options(); track option.id) {
+      <button
+        type="button"
+        class="selector__option"
+        [attr.aria-pressed]="option.id === data.selectedId"
+        (click)="pick(option)"
+      >
+        <span class="selector__label">{{ option.label }}</span>
+        @if (option.meta) {
+          <span class="selector__meta">{{ option.meta }}</span>
+        }
+        @if (option.id === data.selectedId) {
+          <pv-icon name="check" size="small" class="selector__check" />
+        }
+      </button>
+    }
+  </div>
+</div>

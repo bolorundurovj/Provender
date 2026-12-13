@@ -1,0 +1,33 @@
+// Web board CREATE DIALOG (420 px, 18 px title, 14 px gaps) and Android basic dialog a-create-loc.
+.create {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pv-space-3) + 2px);
+}
+
+.create__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+:host-context([data-platform='android']) .create__title {
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.create__description {
+  margin: var(--pv-space-1) 0 0;
+  color: var(--pv-color-on-surface-variant);
+}
+
+.create__error {
+  margin: 0;
+  color: var(--pv-color-expired);
+}
+
+.create__actions {
+  display: flex;
+  gap: var(--pv-space-2);
+  justify-content: flex-end;
+}

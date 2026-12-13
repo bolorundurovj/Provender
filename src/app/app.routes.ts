@@ -80,4 +80,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/overlay-gallery/overlay-gallery.page').then((m) => m.OverlayGalleryPage),
   },
+  {
+    path: 'dev/create',
+    title: 'Create in place',
+    canMatch: [() => isDevMode()],
+    loadComponent: () =>
+      import('./features/create-gallery/create-gallery.page').then((m) => m.CreateGalleryPage),
+  },
 ];
