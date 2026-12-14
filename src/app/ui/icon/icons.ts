@@ -1,4 +1,5 @@
 export const ICONS = {
+  units: 'M4 7h16M4 12h10M4 17h6',
   warn: 'M12 4 2.5 20h19zM12 10v4M12 17v.01',
   clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2',
   hist: 'M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4M12 8v4l3 2',

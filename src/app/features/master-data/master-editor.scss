@@ -1,0 +1,33 @@
+label {
+  display: grid;
+  gap: var(--pv-space-1);
+  font-weight: 600;
+  font-size: var(--pv-type-supporting-size);
+}
+
+input,
+select {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-small);
+  padding: var(--pv-space-2);
+  font-size: var(--pv-type-item-size);
+  min-width: 0;
+  width: 100%;
+}
+
+.delete {
+  margin-right: auto;
+  color: var(--pv-color-expired);
+}
+
+.create__actions {
+  flex-wrap: wrap;
+}
+
+.create__description {
+  overflow-wrap: anywhere;
+  max-height: 25vh;
+  overflow: auto;
+}

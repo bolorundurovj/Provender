@@ -1,0 +1,55 @@
+@if (store.loading()) {
+  <p role="status">Loading master data…</p>
+} @else if (store.failed()) {
+  <p role="alert">Master data could not be loaded.</p>
+  <button type="button" pvButton (click)="store.load()">Retry</button>
+} @else if (store.catalog(); as data) {
+  <div class="layout" [class.android]="android">
+    @if (!android || index()) {
+      <nav aria-label="Master data">
+        @for (item of categories; track item.key) {
+          <button
+            type="button"
+            [attr.aria-current]="!android && item.key === store.selected() ? 'page' : null"
+            (click)="select(item.key)"
+          >
+            <pv-icon [name]="item.icon" [size]="android ? 'medium' : 'small'" /><span>{{
+              item.label
+            }}</span
+            ><small>{{ data[item.key].length }}</small>
+            @if (android) {
+              <pv-icon name="chevron" />
+            }
+          </button>
+        }
+      </nav>
+    }
+    @if (!index()) {
+      <section>
+        <header>
+          @if (!android) {
+            <h2>{{ current().label }}</h2>
+          }
+          <button
+            type="button"
+            class="add"
+            [pvButton]="android ? 'tonal' : 'filled'"
+            (click)="open($event)"
+          >
+            @if (android) {
+              <pv-icon name="plus" />
+            }
+            Add {{ current().noun }}
+          </button>
+        </header>
+        @for (row of store.rows(); track row.id) {
+          <button type="button" class="entry" (click)="open($event, row)">
+            <span
+              >{{ row.label }}<small>{{ row.meta }}</small></span
+            ><pv-icon name="edit" [size]="android ? 'medium' : 'small'" />
+          </button>
+        }
+      </section>
+    }
+  </div>
+}

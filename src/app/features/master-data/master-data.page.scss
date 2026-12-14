@@ -1,0 +1,138 @@
+.layout {
+  display: flex;
+  gap: var(--pv-space-4);
+  align-items: flex-start;
+  flex-wrap: wrap;
+  font-size: var(--pv-type-item-size);
+  line-height: var(--pv-type-item-line);
+}
+
+nav,
+section {
+  background: var(--pv-color-surface-container-low);
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-medium);
+  overflow: hidden;
+}
+
+nav {
+  flex: 1 1 220px;
+  max-width: 260px;
+  padding: calc(var(--pv-space-1) + 2px);
+}
+
+section {
+  flex: 999 1 420px;
+  min-width: 0;
+}
+
+nav button,
+.entry,
+header {
+  display: flex;
+  width: 100%;
+  gap: var(--pv-space-3);
+  align-items: center;
+  text-align: left;
+}
+
+nav button,
+.entry {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+nav button {
+  padding: var(--pv-space-2) var(--pv-space-3);
+  border-radius: var(--pv-radius-small);
+  gap: var(--pv-space-2);
+}
+
+span,
+h2 {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+small,
+pv-icon {
+  color: var(--pv-color-on-surface-variant);
+}
+
+small {
+  font-size: 12px;
+  display: block;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+nav button:hover,
+.entry:hover {
+  background: var(--pv-color-surface-container);
+}
+
+nav button[aria-current] {
+  background: var(--pv-color-secondary-container);
+  font-weight: 600;
+}
+
+header,
+.entry {
+  padding: calc(var(--pv-space-2) + 2px) var(--pv-space-4);
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+}
+
+.entry {
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 15px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.add {
+  height: var(--pv-space-8);
+}
+
+.android {
+  display: block;
+  padding-bottom: calc(var(--pv-space-8) * 3.75);
+
+  nav,
+  section {
+    max-width: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  nav button,
+  .entry {
+    min-height: calc(var(--pv-space-8) * 2);
+    border-radius: 0;
+    font-weight: 400;
+    border-bottom: 1px solid var(--pv-color-surface-container-high);
+    padding: var(--pv-space-2) var(--pv-space-4);
+    gap: var(--pv-space-4);
+  }
+
+  small {
+    font-size: 13px;
+  }
+
+  header {
+    flex-wrap: wrap;
+    padding: 0 var(--pv-space-4) var(--pv-space-2);
+    border: 0;
+  }
+
+  .add {
+    height: var(--pv-touch-target);
+    border-radius: var(--pv-radius-large);
+  }
+}

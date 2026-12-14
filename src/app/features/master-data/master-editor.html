@@ -1,0 +1,71 @@
+<form class="create" (ngSubmit)="save()">
+  <h2 class="create__title">{{ data.title }}</h2>
+  @if (data.key === 'conversion') {
+    @if (data.store.catalog(); as list) {
+      <label
+        >From quantity unit<select name="from" [(ngModel)]="from">
+          <option [ngValue]="0">Select a unit</option>
+          @for (unit of list.unit; track unit.id) {
+            <option [ngValue]="unit.id">{{ unit.name }}</option>
+          }
+        </select></label
+      >
+      <label
+        >Factor<input type="number" name="factor" [(ngModel)]="factor" min="0" step="any"
+      /></label>
+      <label
+        >To quantity unit<select name="to" [(ngModel)]="to">
+          <option [ngValue]="0">Select a unit</option>
+          @for (unit of list.unit; track unit.id) {
+            <option [ngValue]="unit.id">{{ unit.name }}</option>
+          }
+        </select></label
+      >
+      <label
+        >Product<select name="product" [(ngModel)]="product" [disabled]="!!data.row">
+          <option [ngValue]="0">All products</option>
+          @for (item of list.product; track item.id) {
+            <option [ngValue]="item.id">{{ item.name }}</option>
+          }
+        </select></label
+      >
+    }
+  } @else {
+    <pv-text-field label="Name" name="name" [(ngModel)]="name" />
+    @if (data.key === 'unit') {
+      <pv-text-field label="Name in plural form" name="plural" [(ngModel)]="plural" />
+    }
+    @if (data.key === 'location') {
+      <pv-switch label="This is a freezer" name="freezer" [(ngModel)]="freezer" />
+    }
+  }
+  @if (data.row; as row) {
+    @if (row.references.length) {
+      <p class="create__description">
+        Cannot delete while used by {{ row.references.join(', ') }}.
+      </p>
+    }
+  }
+  @if (error(); as message) {
+    <p class="create__error" role="alert">{{ message }}</p>
+  }
+  <div class="create__actions">
+    @if (data.row; as row) {
+      <button
+        type="button"
+        class="delete"
+        pvButton="text"
+        [disabled]="busy() || row.references.length > 0"
+        (click)="remove()"
+      >
+        Delete
+      </button>
+    }
+    <button type="button" pvButton="outlined" [disabled]="busy()" (click)="handle.close()">
+      Cancel
+    </button>
+    <button type="submit" pvButton [disabled]="busy() || !valid()">
+      {{ data.row ? 'Save' : 'Create' }}
+    </button>
+  </div>
+</form>

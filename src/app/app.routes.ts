@@ -1,5 +1,5 @@
 import { isDevMode } from '@angular/core';
-import { type Route, type Routes } from '@angular/router';
+import { type ActivatedRouteSnapshot, type Route, type Routes } from '@angular/router';
 import { requireConnection } from './core/connection/require-connection.guard';
 import { productTitle } from './features/product/product-title';
 
@@ -59,7 +59,25 @@ export const routes: Routes = [
   placeholder('scan', 'Scan'),
   placeholder('barcode-buddy', 'Barcode Buddy'),
   placeholder('users', 'Users'),
-  placeholder('master-data', 'Master data'),
+  {
+    path: 'master-data',
+    title: 'Master data',
+    canActivate: [requireConnection],
+    loadComponent: () =>
+      import('./features/master-data/master-data.page').then((m) => m.MasterDataPage),
+  },
+  {
+    path: 'master-data/:category',
+    title: async (route: ActivatedRouteSnapshot) => {
+      const { categories } = await import('./features/master-data/master-data.store');
+      return (
+        categories.find((c) => c.key === route.paramMap.get('category'))?.label ?? 'Master data'
+      );
+    },
+    canActivate: [requireConnection],
+    loadComponent: () =>
+      import('./features/master-data/master-data.page').then((m) => m.MasterDataPage),
+  },
   placeholder('settings', 'Settings'),
   placeholder('account', 'My account'),
   {
