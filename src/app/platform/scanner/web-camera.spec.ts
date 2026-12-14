@@ -101,4 +101,40 @@ describe('Web camera', () => {
       });
     },
   );
+  it('retries with generic video constraints when environment facingMode is rejected', async () => {
+    const stop = vi.fn(),
+      ended = vi.fn();
+    const getUserMedia = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('OverconstrainedError'))
+      .mockResolvedValueOnce({ getTracks: () => [{ stop }] });
+    vi.stubGlobal(
+      'BarcodeDetector',
+      class {
+        detect = vi.fn().mockResolvedValue([]);
+      },
+    );
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    const video = document.createElement('video');
+    video.play = vi.fn().mockResolvedValue(undefined);
+    const close = startCamera(video, vi.fn(), ended);
+    await vi.waitFor(() => {
+      expect(getUserMedia).toHaveBeenCalledTimes(2);
+    });
+    expect(getUserMedia).toHaveBeenNthCalledWith(2, { video: true, audio: false });
+    expect(ended).not.toHaveBeenCalled();
+    close();
+  });
+  it('does not retry when camera permission is explicitly denied', async () => {
+    const ended = vi.fn();
+    const getUserMedia = vi
+      .fn()
+      .mockRejectedValue(new DOMException('Permission denied', 'NotAllowedError'));
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    startCamera(document.createElement('video'), vi.fn(), ended);
+    await vi.waitFor(() => {
+      expect(ended).toHaveBeenCalledOnce();
+    });
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+  });
 });

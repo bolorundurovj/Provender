@@ -14,13 +14,14 @@ import { NOTIFIER } from '../../core/notifications/notifier';
 import { ShoppingListActions } from '../../core/shopping/shopping-list-actions';
 import { StockStore } from '../../core/stock/stock.store';
 import { HTTP_PORT } from '../../platform/http/provide-http';
+import { UI_PLATFORM, type UiPlatform } from '../../platform/platform';
 import { WEB_CAMERA } from '../../platform/scanner/web-camera';
 import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
 import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
 import { ScanSession } from './scan-session';
 import { ScanPage } from './scan.page';
 
-function setup() {
+function setup(platform: UiPlatform = 'web') {
   const http = new FakeHttpPort().respond(recordedOutcome(shops));
   const create = vi.fn().mockResolvedValue(null),
     linkBarcode = vi.fn().mockResolvedValue({ productId: 1 });
@@ -34,6 +35,7 @@ function setup() {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      { provide: UI_PLATFORM, useValue: platform },
       {
         provide: IMPORT_PICTURE,
         useValue: vi
@@ -122,11 +124,20 @@ describe('Scan page', () => {
       expect(stop).toHaveBeenCalled();
     },
   );
-  it('returns focus to keyboard entry when video is unavailable', () => {
+  it('returns focus to keyboard entry when video is unavailable and allows retry', () => {
     const { click, camera, fixture, root } = setup();
     click('.camera');
     camera.mock.calls[0]?.[2]();
     fixture.detectChanges();
     expect(document.activeElement).toBe(root.querySelector('#barcode'));
+    const button = root.querySelector<HTMLButtonElement>('.camera');
+    expect(button?.disabled).toBe(false);
+    click('.camera');
+    expect(camera).toHaveBeenCalledTimes(2);
+  });
+  it('auto-starts the camera on Android without focusing the keyboard input', () => {
+    const { camera, root } = setup('android');
+    expect(camera).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).not.toBe(root.querySelector('#barcode'));
   });
 });

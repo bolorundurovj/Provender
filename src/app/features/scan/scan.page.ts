@@ -15,6 +15,7 @@ import { CLOCK } from '../../core/clock/clock';
 import { formatAmount, formatDueDate, formatMoney } from '../../core/stock/format';
 import { StockStore } from '../../core/stock/stock.store';
 import { NEVER_DUE_DATE } from '../../api/grocy/stock.models';
+import { UI_PLATFORM } from '../../platform/platform';
 import { WEB_CAMERA } from '../../platform/scanner/web-camera';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { IconComponent } from '../../ui/icon/icon.component';
@@ -39,6 +40,7 @@ export class ScanPage implements AfterViewInit {
   private readonly forms = inject(ProductFormDialogs);
   private readonly dialogs = inject(TransactionDialogs);
   private readonly camera = inject(WEB_CAMERA);
+  protected readonly android = inject(UI_PLATFORM) === 'android';
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('barcode');
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
   private stop: (() => void) | undefined;
@@ -47,6 +49,13 @@ export class ScanPage implements AfterViewInit {
   protected readonly linking = signal(false);
   protected readonly modes = modes;
   protected readonly hint = computed(() => modes.find((m) => m[0] === this.session.mode())?.[2]);
+  protected readonly cameraMessage = computed(() => {
+    if (!this.unavailable()) return this.hint();
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      return 'Camera requires HTTPS or the Android app. Type a barcode below.';
+    }
+    return 'Camera unavailable. Tap to retry, or enter a barcode below.';
+  });
   protected readonly amount = formatAmount;
   protected readonly price = formatMoney;
   protected readonly action = computed(() => {
@@ -70,10 +79,11 @@ export class ScanPage implements AfterViewInit {
     void this.catalog.load();
   }
   ngAfterViewInit(): void {
-    this.focus();
+    if (this.android) this.toggle();
+    else this.focus();
   }
   protected focus(): void {
-    this.field().nativeElement.focus({ preventScroll: true });
+    if (!this.android) this.field().nativeElement.focus({ preventScroll: true });
   }
   protected due(value: string): string {
     return value === NEVER_DUE_DATE ? 'Never overdue' : formatDueDate(value, this.clock());
@@ -84,6 +94,7 @@ export class ScanPage implements AfterViewInit {
       this.active.set(false);
       return;
     }
+    this.unavailable.set(false);
     this.active.set(true);
     this.stop = this.camera(
       this.video().nativeElement,

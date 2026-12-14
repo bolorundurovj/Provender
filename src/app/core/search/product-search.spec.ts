@@ -7,6 +7,7 @@ import { RoutedHttpPort, recordedOutcome } from '../../../testing/fixtures';
 import { json } from '../../../testing/product-routes';
 import { getStock, getVolatileStock } from '../../api/grocy/stock';
 import { HTTP_PORT } from '../../platform/http/provide-http';
+import { CLOCK } from '../clock/clock';
 import { CONNECTION_SOURCE } from '../connection/connection-config';
 import { StockStore } from '../stock/stock.store';
 import { ProductSearch } from './product-search';
@@ -21,6 +22,7 @@ function setup(catalog = recordedOutcome(productsFixture), stocked = true) {
   ]);
   TestBed.configureTestingModule({
     providers: [
+      { provide: CLOCK, useValue: () => new Date(2026, 11, 14, 12) },
       { provide: HTTP_PORT, useValue: http },
       {
         provide: CONNECTION_SOURCE,

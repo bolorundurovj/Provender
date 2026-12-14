@@ -4,17 +4,12 @@
       type="button"
       class="camera"
       (click)="toggle()"
-      [attr.aria-label]="
-        'Camera. ' + (unavailable() ? 'Scan or type a barcode, then press Enter' : hint())
-      "
+      [attr.aria-label]="'Camera. ' + cameraMessage()"
       [attr.aria-pressed]="active()"
-      [disabled]="unavailable()"
     >
       <video #video muted playsinline></video>
       <span class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <span class="hint">{{
-        unavailable() ? 'Scan or type a barcode, then press Enter' : hint()
-      }}</span>
+      <span class="hint">{{ cameraMessage() }}</span>
     </button>
     <form (submit)="$event.preventDefault(); scan(barcode.value); barcode.value = ''">
       <label for="barcode">USB scanner or keyboard</label>

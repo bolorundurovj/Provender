@@ -40,17 +40,30 @@ export function startCamera(
     });
     video.srcObject = null;
   }
+  async function openStream(): Promise<MediaStream> {
+    const media = navigator.mediaDevices;
+    try {
+      return await media.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false,
+      });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        throw error;
+      }
+      return await media.getUserMedia({ video: true, audio: false });
+    }
+  }
   async function start(): Promise<void> {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' } },
-      audio: false,
-    });
+    stream = await openStream();
     if (cancelled()) {
       stop();
       return;
     }
+    video.autoplay = true;
     video.muted = true;
     video.playsInline = true;
+    video.setAttribute('playsinline', '');
     video.srcObject = stream;
     await video.play();
 
