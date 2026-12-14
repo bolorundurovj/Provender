@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/meal_plan"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "id": 1,
+        "day": "2026-12-14",
+        "type": "recipe",
+        "recipe_id": 1,
+        "recipe_servings": 2,
+        "note": null,
+        "product_id": null,
+        "product_amount": 0,
+        "product_qu_id": null,
+        "row_created_timestamp": "2026-12-14 08:47:09",
+        "done": 0,
+        "section_id": -1
+      }
+    ]
+  }
+}

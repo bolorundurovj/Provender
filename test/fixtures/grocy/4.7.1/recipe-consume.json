@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/recipes/1/consume"
+  },
+  "response": {
+    "status": 204,
+    "contentType": "application/json",
+    "body": null
+  }
+}

@@ -1,0 +1,163 @@
+import f0 from '../../../../test/fixtures/grocy/4.7.1/objects-recipes.json';
+import f1 from '../../../../test/fixtures/grocy/4.7.1/recipes-fulfillment.json';
+import f2 from '../../../../test/fixtures/grocy/4.7.1/recipe-fulfillment-1.json';
+import f3 from '../../../../test/fixtures/grocy/4.7.1/recipe-ingredients-1.json';
+import f4 from '../../../../test/fixtures/grocy/4.7.1/recipe-scale.json';
+import f5 from '../../../../test/fixtures/grocy/4.7.1/recipe-fulfillment-2.json';
+import f6 from '../../../../test/fixtures/grocy/4.7.1/recipe-ingredients-2.json';
+import f7 from '../../../../test/fixtures/grocy/4.7.1/recipe-fulfillment-4.json';
+import f8 from '../../../../test/fixtures/grocy/4.7.1/recipe-ingredients-4.json';
+import f9 from '../../../../test/fixtures/grocy/4.7.1/recipe-log-before.json';
+import f10 from '../../../../test/fixtures/grocy/4.7.1/recipe-consume.json';
+import f11 from '../../../../test/fixtures/grocy/4.7.1/recipe-log-after.json';
+import f12 from '../../../../test/fixtures/grocy/4.7.1/recipe-undo.json';
+import f13 from '../../../../test/fixtures/grocy/4.7.1/recipe-add.json';
+import f14 from '../../../../test/fixtures/grocy/4.7.1/objects-meal_plan.json';
+import f15 from '../../../../test/fixtures/grocy/4.7.1/objects-meal_plan_sections.json';
+import f16 from '../../../../test/fixtures/grocy/4.7.1/meal-create.json';
+import f17 from '../../../../test/fixtures/grocy/4.7.1/meal-with-note.json';
+import f18 from '../../../../test/fixtures/grocy/4.7.1/meal-delete.json';
+import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+import { FakeHttpPort, recordedOutcome } from '../../../testing/fixtures';
+import { HTTP_PORT } from '../../platform/http/provide-http';
+import { CONNECTION_SOURCE } from '../connection/connection-config';
+import { CLOCK } from '../clock/clock';
+import { StockStore } from '../stock/stock.store';
+import { NOTIFIER, type Notification } from '../notifications/notifier';
+import { RecipesStore, weekDays } from './recipes.store';
+function setup() {
+  const http = new FakeHttpPort();
+  const messages: Notification[] = [];
+  TestBed.configureTestingModule({
+    providers: [
+      RecipesStore,
+      { provide: NOTIFIER, useValue: { show: (message: Notification) => messages.push(message) } },
+      { provide: StockStore, useValue: { refresh: vi.fn() } },
+      { provide: CLOCK, useValue: () => new Date(2026, 11, 14, 12) },
+      { provide: HTTP_PORT, useValue: http },
+      {
+        provide: CONNECTION_SOURCE,
+        useValue: {
+          current: () =>
+            Promise.resolve({ grocy: { baseUrl: '', apiKey: 'key' }, barcodeBuddy: null }),
+        },
+      },
+    ],
+  });
+  return { http, messages, store: TestBed.inject(RecipesStore) };
+}
+
+const catalog = [f0, f1].map(recordedOutcome);
+const detail = [f0, f1, f2, f3].map(recordedOutcome);
+const plan = [f0, f1, f14, f15].map(recordedOutcome);
+describe('Cooking', () => {
+  it('uses Grocy amounts and ignores shadow recipes and invalid quantities', async () => {
+    const { store, http } = setup();
+    http.respond(...detail, ...[f4, f5, f6, f4, f7, f8].map(recordedOutcome));
+    await store.load(1);
+    expect(store.list().map((r) => r.name)).toEqual(['Peas on toast']);
+    await store.scale(0);
+    await store.scale(2);
+    expect(store.statuses().get(1)?.missing_products_count).toBe(1);
+    expect(store.items()[0]?.recipe_amount).toBe(2);
+    await store.scale(4);
+    expect(store.statuses().get(1)?.missing_products_count).toBe(2);
+    expect(store.recipe()?.desired_servings).toBe(4);
+    await store.cook(1);
+    expect(http.requests.some((r) => r.method === 'POST')).toBe(false);
+  });
+  it('offers undo only after finding the ingredient transaction', async () => {
+    const { store, http, messages } = setup();
+    http.respond(
+      ...catalog,
+      ...[f9, f10, f11].map(recordedOutcome),
+      ...catalog,
+      recordedOutcome(f12),
+      ...catalog,
+    );
+    await store.load();
+    await store.cook(1);
+    messages[0]?.undo?.();
+    await vi.waitFor(() => {
+      expect(messages[1]?.message).toContain('undone');
+    });
+    expect(http.requests.filter((r) => r.method === 'POST').at(-1)?.url).toBe(f12.request.path);
+  });
+  it('handles an unavailable journal and a failed or untraceable consume', async () => {
+    const { store, http, messages } = setup();
+    const failed = { kind: 'network' } as const;
+    http.respond(
+      ...catalog,
+      failed,
+      ...catalog,
+      recordedOutcome(f9),
+      failed,
+      ...catalog,
+      recordedOutcome(f9),
+      recordedOutcome(f10),
+      failed,
+      ...catalog,
+    );
+    await store.load();
+    for (let i = 0; i < 3; i++) await store.cook(1);
+    expect(messages.map((m) => m.message)).toEqual([
+      'Could not confirm consumption. Check the stock journal.',
+      'Could not confirm consumption. Check the stock journal.',
+      'Ingredients consumed',
+    ]);
+    expect(messages.every((m) => !m.undo)).toBe(true);
+  });
+  it('adds missing products and reloads status', async () => {
+    const { store, http, messages } = setup();
+    http.respond(recordedOutcome(f13), ...catalog);
+    await store.missing(1);
+    expect(messages[0]?.message).toContain('added');
+    expect(store.statuses().size).toBe(4);
+  });
+  it('shows failures and retries without repeating scale writes', async () => {
+    const { store, http } = setup();
+    const failed = { kind: 'timeout' } as const;
+    http.respond(
+      failed,
+      recordedOutcome(f1),
+      ...detail,
+      failed,
+      recordedOutcome(f4),
+      failed,
+      recordedOutcome(f3),
+    );
+    await store.load(1);
+    expect(store.error()).toBe(true);
+    await store.load(1);
+    expect(store.error()).toBe(false);
+    await store.scale(2);
+    expect(store.error()).toBe(true);
+    await store.scale(4);
+    expect(store.error()).toBe(true);
+    expect(http.requests.filter((r) => r.method === 'PUT')).toHaveLength(2);
+  });
+  it('includes days across the year boundary and reloads after adding and deleting notes', async () => {
+    expect(weekDays(new Date(2027, 0, 3), 0)[0]).toBe('2026-12-28');
+    const { store, http } = setup();
+    http.respond(...plan, ...[f16, f0, f1, f17, f15, f18].map(recordedOutcome), ...plan);
+    await store.load(null, true);
+    expect(store.week()).toHaveLength(1);
+    await store.changeMeal({
+      day: '2026-12-15',
+      type: 'note',
+      note: 'Lunch out',
+      section_id: -1,
+      product_id: null,
+      recipe_id: null,
+      recipe_servings: 1,
+      product_amount: 0,
+      product_qu_id: null,
+    });
+    expect(store.week()).toHaveLength(2);
+    await store.changeMeal(2);
+    expect(store.week()).toHaveLength(1);
+    store.offset.set(1);
+    expect(store.week()).toHaveLength(0);
+  });
+});

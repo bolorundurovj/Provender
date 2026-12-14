@@ -1,0 +1,168 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Api } from '../../api/core/api.service';
+import { createObject, deleteObject, listObjects, updateObject } from '../../api/grocy/objects';
+import {
+  allFulfillment,
+  fulfillment,
+  ingredients,
+  meals,
+  recipes,
+  sections,
+  recipeAction,
+  type Fulfillment,
+  type Recipe,
+  type Ingredient,
+  type Meal,
+  type NewMeal,
+  type Section,
+} from '../../api/grocy/recipes';
+import { CLOCK, localIsoDate } from '../clock/clock';
+import { NOTIFIER } from '../notifications/notifier';
+import { StockStore } from '../stock/stock.store';
+import { TransactionCoordinator } from '../transactions/transaction-coordinator';
+
+export function weekDays(date: Date, offset: number): string[] {
+  const monday = new Date(date);
+  monday.setDate(date.getDate() - ((date.getDay() + 6) % 7) + 7 * offset);
+  return Array.from({ length: 7 }, (_, i) =>
+    localIsoDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)),
+  );
+}
+@Injectable()
+export class RecipesStore {
+  private readonly api = inject(Api);
+  private readonly notify = inject(NOTIFIER);
+  private readonly coordinator = inject(TransactionCoordinator);
+  private readonly stock = inject(StockStore);
+  private readonly clock = inject(CLOCK);
+  readonly busy = signal(false);
+  readonly error = signal(false);
+  readonly catalog = signal<readonly Recipe[]>([]);
+  readonly list = computed(() => this.catalog().filter((r) => r.type === 'normal'));
+  readonly statuses = signal(new Map<number, Fulfillment>());
+  readonly selected = signal<number | null>(null);
+  readonly recipe = computed(() => this.list().find((r) => r.id === this.selected()));
+  readonly items = signal<readonly Ingredient[]>([]);
+  readonly entries = signal<readonly Meal[]>([]);
+  readonly sections = signal<readonly Section[]>([]);
+  readonly offset = signal(0);
+  readonly days = computed(() => weekDays(this.clock(), this.offset()));
+  readonly today = localIsoDate(this.clock());
+  readonly week = computed(() => this.entries().filter((e) => this.days().includes(e.day)));
+  private plan = false;
+  async load(selected: number | null = null, plan = false): Promise<void> {
+    if (this.busy()) return;
+    this.plan = plan;
+    this.selected.set(selected);
+    await this.run(() => this.refresh());
+  }
+  private async refresh(): Promise<boolean> {
+    const [data, checks] = await Promise.all([
+      this.api.request(listObjects(recipes)),
+      this.api.request(allFulfillment()),
+    ]);
+    if (!data.ok || !checks.ok) return false;
+    this.catalog.set(data.value);
+    this.statuses.set(new Map(checks.value.map((c) => [c.recipe_id, c])));
+    if (this.plan) {
+      const [all, groups] = await Promise.all([
+        this.api.request(listObjects(meals)),
+        this.api.request(listObjects(sections)),
+      ]);
+      if (!all.ok || !groups.ok) return false;
+      this.entries.set(all.value);
+      this.sections.set([...groups.value].sort((a, b) => a.sort_number - b.sort_number));
+    }
+    const id = this.selected();
+    return id === null || (!!this.recipe() && (await this.detail(id)));
+  }
+  private async detail(id: number): Promise<boolean> {
+    const [check, rows] = await Promise.all([
+      this.api.request(fulfillment(id)),
+      this.api.request(listObjects(ingredients, { where: { recipe_id: id } })),
+    ]);
+    if (!check.ok || !rows.ok) return false;
+    this.items.set(rows.value);
+    this.statuses.update((previous) => new Map(previous).set(id, check.value));
+    return true;
+  }
+  private async run(work: () => Promise<boolean>): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    try {
+      this.error.set(!(await work()));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+  async scale(count: number): Promise<void> {
+    const current = this.recipe();
+    if (!current || count < 1 || !Number.isInteger(count)) return;
+    await this.run(async () => {
+      const saved = await this.api.request(
+        updateObject(recipes, current.id, { desired_servings: count }),
+      );
+      if (!saved.ok) return false;
+      this.catalog.update((all) =>
+        all.map((r) => (r.id === current.id ? { ...r, desired_servings: count } : r)),
+      );
+      return this.detail(current.id);
+    });
+  }
+  async changeMeal(input: NewMeal | number): Promise<void> {
+    await this.run(async () => {
+      const saved =
+        typeof input === 'number'
+          ? await this.api.request(deleteObject(meals, input))
+          : await this.api.request(createObject(meals, input));
+      if (!saved.ok)
+        this.notify.show({
+          message: 'Could not confirm the meal plan change. Check the plan before retrying.',
+        });
+      return this.refresh();
+    });
+  }
+  async missing(id: number): Promise<void> {
+    await this.run(async () => {
+      const saved = await this.api.request(
+        recipeAction(id, 'add-not-fulfilled-products-to-shoppinglist'),
+      );
+      this.notify.show({
+        message: saved.ok
+          ? 'Missing products added to shopping list'
+          : 'Could not confirm the shopping list change.',
+      });
+      return this.refresh();
+    });
+  }
+  async cook(id: number): Promise<void> {
+    if (!this.statuses().get(id)?.need_fulfilled) return;
+    await this.run(async () => {
+      const result = await this.coordinator.cook(id);
+      void this.stock.refresh();
+      const message = result.saved
+        ? 'Ingredients consumed'
+        : 'Could not confirm consumption. Check the stock journal.';
+      const transaction = result.transaction;
+      const product = result.product;
+      const refreshed = await this.refresh();
+      this.notify.show(
+        transaction && product
+          ? {
+              message,
+              undo: () => {
+                void this.undo(transaction, product);
+              },
+            }
+          : { message },
+      );
+      return refreshed;
+    });
+  }
+  private async undo(transaction: string, product: number): Promise<void> {
+    const saved = await this.coordinator.undoTransaction(transaction, product);
+    this.notify.show({ message: saved.ok ? 'Consumption undone' : 'Could not undo consumption.' });
+    void this.stock.refresh();
+    await this.run(() => this.refresh());
+  }
+}

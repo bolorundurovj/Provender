@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/stock/transactions/6b1fc67490240/undo"
+  },
+  "response": {
+    "status": 204,
+    "contentType": "application/json",
+    "body": null
+  }
+}

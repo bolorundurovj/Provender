@@ -1,0 +1,66 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/recipes_pos_resolved?query%5B%5D=recipe_id%3D1"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "recipe_id": 1,
+        "recipe_pos_id": 1,
+        "product_id": 2,
+        "recipe_amount": 4,
+        "stock_amount": 1,
+        "need_fulfilled": 0,
+        "missing_amount": 3,
+        "amount_on_shopping_list": 0,
+        "need_fulfilled_with_shopping_list": 0,
+        "qu_id": 2,
+        "costs": 6,
+        "is_nested_recipe_pos": 0,
+        "ingredient_group": null,
+        "product_group": "Bakery",
+        "id": 1,
+        "recipe_type": "normal",
+        "child_recipe_id": 1,
+        "note": null,
+        "recipe_variable_amount": null,
+        "only_check_single_unit_in_stock": 0,
+        "calories": 0,
+        "product_active": 1,
+        "due_score": 10,
+        "product_id_effective": 2,
+        "product_name": "Bread"
+      },
+      {
+        "recipe_id": 1,
+        "recipe_pos_id": 2,
+        "product_id": 5,
+        "recipe_amount": 4,
+        "stock_amount": 3,
+        "need_fulfilled": 0,
+        "missing_amount": 1,
+        "amount_on_shopping_list": 0,
+        "need_fulfilled_with_shopping_list": 0,
+        "qu_id": 3,
+        "costs": 6,
+        "is_nested_recipe_pos": 0,
+        "ingredient_group": null,
+        "product_group": "Frozen",
+        "id": 2,
+        "recipe_type": "normal",
+        "child_recipe_id": 1,
+        "note": null,
+        "recipe_variable_amount": null,
+        "only_check_single_unit_in_stock": 0,
+        "calories": 0,
+        "product_active": 1,
+        "due_score": 0,
+        "product_id_effective": 5,
+        "product_name": "Frozen peas"
+      }
+    ]
+  }
+}

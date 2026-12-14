@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/meal_plan_sections"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "id": -1,
+        "name": null,
+        "sort_number": -1,
+        "row_created_timestamp": "2026-12-13 20:46:57",
+        "time_info": null
+      }
+    ]
+  }
+}

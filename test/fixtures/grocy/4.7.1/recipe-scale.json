@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/objects/recipes/1"
+  },
+  "response": {
+    "status": 204,
+    "contentType": "application/json",
+    "body": null
+  }
+}

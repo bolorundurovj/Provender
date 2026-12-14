@@ -1,0 +1,64 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/recipes/fulfillment"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "id": 1,
+        "recipe_id": -8,
+        "need_fulfilled": 0,
+        "need_fulfilled_with_shopping_list": 0,
+        "missing_products_count": 1,
+        "costs": 6,
+        "costs_per_serving": 6,
+        "calories": 0,
+        "due_score": 10,
+        "product_names_comma_separated": "Bread,Frozen peas",
+        "prices_incomplete": 0
+      },
+      {
+        "id": 1,
+        "recipe_id": -7,
+        "need_fulfilled": 0,
+        "need_fulfilled_with_shopping_list": 0,
+        "missing_products_count": 1,
+        "costs": 6,
+        "costs_per_serving": 6,
+        "calories": 0,
+        "due_score": 10,
+        "product_names_comma_separated": "Bread,Frozen peas",
+        "prices_incomplete": 0
+      },
+      {
+        "id": 1,
+        "recipe_id": -6,
+        "need_fulfilled": 0,
+        "need_fulfilled_with_shopping_list": 0,
+        "missing_products_count": 1,
+        "costs": 6,
+        "costs_per_serving": 6,
+        "calories": 0,
+        "due_score": 10,
+        "product_names_comma_separated": "Bread,Frozen peas",
+        "prices_incomplete": 0
+      },
+      {
+        "id": 1,
+        "recipe_id": 1,
+        "need_fulfilled": 1,
+        "need_fulfilled_with_shopping_list": 1,
+        "missing_products_count": 0,
+        "costs": 3,
+        "costs_per_serving": 3,
+        "calories": 0,
+        "due_score": 10,
+        "product_names_comma_separated": "Bread,Frozen peas",
+        "prices_incomplete": 0
+      }
+    ]
+  }
+}

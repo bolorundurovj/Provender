@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/recipes/1/fulfillment"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "id": 1,
+      "recipe_id": 1,
+      "need_fulfilled": 1,
+      "need_fulfilled_with_shopping_list": 1,
+      "missing_products_count": 0,
+      "costs": 3,
+      "costs_per_serving": 3,
+      "calories": 0,
+      "due_score": 10,
+      "product_names_comma_separated": "Bread,Frozen peas",
+      "prices_incomplete": 0
+    }
+  }
+}
