@@ -1,0 +1,35 @@
+.shopping__suggestions button,
+button.shopping__note-action {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--pv-space-2);
+  padding: var(--pv-space-2) var(--pv-space-4);
+  border: 0;
+  border-radius: 0;
+  background: var(--pv-color-surface-container);
+  text-align: start;
+  cursor: pointer;
+}
+
+.shopping__suggestions button {
+  color: inherit;
+  font: inherit;
+}
+
+.shopping__suggestions small {
+  margin-left: auto;
+}
+
+button.shopping__note-action {
+  justify-content: flex-start;
+  min-height: calc(var(--pv-space-8) + var(--pv-space-2) + 1px);
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.shopping__suggestions button:hover,
+button.shopping__note-action:hover {
+  background: var(--pv-color-surface-container-high);
+}

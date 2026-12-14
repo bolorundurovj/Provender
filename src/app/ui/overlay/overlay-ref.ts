@@ -6,6 +6,7 @@ export type OverlayKind =
 export interface OverlayOptions<D> {
   readonly kind: OverlayKind;
   readonly label: string;
+  readonly dialogLayout?: 'compact' | 'editor';
   readonly data?: D;
   readonly role?: 'dialog' | 'alertdialog';
   readonly trigger?: HTMLElement | null;

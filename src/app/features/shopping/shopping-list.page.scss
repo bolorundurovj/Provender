@@ -98,38 +98,10 @@ h2 {
   list-style: none;
 }
 
-.shopping__suggestions {
-  border: 1px solid var(--pv-color-outline-variant);
-  border-radius: var(--pv-radius-small);
-  background: var(--pv-color-surface);
-}
-
-.shopping__suggestions button {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  padding: var(--pv-space-3);
-  border: 0;
-  border-bottom: 1px solid var(--pv-color-outline-variant);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.shopping__suggestions li:last-child button {
-  border-bottom: 0;
-}
-
 .shopping__suggestions small,
 .shopping-row small {
   color: var(--pv-color-on-surface-variant);
   font-size: var(--pv-type-label-size);
-}
-
-.shopping__note-action {
-  margin: var(--pv-space-1) 0 var(--pv-space-3);
 }
 
 .shopping__quick-add {
@@ -373,10 +345,6 @@ h2 {
   .shopping__empty {
     padding: var(--pv-space-6);
     text-align: center;
-  }
-
-  .shopping__note-action {
-    margin-inline: var(--pv-space-3);
   }
 }
 

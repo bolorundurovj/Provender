@@ -1,3 +1,6 @@
+import { UI_PLATFORM } from '../../platform/platform';
+import { StockStore } from '../../core/stock/stock.store';
+import { formatAmount } from '../../core/stock/format';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
@@ -10,30 +13,55 @@ import { type ShoppingListRow, ShoppingListStore } from './shopping-list.store';
   selector: 'pv-shopping-item-sheet',
   imports: [ButtonComponent, IconComponent],
   template: `
-    <section class="item-sheet">
+    <section class="item-sheet" [class.web]="!android">
       <header class="item-sheet__head">
         <h2>{{ item.productName ?? item.note }}</h2>
-        <button type="button" class="item-sheet__close" aria-label="Close" (click)="handle.close()">
-          <pv-icon name="close" />
-        </button>
+        @if (android) {
+          <button
+            type="button"
+            class="item-sheet__close"
+            aria-label="Close"
+            (click)="handle.close()"
+          >
+            <pv-icon name="close" />
+          </button>
+        }
       </header>
-      @if (item.productName) {
+      <div class="amount-row">
         <label class="item-sheet__label" for="shopping-amount">Amount</label>
+
         <div class="item-sheet__stepper">
           <button type="button" aria-label="Decrease amount" (click)="adjust(-1)">−</button>
-          <input
-            id="shopping-amount"
-            type="number"
-            min="0.01"
-            step="1"
-            [value]="amount()"
-            (input)="setAmount($event)"
-          />
+          <div class="quantity">
+            <input
+              id="shopping-amount"
+              type="number"
+              min="0.01"
+              step="any"
+              [attr.aria-valuetext]="formattedAmount()"
+              [value]="amount()"
+              (input)="setAmount($event)"
+            />
+            @if (!android) {
+              <span aria-hidden="true">{{ formattedAmount() }}</span>
+            }
+          </div>
           <button type="button" aria-label="Increase amount" (click)="adjust(1)">+</button>
         </div>
-      }
-      <label class="item-sheet__label" for="shopping-note">Note</label>
-      <textarea id="shopping-note" rows="3" [value]="note()" (input)="setNote($event)"></textarea>
+      </div>
+      <div class="note-field">
+        <label class="item-sheet__label" for="shopping-note">Note</label>
+        @if (android) {
+          <textarea
+            id="shopping-note"
+            rows="3"
+            [value]="note()"
+            (input)="setNote($event)"
+          ></textarea>
+        } @else {
+          <input id="shopping-note" [value]="note()" (input)="setNote($event)" />
+        }
+      </div>
       @if (error()) {
         <p class="item-sheet__error" role="alert">{{ error() }}</p>
       }
@@ -48,12 +76,12 @@ import { type ShoppingListRow, ShoppingListStore } from './shopping-list.store';
       </div>
       <button
         type="button"
-        pvButton="filled"
+        [pvButton]="android ? 'filled' : 'text'"
         class="item-sheet__save"
         [disabled]="saving()"
         (click)="save()"
       >
-        Save
+        {{ android ? 'Save' : 'Done' }}
       </button>
     </section>
   `,
@@ -61,6 +89,16 @@ import { type ShoppingListRow, ShoppingListStore } from './shopping-list.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingItemSheetComponent {
+  protected readonly android = inject(UI_PLATFORM) === 'android';
+  private readonly stock = inject(StockStore);
+  protected formattedAmount(): string {
+    if (this.item.productId === null) return '×' + String(this.amount());
+    const product = this.store.products().find((row) => row.id === this.item.productId);
+    return formatAmount(
+      this.amount(),
+      product ? this.stock.units().get(product.quantityUnitStockId) : undefined,
+    );
+  }
   protected readonly item = inject<ShoppingListRow>(OVERLAY_DATA);
   protected readonly handle = inject<OverlayHandle<boolean>>(OVERLAY_HANDLE);
   private readonly store = inject(ShoppingListStore);
@@ -76,7 +114,8 @@ export class ShoppingItemSheetComponent {
   }
 
   protected setNote(event: Event): void {
-    if (event.target instanceof HTMLTextAreaElement) this.note.set(event.target.value);
+    if (event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement)
+      this.note.set(event.target.value);
   }
 
   protected adjust(delta: number): void {
@@ -85,6 +124,14 @@ export class ShoppingItemSheetComponent {
 
   protected async save(): Promise<void> {
     if (this.saving()) return;
+    if (!Number.isFinite(this.amount()) || this.amount() <= 0) {
+      this.error.set('Enter an amount greater than zero.');
+      return;
+    }
+    if (this.amount() === this.item.amount && this.note() === (this.item.note ?? '')) {
+      this.handle.close();
+      return;
+    }
     this.saving.set(true);
     const saved = await this.store.updateItem(this.item, this.amount(), this.note());
     this.saving.set(false);

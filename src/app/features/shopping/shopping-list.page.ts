@@ -21,7 +21,11 @@ import { type ShoppingListRow, ShoppingListStore } from './shopping-list.store';
   selector: 'pv-shopping-list-page',
   imports: [ButtonComponent, ChipComponent, IconComponent, NgTemplateOutlet],
   templateUrl: './shopping-list.page.html',
-  styleUrls: ['./shopping-list.page.scss', './shopping-list.sidebar.scss'],
+  styleUrls: [
+    './shopping-list.page.scss',
+    './shopping-list.sidebar.scss',
+    './shopping-list.suggestions.scss',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingListPage implements OnDestroy {
@@ -47,7 +51,11 @@ export class ShoppingListPage implements OnDestroy {
   protected readonly belowMinimum = computed(() =>
     this.stock
       .rows()
-      .filter((row) => row.status === 'belowMin')
+      .filter(
+        (row) =>
+          row.status === 'belowMin' &&
+          !this.store.activeItems().some((item) => item.productId === row.item.productId),
+      )
       .slice(0, 8),
   );
 
@@ -113,7 +121,8 @@ export class ShoppingListPage implements OnDestroy {
 
   protected async openItem(item: ShoppingListRow, event: Event): Promise<void> {
     const handle = this.overlays.open<boolean, ShoppingListRow>(ShoppingItemSheetComponent, {
-      kind: this.android ? 'sheet' : 'drawer',
+      kind: this.android ? 'sheet' : 'dialog',
+      dialogLayout: 'editor',
       label: item.productName ?? item.note ?? 'Shopping list item',
       data: item,
       trigger: event.currentTarget instanceof HTMLElement ? event.currentTarget : null,
@@ -135,6 +144,7 @@ export class ShoppingListPage implements OnDestroy {
   protected openNewList(event: Event): void {
     this.overlays.open<boolean>(NewShoppingListDialogComponent, {
       kind: this.android ? 'sheet' : 'dialog',
+      dialogLayout: 'compact',
       label: 'New shopping list',
       trigger: event.currentTarget instanceof HTMLElement ? event.currentTarget : null,
     });

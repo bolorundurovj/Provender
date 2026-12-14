@@ -20,7 +20,7 @@
         <label for="shopping-query" class="visually-hidden">Add a product or a note</label>
         <input
           id="shopping-query"
-          type="search"
+          [type]="android ? 'search' : 'text'"
           autocomplete="off"
           [placeholder]="
             android ? 'Add a product or a note' : 'Add a product or a note and press Enter'
@@ -37,22 +37,23 @@
         @for (product of suggestions(); track product.id) {
           <li>
             <button type="button" (click)="addProduct(product)">
+              @if (!android) {
+                <span class="shopping-row__tile"><pv-icon name="stock" size="small" /></span>
+              }
               <span>{{ product.name }}</span>
               <small>In stock: {{ inStock(product.id) }}</small>
             </button>
           </li>
         }
       </ul>
-      <button type="button" pvButton="text" class="shopping__note-action" (click)="addAsNote()">
-        Add “{{ query() }}” as a note
-      </button>
-    } @else if (query().trim()) {
+    }
+    @if (query().trim()) {
       <button type="button" pvButton="text" class="shopping__note-action" (click)="addAsNote()">
         Add “{{ query() }}” as a note
       </button>
     }
 
-    @if (belowMinimum().length > 0) {
+    @if (!query().trim() && belowMinimum().length > 0) {
       <section class="shopping__quick-add" aria-labelledby="quick-add-heading">
         <h2 id="quick-add-heading">Below min. stock{{ android ? '' : ':' }}</h2>
         <div class="shopping__chips">

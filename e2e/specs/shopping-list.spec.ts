@@ -110,10 +110,43 @@ test.describe('shopping list', () => {
     await expect(page).toHaveScreenshot('shopping-list.png', { animations: 'disabled' });
   });
 
+  test(
+    'shows a full-width note suggestion instead of stock chips',
+    { tag: '@visual' },
+    async ({ page }) => {
+      await openShoppingList(page, 'web');
+      await page.locator('#shopping-query').fill('dsa');
+      await expect(page.locator('.shopping__quick-add')).toHaveCount(0);
+      await expect(page.locator('.shopping__main')).toHaveScreenshot('note-suggestion.png');
+    },
+  );
+
+  test('matches the shopping item editor', { tag: '@visual' }, async ({ page }) => {
+    await openShoppingList(page, 'web');
+    await page.getByRole('button', { name: /Butter/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'Butter' });
+    await expect(dialog).toBeVisible();
+    const bounds = await dialog.evaluate(
+      (el) => el.getBoundingClientRect().toJSON() as { top: number; width: number; x: number },
+    );
+    const width = page.viewportSize()?.width ?? 0;
+    expect(bounds.width).toBe(Math.min(460, width - 32));
+    expect(bounds.top).toBeCloseTo(Math.min(80, (page.viewportSize()?.height ?? 0) / 10), 0);
+    expect(bounds.x + bounds.width / 2).toBeCloseTo(width / 2, 0);
+    await expect(dialog).toHaveScreenshot('shopping-item.png');
+    await dialog.getByRole('button', { name: 'Increase amount' }).click();
+    await expect(dialog.getByRole('spinbutton')).toHaveValue('2');
+    await dialog.getByRole('button', { name: 'Decrease amount' }).click();
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog).toBeHidden();
+  });
+
   test('matches the new shopping list dialog', { tag: '@visual' }, async ({ page }) => {
     await openShoppingList(page, 'web');
     await page.getByRole('button', { name: 'New list' }).click();
     await expect(page.getByRole('dialog', { name: 'New shopping list' })).toBeVisible();
+    const top = await page.getByRole('dialog').evaluate((el) => el.getBoundingClientRect().top);
+    expect(top).toBeCloseTo(Math.min(120, (page.viewportSize()?.height ?? 0) * 0.15), 0);
     await expect(page).toHaveScreenshot('new-shopping-list.png', { animations: 'disabled' });
   });
 

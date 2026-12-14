@@ -70,7 +70,18 @@ export class OverlayService {
       options.trigger ??
       (active instanceof HTMLElement && active !== this.document.body ? active : null);
     const config = new OverlayConfig();
-    config.positionStrategy = this.position(options.kind, restoreFocus);
+    const layout = options.kind === 'dialog' ? options.dialogLayout : undefined;
+    config.positionStrategy = layout
+      ? this.overlay
+          .position()
+          .global()
+          .centerHorizontally()
+          .top(
+            layout === 'editor'
+              ? 'min(10vh, calc(var(--pv-space-8) * 2.5))'
+              : 'min(15vh, calc(var(--pv-space-8) * 3.75))',
+          )
+      : this.position(options.kind, restoreFocus);
     config.scrollStrategy =
       options.kind === 'menu'
         ? this.overlay.scrollStrategies.reposition()
@@ -88,6 +99,7 @@ export class OverlayService {
     });
     const panel = ref.attach(new ComponentPortal(OverlayPanelComponent));
     panel.setInput('kind', options.kind);
+    if (layout) (panel.location.nativeElement as HTMLElement).setAttribute('data-layout', layout);
     panel.setInput('label', options.label);
     panel.setInput('role', options.role ?? 'dialog');
     panel.setInput('content', content);
