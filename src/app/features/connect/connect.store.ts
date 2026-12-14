@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CredentialStore } from '../../core/credentials/credential-store';
+import { HttpPolicy } from '../../platform/http/http-policy';
 import { HTTP_PORT } from '../../platform/http/provide-http';
 import { type IconName } from '../../ui/icon/icons';
 import {
@@ -11,6 +12,10 @@ import {
 
 export const INVALID_ADDRESS_MESSAGE =
   "That isn't a web address. Try something like http://192.168.1.20:9283";
+export const HTTP_DISABLED_MESSAGE =
+  'Plain HTTP is disabled. Enable Allow HTTP connections below, or use https://.';
+export const HTTP_LOCAL_ONLY_MESSAGE =
+  'Plain HTTP is restricted to local network addresses in Settings. Enable Allow HTTP connections below, or use https://.';
 
 export interface CheckLine {
   readonly text: string;
@@ -84,6 +89,7 @@ export function checkLines(check: ConnectionCheck, address: string): readonly Ch
 export class ConnectStore {
   private readonly http = inject(HTTP_PORT);
   private readonly credentials = inject(CredentialStore);
+  readonly httpPolicy = inject(HttpPolicy);
   private readonly checked = signal<{
     address: string;
     key: string;
@@ -97,9 +103,21 @@ export class ConnectStore {
   readonly saveError = signal<string | null>(null);
   readonly touchedAddress = signal(false);
 
-  readonly addressError = computed(() =>
-    this.touchedAddress() && !isServerAddress(this.address()) ? INVALID_ADDRESS_MESSAGE : null,
-  );
+  readonly allowAllHttp = computed(() => this.httpPolicy.mode() === 'allow-all');
+  readonly addressError = computed(() => {
+    const raw = this.address();
+    if (!isServerAddress(raw)) {
+      return this.touchedAddress() ? INVALID_ADDRESS_MESSAGE : null;
+    }
+    const blocked = this.httpPolicy.blockReason(normaliseServerAddress(raw));
+    if (blocked === 'https-only') {
+      return HTTP_DISABLED_MESSAGE;
+    }
+    if (blocked === 'local-only') {
+      return HTTP_LOCAL_ONLY_MESSAGE;
+    }
+    return null;
+  });
   readonly result = computed(() => {
     const checked = this.checked();
     return checked?.address === this.address() && checked.key === this.apiKey()
@@ -110,10 +128,26 @@ export class ConnectStore {
     const result = this.result();
     return result ? checkLines(result, this.address()) : [];
   });
-  readonly canTest = computed(
-    () => isServerAddress(this.address()) && this.apiKey().trim() !== '' && !this.testing(),
+  readonly canTest = computed(() => {
+    const raw = this.address();
+    return (
+      isServerAddress(raw) &&
+      this.httpPolicy.isAllowed(normaliseServerAddress(raw)) &&
+      this.apiKey().trim() !== '' &&
+      !this.testing()
+    );
+  });
+  readonly canSave = computed(
+    () =>
+      this.result()?.keyAccepted === true &&
+      this.httpPolicy.isAllowed(normaliseServerAddress(this.address())) &&
+      !this.saving(),
   );
-  readonly canSave = computed(() => this.result()?.keyAccepted === true && !this.saving());
+
+  setAllowHttp(allow: boolean): void {
+    this.httpPolicy.setAllowHttp(allow);
+    this.checked.set(null);
+  }
 
   async test(): Promise<void> {
     this.touchedAddress.set(true);

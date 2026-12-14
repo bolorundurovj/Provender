@@ -9,18 +9,23 @@ import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
 import { requireConnection } from '../../core/connection/require-connection.guard';
 import { CredentialStore } from '../../core/credentials/credential-store';
 import { HTTP_PORT } from '../../platform/http/provide-http';
+import { HttpPolicy } from '../../platform/http/http-policy';
 import { SECRET_STORE } from '../../platform/secure-storage/secret-store';
+import { PREFERENCE_STORE } from '../../platform/storage/preference-store';
 import { SnackbarService } from '../../ui/overlay/snackbar.service';
 import { ConnectPage } from './connect.page';
+import { HTTP_DISABLED_MESSAGE, HTTP_LOCAL_ONLY_MESSAGE } from './connect.store';
 
 describe('ConnectPage', () => {
   let http: FakeHttpPort;
   let stored: Map<string, string>;
+  let prefs: Map<string, string>;
   let failSave: boolean;
 
   beforeEach(() => {
     http = new FakeHttpPort();
     stored = new Map();
+    prefs = new Map();
     failSave = false;
     TestBed.configureTestingModule({
       providers: [
@@ -30,6 +35,14 @@ describe('ConnectPage', () => {
         ]),
         { provide: HTTP_PORT, useValue: http },
         { provide: CONNECTION_SOURCE, useExisting: CredentialStore },
+        {
+          provide: PREFERENCE_STORE,
+          useValue: {
+            get: (key: string) => prefs.get(key) ?? null,
+            set: (key: string, value: string) => prefs.set(key, value),
+            remove: (key: string) => prefs.delete(key),
+          },
+        },
         {
           provide: SECRET_STORE,
           useValue: {
@@ -68,6 +81,13 @@ describe('ConnectPage', () => {
     input.dispatchEvent(new Event('blur'));
   }
 
+  function toggleHttp(element: HTMLElement): void {
+    const checkbox = element.querySelector<HTMLInputElement>('#allow-http');
+    if (!checkbox) throw new Error('Missing #allow-http');
+    checkbox.checked = !checkbox.checked;
+    checkbox.dispatchEvent(new Event('change'));
+  }
+
   function button(element: HTMLElement, name: string): HTMLButtonElement {
     const found = [...element.querySelectorAll('button')].find(
       (candidate) => candidate.textContent.trim() === name,
@@ -90,6 +110,29 @@ describe('ConnectPage', () => {
     expect(http.requests).toHaveLength(0);
   });
 
+  it('blocks plain HTTP until the Allow HTTP connections toggle is enabled', async () => {
+    const { element, settle } = await render();
+    type(element, '#server-address', 'http://192.168.1.20:9283');
+    type(element, '#api-key', 'key-0123456789');
+    await settle();
+    expect(element.querySelector('#server-address-error')?.textContent).toBe(HTTP_DISABLED_MESSAGE);
+    button(element, 'Test connection').click();
+    await settle();
+    expect(http.requests).toHaveLength(0);
+
+    toggleHttp(element);
+    await settle();
+    expect(element.querySelector('#server-address-error')).toBeNull();
+
+    TestBed.inject(HttpPolicy).setMode('local-only');
+    type(element, '#server-address', 'http://203.0.113.10:9283');
+    await settle();
+    expect(element.querySelector('#server-address-error')?.textContent).toBe(
+      HTTP_LOCAL_ONLY_MESSAGE,
+    );
+    expect(element.textContent).toContain('restricted to local networks');
+  });
+
   it('keeps Save disabled until the key is accepted, then saves through the credential store', async () => {
     const { element, settle } = await render();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
@@ -97,6 +140,7 @@ describe('ConnectPage', () => {
       .spyOn(TestBed.inject(SnackbarService), 'show')
       .mockImplementation(() => undefined);
     expect(button(element, 'Save and continue').disabled).toBe(true);
+    toggleHttp(element);
     type(element, '#server-address', 'http://grocy.lan:9283/');
     type(element, '#api-key', 'wrong-key');
     http.respond(recordedOutcome(unauthorized));
@@ -127,6 +171,7 @@ describe('ConnectPage', () => {
 
   it('shows an error and stays on the page when saving fails', async () => {
     const { element, settle } = await render();
+    toggleHttp(element);
     type(element, '#server-address', 'http://grocy.lan');
     type(element, '#api-key', 'key-0123456789');
     http.respond(recordedOutcome(systemInfo), recordedOutcome(config));
@@ -154,6 +199,7 @@ describe('ConnectPage', () => {
 
   it('labels its fields and passes axe with a result shown', async () => {
     const { element, settle } = await render();
+    toggleHttp(element);
     type(element, '#server-address', 'http://grocy.lan');
     type(element, '#api-key', 'key-0123456789');
     http.respond(recordedOutcome(systemInfo), recordedOutcome(config));

@@ -6,6 +6,7 @@ import {
   type HttpResponse as CapacitorHttpResponse,
 } from '@capacitor/core';
 import { FORM_CONTENT_TYPE, type HttpOutcome, type HttpPort, type HttpRequest } from './http-port';
+import { HttpPolicy, isLocalHost } from './http-policy';
 
 export interface NativeHttpPlugin {
   request(options: HttpOptions): Promise<CapacitorHttpResponse>;
@@ -27,27 +28,21 @@ export const LOCAL_NETWORK_ACCESS = new InjectionToken<() => Promise<void>>('Loc
   },
 });
 
-function isLocal(url: string): boolean {
-  const host = new URL(url).hostname;
-  if (host.startsWith('[')) return /^\[(?:f[cd]|fe[89ab])/i.test(host);
-  if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
-    return /^(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01])|169\.254)\./.test(host);
-  }
-  return (
-    host.endsWith('.local') ||
-    host.endsWith('.lan') ||
-    (!host.includes('.') && host !== 'localhost')
-  );
-}
-
 @Injectable({ providedIn: 'root' })
 export class NativeHttpAdapter implements HttpPort {
   private readonly plugin = inject(NATIVE_HTTP_PLUGIN);
   private readonly access = inject(LOCAL_NETWORK_ACCESS);
+  private readonly policy = inject(HttpPolicy);
   private pending?: Promise<void> | undefined;
 
   send(request: HttpRequest): Promise<HttpOutcome> {
-    if (!request.signal?.aborted && isLocal(request.url)) {
+    if (request.signal?.aborted) {
+      return Promise.resolve({ kind: 'cancelled' });
+    }
+    if (!this.policy.isAllowed(request.url)) {
+      return Promise.resolve({ kind: 'network' });
+    }
+    if (isLocalHost(request.url)) {
       this.pending ??= this.access().finally(() => {
         this.pending = undefined;
       });

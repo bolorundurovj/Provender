@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { type HttpOptions, type HttpResponse } from '@capacitor/core';
+import { PREFERENCE_STORE } from '../storage/preference-store';
+import { HttpPolicy } from './http-policy';
 import { type HttpRequest } from './http-port';
 import {
   NATIVE_HTTP_PLUGIN,
@@ -22,17 +24,28 @@ function nativeResponse(data: unknown, status = 200, headers = {}): HttpResponse
 describe('NativeHttpAdapter', () => {
   let plugin: { request: ReturnType<typeof vi.fn<NativeHttpPlugin['request']>> };
   let adapter: NativeHttpAdapter;
+  let policy: HttpPolicy;
   let access: ReturnType<typeof vi.fn<() => Promise<void>>>;
 
   beforeEach(() => {
+    const prefs = new Map<string, string>();
     access = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
     plugin = { request: vi.fn<NativeHttpPlugin['request']>() };
     TestBed.configureTestingModule({
       providers: [
         { provide: LOCAL_NETWORK_ACCESS, useValue: access },
         { provide: NATIVE_HTTP_PLUGIN, useValue: plugin },
+        {
+          provide: PREFERENCE_STORE,
+          useValue: {
+            get: (key: string) => prefs.get(key) ?? null,
+            set: (key: string, value: string) => prefs.set(key, value),
+            remove: (key: string) => prefs.delete(key),
+          },
+        },
       ],
     });
+    policy = TestBed.inject(HttpPolicy);
     adapter = TestBed.inject(NativeHttpAdapter);
   });
 
@@ -67,9 +80,31 @@ describe('NativeHttpAdapter', () => {
     });
   });
 
+  it('blocks plain HTTP requests until HttpPolicy allows them', async () => {
+    await expect(
+      adapter.send({ ...base, url: 'http://192.168.1.4:9283/api/system/info' }),
+    ).resolves.toEqual({ kind: 'network' });
+    expect(access).not.toHaveBeenCalled();
+    expect(plugin.request).not.toHaveBeenCalled();
+
+    policy.setMode('local-only');
+    await expect(
+      adapter.send({ ...base, url: 'http://203.0.113.10:9283/api/system/info' }),
+    ).resolves.toEqual({ kind: 'network' });
+    expect(plugin.request).not.toHaveBeenCalled();
+
+    policy.setMode('allow-all');
+    plugin.request.mockResolvedValue(nativeResponse('ok'));
+    await expect(
+      adapter.send({ ...base, url: 'http://203.0.113.10:9283/api/system/info' }),
+    ).resolves.toMatchObject({ kind: 'response' });
+    expect(access).not.toHaveBeenCalled();
+  });
+
   it.each(['192.168.1.4', '172.16.0.4', '10.1.2.3', 'grocy.local', '[fd00::1]'])(
     'checks permission before concurrent requests to %s',
     async (host) => {
+      policy.setMode('local-only');
       plugin.request.mockResolvedValue(nativeResponse('ok'));
       const request = { ...base, url: 'http://' + host + ':9283/api/system/info' };
       const responses = [adapter.send(request), adapter.send(request)];
@@ -81,6 +116,7 @@ describe('NativeHttpAdapter', () => {
   );
 
   it('does not send a request when local network permission is denied', async () => {
+    policy.setMode('local-only');
     access.mockRejectedValue(new Error('Denied'));
     await expect(
       adapter.send({ ...base, url: 'http://grocy.lan/api/system/info' }),

@@ -48,6 +48,8 @@ test.describe('connect to Grocy', () => {
     await expect(save).toBeDisabled();
     await page.getByLabel('Server URL').fill('http://localhost:4300');
     await page.getByLabel('API key').fill('recorded-key');
+    await expect(page.getByText(/Plain HTTP is disabled/)).toBeVisible();
+    await page.getByLabel(/Allow HTTP connections/).check();
     await page.getByRole('button', { name: 'Test connection' }).click();
     await expect(page.getByRole('status', { name: 'Connection test' })).toContainText(
       'API key accepted',

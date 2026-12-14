@@ -49,6 +49,9 @@ export async function connect(
   await page.goto(`/connect${platform === 'android' ? '?platform=android' : ''}`);
   await page.getByLabel('Server URL').fill(serverUrl);
   await page.getByLabel('API key').fill(apiKey);
+  if (serverUrl.startsWith('http://')) {
+    await page.getByLabel(/Allow HTTP connections/).check();
+  }
   await page.getByRole('button', { name: 'Test connection' }).click();
   await page.getByRole('button', { name: 'Save and continue' }).click();
   await expect(page).not.toHaveURL(/connect/);

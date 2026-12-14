@@ -7,15 +7,21 @@ import {
 import { Injectable, inject } from '@angular/core';
 import { type Observable, TimeoutError, timeout } from 'rxjs';
 import { FORM_CONTENT_TYPE, type HttpOutcome, type HttpPort, type HttpRequest } from './http-port';
+import { HttpPolicy } from './http-policy';
 
 @Injectable({ providedIn: 'root' })
 export class WebHttpAdapter implements HttpPort {
   private readonly http = inject(HttpClient);
+  private readonly policy = inject(HttpPolicy);
 
   send(request: HttpRequest): Promise<HttpOutcome> {
     return new Promise((resolve) => {
       if (request.signal?.aborted) {
         resolve({ kind: 'cancelled' });
+        return;
+      }
+      if (!this.policy.isAllowed(request.url)) {
+        resolve({ kind: 'network' });
         return;
       }
       let headers = new HttpHeaders(request.headers);

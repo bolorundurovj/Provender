@@ -221,3 +221,19 @@ output {
     min-width: 180px;
   }
 }
+
+.http-policy {
+  border-top: 1px solid var(--pv-color-outline-variant);
+}
+
+.group-label {
+  margin: 0;
+  padding: var(--pv-space-3) var(--pv-space-4) 0;
+  font-size: var(--pv-type-supporting-size);
+  font-weight: 600;
+  color: var(--pv-color-on-surface-variant);
+}
+
+.android .http-policy {
+  border-top: 0;
+}

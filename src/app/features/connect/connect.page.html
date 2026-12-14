@@ -47,6 +47,26 @@
       </span>
     </div>
 
+    <label class="connect__toggle" for="allow-http">
+      <input
+        id="allow-http"
+        class="connect__checkbox"
+        type="checkbox"
+        [checked]="store.allowAllHttp()"
+        (change)="onAllowHttp($event)"
+      />
+      <span class="connect__toggle-copy">
+        Allow HTTP connections
+        <small>
+          @if (store.httpPolicy.mode() === 'local-only') {
+            Currently restricted to local networks in Settings. Turn on to allow any IP.
+          } @else {
+            Allow unencrypted HTTP to any address. You can restrict this later in Settings.
+          }
+        </small>
+      </span>
+    </label>
+
     <div class="connect__actions">
       <button
         type="button"

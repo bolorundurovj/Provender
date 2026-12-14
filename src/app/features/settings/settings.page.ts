@@ -31,6 +31,23 @@ export class SettingsPage {
     { id: 'light', label: 'Light' },
     { id: 'dark', label: 'Dark' },
   ] as const;
+  protected readonly httpOptions = [
+    {
+      id: 'https-only',
+      label: 'HTTPS only',
+      detail: 'Require encrypted HTTPS connections',
+    },
+    {
+      id: 'local-only',
+      label: 'Local network only',
+      detail: 'Allow HTTP only on private LAN addresses',
+    },
+    {
+      id: 'allow-all',
+      label: 'Allow all HTTP',
+      detail: 'Allow unencrypted HTTP to any IP address or host',
+    },
+  ] as const;
   constructor() {
     void this.store.load();
   }

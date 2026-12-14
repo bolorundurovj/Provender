@@ -34,6 +34,12 @@ export class ConnectPage {
     }
   }
 
+  protected onAllowHttp(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.store.setAllowHttp(event.target.checked);
+    }
+  }
+
   protected async save(): Promise<void> {
     if (await this.store.save()) {
       const host = this.store

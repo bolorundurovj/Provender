@@ -71,6 +71,35 @@
   font-size: var(--pv-type-label-size);
 }
 
+.connect__toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pv-space-3);
+  cursor: pointer;
+}
+
+.connect__checkbox {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--pv-color-primary);
+}
+
+.connect__toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--pv-type-item-size);
+  font-weight: 600;
+
+  small {
+    color: var(--pv-color-on-surface-variant);
+    font-size: var(--pv-type-supporting-size);
+    font-weight: 400;
+  }
+}
+
 .connect__actions {
   display: flex;
   flex-wrap: wrap;

@@ -51,6 +51,23 @@
         />
       </label>
     }
+    <div class="http-policy">
+      <p class="group-label">HTTP connections</p>
+      <div role="radiogroup" aria-label="HTTP connections" class="themes">
+        @for (option of httpOptions; track option.id) {
+          <label
+            ><input
+              type="radio"
+              name="httpPolicy"
+              [checked]="option.id === store.httpPolicy.mode()"
+              (change)="store.setHttpPolicy(option.id)"
+            /><span class="option"
+              >{{ option.label }}<small>{{ option.detail }}</small></span
+            ></label
+          >
+        }
+      </div>
+    </div>
   </section>
   <section>
     <header><h2>Appearance</h2></header>

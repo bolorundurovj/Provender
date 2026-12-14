@@ -15,27 +15,11 @@ export function lanConfig(address) {
   }
   return {
     proxy: { '/api/**': { target: url.origin, changeOrigin: true, followRedirects: false } },
-    policy: `<?xml version="1.0" encoding="utf-8"?>
-<network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">${host}</domain>
-    </domain-config>
-</network-security-config>
-`,
   };
 }
 
 if (import.meta.main) {
-  const { proxy, policy } = lanConfig(process.argv[2]);
-  mkdirSync('tmp/lan/res/xml', { recursive: true });
+  const { proxy } = lanConfig(process.argv[2]);
+  mkdirSync('tmp', { recursive: true });
   writeFileSync('tmp/hosted-proxy.json', JSON.stringify(proxy, null, 2) + '\n');
-  writeFileSync('tmp/lan/res/xml/lan_security.xml', policy);
-  writeFileSync(
-    'tmp/lan/AndroidManifest.xml',
-    `<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:networkSecurityConfig="@xml/lan_security" />
-</manifest>
-`,
-  );
 }

@@ -9,12 +9,14 @@ import {
 } from '../../api/grocy/user';
 import { CredentialStore } from '../../core/credentials/credential-store';
 import { StockStore } from '../../core/stock/stock.store';
+import { HttpPolicy, type HttpPolicyMode } from '../../platform/http/http-policy';
 
 @Injectable()
 export class SettingsStore {
   private readonly api = inject(Api);
   private readonly stock = inject(StockStore);
   private readonly connection = inject(CredentialStore);
+  readonly httpPolicy = inject(HttpPolicy);
   readonly url = computed(() => this.connection.connection()?.grocy.baseUrl ?? '');
   readonly version = signal<string | null>(null);
   readonly user = signal<CurrentUser | null>(null);
@@ -56,5 +58,10 @@ export class SettingsStore {
     } finally {
       this.saving.set(false);
     }
+  }
+  setHttpPolicy(mode: HttpPolicyMode): void {
+    this.httpPolicy.setMode(mode);
+    void this.load();
+    void this.stock.refresh();
   }
 }

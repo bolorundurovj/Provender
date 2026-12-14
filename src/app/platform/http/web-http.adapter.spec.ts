@@ -1,6 +1,8 @@
 import { HttpHeaders, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { PREFERENCE_STORE } from '../storage/preference-store';
+import { HttpPolicy } from './http-policy';
 import { type HttpRequest } from './http-port';
 import { WebHttpAdapter } from './web-http.adapter';
 
@@ -14,11 +16,25 @@ const base: HttpRequest = {
 describe('WebHttpAdapter', () => {
   let adapter: WebHttpAdapter;
   let controller: HttpTestingController;
+  let policy: HttpPolicy;
 
   beforeEach(() => {
+    const prefs = new Map<string, string>();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: PREFERENCE_STORE,
+          useValue: {
+            get: (key: string) => prefs.get(key) ?? null,
+            set: (key: string, value: string) => prefs.set(key, value),
+            remove: (key: string) => prefs.delete(key),
+          },
+        },
+      ],
     });
+    policy = TestBed.inject(HttpPolicy);
     adapter = TestBed.inject(WebHttpAdapter);
     controller = TestBed.inject(HttpTestingController);
   });
@@ -145,5 +161,16 @@ describe('WebHttpAdapter', () => {
     abort.abort();
     expect(await adapter.send({ ...base, signal: abort.signal })).toEqual({ kind: 'cancelled' });
     controller.expectNone('/api/system/info');
+  });
+
+  it('blocks plain HTTP requests until HttpPolicy allows them', async () => {
+    const url = 'http://192.168.1.20:9283/api/system/info';
+    expect(await adapter.send({ ...base, url })).toEqual({ kind: 'network' });
+    controller.expectNone(url);
+
+    policy.setAllowHttp(true);
+    const pending = adapter.send({ ...base, url });
+    controller.expectOne(url).flush('{}');
+    expect(await pending).toMatchObject({ kind: 'response', response: { status: 200 } });
   });
 });
