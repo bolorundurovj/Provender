@@ -23,6 +23,8 @@ const ROUTES: Readonly<Record<string, string>> = {
   'objects/shopping_list': 'objects-shopping-list',
   'objects/shopping_lists': 'objects-shopping-lists',
   users: 'users-list',
+  'users/1/permissions': 'user-permissions-admin',
+  'objects/permission_hierarchy': 'permission-hierarchy',
   'stock/products/3': 'stock-product-details',
   'stock/products/3/entries': 'stock-product-entries',
   'stock/products/3/locations': 'stock-product-locations',

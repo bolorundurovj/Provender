@@ -1,3 +1,4 @@
+import permissions from '../../../test/fixtures/grocy/4.7.1/user-permissions-admin.json';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import user from '../../../test/fixtures/grocy/4.7.1/user.json';
@@ -51,7 +52,7 @@ describe('ShellStore', () => {
 
   it('loads the account and host once connected', async () => {
     const store = setUp(true);
-    http.respond(recordedOutcome(user));
+    http.respond(recordedOutcome(user), recordedOutcome(permissions));
     await settle();
     expect(store.connected()).toBe(true);
     expect(store.host()).toBe('grocy.home.lan:8443');
@@ -77,7 +78,7 @@ describe('ShellStore', () => {
 
   it('signs out after confirmation and opens the connect page', async () => {
     const store = setUp(true);
-    http.respond(recordedOutcome(user));
+    http.respond(recordedOutcome(user), recordedOutcome(permissions));
     await settle();
     const confirm = vi.spyOn(TestBed.inject(ConfirmService), 'confirm');
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

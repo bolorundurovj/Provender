@@ -1,3 +1,4 @@
+import { requireAdmin } from './core/account/account-session';
 import { recipeTitle } from './features/recipes/recipe-title';
 import { isDevMode } from '@angular/core';
 import { type ActivatedRouteSnapshot, type Route, type Routes } from '@angular/router';
@@ -95,7 +96,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/scan/scan.page').then((m) => m.ScanPage),
   },
   placeholder('barcode-buddy', 'Barcode Buddy'),
-  placeholder('users', 'Users'),
+  {
+    path: 'users',
+    title: 'Users',
+    canActivate: [requireConnection, requireAdmin],
+    loadComponent: () => import('./features/account/users.page').then((m) => m.UsersPage),
+  },
   {
     path: 'master-data',
     title: 'Master data',
@@ -121,7 +127,12 @@ export const routes: Routes = [
     canActivate: [requireConnection],
     loadComponent: () => import('./features/settings/settings.page').then((m) => m.SettingsPage),
   },
-  placeholder('account', 'My account'),
+  {
+    path: 'account',
+    title: 'My account',
+    canActivate: [requireConnection],
+    loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),
+  },
   {
     path: 'search',
     title: 'Search',

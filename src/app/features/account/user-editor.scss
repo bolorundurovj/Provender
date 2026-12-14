@@ -1,0 +1,84 @@
+:host,
+form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+header {
+  padding: 18px 20px;
+}
+
+header h2 {
+  font-size: 18px;
+  flex: 1;
+}
+
+header button[aria-label] {
+  width: 34px;
+  min-width: 34px;
+  padding: 0;
+  color: inherit;
+}
+
+.fields {
+  overflow: auto;
+  padding: 16px 20px;
+  align-content: start;
+  gap: 14px;
+  flex: 1;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 14px 14px;
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: 10px;
+  min-width: 0;
+  margin: 0;
+}
+
+fieldset label {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pv-color-primary);
+  margin: 0;
+  flex: none;
+}
+
+footer {
+  border-top: 1px solid var(--pv-color-outline-variant);
+  padding: 14px 20px;
+}
+
+.phone .fields,
+.phone fieldset {
+  grid-template-columns: 1fr;
+}
+
+.phone fieldset label {
+  min-height: 40px;
+}
+
+.phone header {
+  padding: 12px;
+}
+
+@media (width < 420px) {
+  .fields,
+  fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

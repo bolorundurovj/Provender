@@ -25,7 +25,10 @@ class HostComponent {
   readonly badges = signal<Record<string, NavBadge>>({});
 }
 
-const page = (path: string, title: string): { path: string; title: string; component: typeof PlaceholderPage } => ({
+const page = (
+  path: string,
+  title: string,
+): { path: string; title: string; component: typeof PlaceholderPage } => ({
   path,
   title,
   component: PlaceholderPage,
@@ -137,11 +140,15 @@ describe('AndroidShellComponent', () => {
   it('lists the More sections and keeps More current on their pages with a back button', async () => {
     await router.navigateByUrl('/more');
     await settle();
-    expect([...element.querySelectorAll('.more__heading')].map((h) => h.textContent)).toEqual(
-      ANDROID_MORE.map((section) => section.heading),
+    expect([...element.querySelectorAll('.more__heading')].map((h) => h.textContent.trim())).toEqual(
+      ANDROID_MORE.map((section) =>
+        section.heading === 'Administration' ? 'Account' : section.heading,
+      ),
     );
     expect(element.querySelectorAll('.more__item')).toHaveLength(
-      ANDROID_MORE.flatMap((section) => section.items).length,
+      ANDROID_MORE.flatMap((section) => section.items).filter(
+        (i) => i.path !== '/users' && i.path !== '/master-data',
+      ).length,
     );
     element.querySelector<HTMLAnchorElement>('.more__item[href="/locations"]')?.click();
     await settle();
@@ -153,7 +160,10 @@ describe('AndroidShellComponent', () => {
   });
 
   it('announces badge counts with the tab name', async () => {
-    host.badges.set({ '/stock': { count: 3, alert: true }, '/recipes': { count: 0, alert: false } });
+    host.badges.set({
+      '/stock': { count: 3, alert: true },
+      '/recipes': { count: 0, alert: false },
+    });
     await settle();
     const stock = tabs().find((tab) => tab.textContent.includes('Stock'));
     expect(stock?.textContent.replace(/\s+/g, ' ').trim()).toBe('3 Stock , 3 need attention');

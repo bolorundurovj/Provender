@@ -1,0 +1,78 @@
+@let taken = store.duplicate(username(), original?.id);
+@let invalid =
+  store.saving() ||
+  !first().trim() ||
+  !username().trim() ||
+  taken ||
+  ((!original || password().length > 0) && password().length < 8);
+<form (ngSubmit)="submit()" [class.phone]="android">
+  <header>
+    @if (android) {
+      <button type="button" pvButton="text" aria-label="Close" (click)="handle.close()">
+        <pv-icon name="close" />
+      </button>
+    }
+    <h2>{{ original ? 'Edit user' : 'New user' }}</h2>
+    @if (android) {
+      <button type="submit" pvButton [disabled]="invalid">Save</button>
+    } @else {
+      <button type="button" pvButton="text" aria-label="Close" (click)="handle.close()">
+        <pv-icon name="close" />
+      </button>
+    }
+  </header>
+  <div class="fields">
+    <label>First name *<input required name="first" [(ngModel)]="first" /></label>
+    <label>Last name<input name="last" [(ngModel)]="last" /></label>
+    <label class="all"
+      >Username *<input
+        name="username"
+        required
+        autocomplete="off"
+        [readonly]="!!edit.pendingName"
+        [(ngModel)]="username"
+    /></label>
+    @if (taken) {
+      <span role="alert" class="all danger">This username is already in use.</span>
+    }
+    @if (!self) {
+      <label class="all"
+        >{{ original ? 'New password (leave empty to keep the current one)' : 'Password'
+        }}<input
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          [required]="!original"
+          minlength="8"
+          [(ngModel)]="password"
+      /></label>
+      @if (password().length > 0 && password().length < 8) {
+        <span class="all danger" role="alert">Use at least 8 characters.</span>
+      }
+    }
+    <fieldset
+      class="all"
+      [disabled]="self || !!original?.admin || !!edit.permissionsSaved || store.saving()"
+    >
+      <legend>Permissions</legend>
+      @for (option of store.options(); track option.id) {
+        <label
+          ><input
+            type="checkbox"
+            [checked]="original?.admin || selected().includes(option.id)"
+            (change)="toggle(option.id)"
+          />{{ option.label }}</label
+        >
+      }
+    </fieldset>
+    @if (store.formError()) {
+      <span role="alert" class="all danger">{{ store.formError() }}</span>
+    }
+  </div>
+  @if (!android) {
+    <footer class="actions">
+      <button pvButton="outlined" type="button" (click)="handle.close()">Cancel</button
+      ><button pvButton type="submit" [disabled]="invalid">Save user</button>
+    </footer>
+  }
+</form>

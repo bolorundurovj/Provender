@@ -1,0 +1,89 @@
+@if (session.user(); as user) {
+  <div class="account" [class.android]="android">
+    <div class="stack">
+      <section class="card identity">
+        <span class="avatar">{{ initials(user.displayName) }}</span>
+        <div class="copy">
+          <b>{{ user.displayName }}</b><span
+            >{{ user.username }} · {{ session.admin() ? 'Administrator' : 'User' }}</span
+          >
+        </div>
+        @if (!android) {
+          <button type="button" pvButton="text" class="danger" (click)="logout.signOut()">
+            Sign out
+          </button>
+        }
+      </section>
+      <section class="card">
+        <header><h2>Profile</h2></header>
+        <form class="fields" (ngSubmit)="store.save(data())">
+          <label
+            >First name<input name="first" autocomplete="given-name" [(ngModel)]="first"
+          /></label>
+          <label
+            >Last name<input name="last" autocomplete="family-name" [(ngModel)]="last"
+          /></label>
+          <label class="all"
+            >Username<input name="username" required autocomplete="username" [(ngModel)]="username"
+          /></label>
+          @if (store.error()) {
+            <div class="all danger" role="alert">{{ store.error() }}</div>
+          }
+          <div class="all actions">
+            <button type="submit" pvButton [disabled]="clean() || store.saving()">
+              Save profile
+            </button>
+          </div>
+        </form>
+      </section>
+      <section class="card">
+        <header><h2>Password</h2></header>
+        <div class="links">
+          <a
+            pvButton="outlined"
+            [href]="session.base() + '/user/' + user.id"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Change password</a
+          >
+        </div>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="card">
+        <header>
+          <h2>API keys</h2>
+          <small>One key per device or service</small>
+        </header>
+        <div class="links">
+          <a
+            pvButton="outlined"
+            [href]="session.base() + '/manageapikeys'"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Manage API keys</a
+          >
+        </div>
+      </section>
+      @if (session.admin()) {
+        <a routerLink="/users" class="card link"
+          ><span class="copy"
+            ><b>Users and permissions</b><small>Manage who can use this Grocy server</small></span
+          ><pv-icon name="chevron"
+        /></a>
+      }
+      @if (android) {
+        <button type="button" pvButton="text" class="danger" (click)="logout.signOut()">
+          Sign out of this device
+        </button>
+      }
+    </div>
+  </div>
+} @else if (session.loading()) {
+  <p role="status">Loading…</p>
+} @else {
+  <p role="alert">
+    Could not load your account.
+    <button type="button" pvButton="text" (click)="session.refresh()">Retry</button>
+  </p>
+}

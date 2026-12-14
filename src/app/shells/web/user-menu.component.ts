@@ -1,3 +1,4 @@
+import { AccountSession } from '../../core/account/account-session';
 import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
 import { OVERLAY_HANDLE, type OverlayHandle } from '../../ui/overlay/overlay-ref';
 
@@ -9,9 +10,11 @@ export type UserMenuChoice = 'account' | 'users' | 'settings' | 'sign-out';
     <button type="button" role="menuitem" class="menu__item" (click)="choose('account')">
       My account
     </button>
-    <button type="button" role="menuitem" class="menu__item" (click)="choose('users')">
-      Users and permissions
-    </button>
+    @if (admin()) {
+      <button type="button" role="menuitem" class="menu__item" (click)="choose('users')">
+        Users and permissions
+      </button>
+    }
     <button type="button" role="menuitem" class="menu__item" (click)="choose('settings')">
       Settings
     </button>
@@ -30,6 +33,7 @@ export type UserMenuChoice = 'account' | 'users' | 'settings' | 'sign-out';
   host: { '(keydown)': 'onKeydown($event)' },
 })
 export class UserMenuComponent {
+  protected readonly admin = inject(AccountSession).admin;
   private readonly handle = inject<OverlayHandle<UserMenuChoice>>(OVERLAY_HANDLE);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
 

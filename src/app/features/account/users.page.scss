@@ -1,0 +1,128 @@
+.users {
+  max-width: 1100px;
+  font-size: 14px;
+}
+
+.table {
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-medium);
+  overflow-x: auto;
+  background: var(--pv-color-surface-container-low);
+}
+
+table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+}
+
+thead th:first-child {
+  width: 30%;
+}
+
+thead th:nth-child(3) {
+  width: 40%;
+}
+
+thead th:last-child {
+  text-align: right;
+}
+
+td,
+th {
+  padding: 10px 16px;
+  text-align: left;
+}
+
+tbody th {
+  font-weight: 400;
+}
+
+.line,
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.buttons {
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.buttons button {
+  height: 30px;
+  color: inherit;
+}
+
+.buttons .danger {
+  color: var(--pv-color-expired);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--pv-color-secondary-container);
+  color: var(--pv-color-on-secondary-container);
+  font-weight: 600;
+  font-size: 13px;
+  flex: none;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+small,
+td:nth-child(3),
+b span,
+p {
+  color: var(--pv-color-on-surface-variant);
+}
+
+b span {
+  font-weight: 400;
+}
+
+small {
+  font-size: 12px;
+}
+
+p {
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.android {
+  .line {
+    min-height: 80px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--pv-color-outline-variant);
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .person {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    font-size: 16px;
+  }
+
+  p {
+    margin: 16px;
+  }
+}

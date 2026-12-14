@@ -1,0 +1,103 @@
+<ng-template #actions
+  ><button
+    type="button"
+    pvButton
+    [disabled]="!store.options().length || store.saving()"
+    (click)="edit(null, $event)"
+  >
+    <pv-icon name="plus" size="small" />Add user
+  </button></ng-template
+>
+@if (store.error()) {
+  <p role="alert">
+    {{ store.error() }} <button type="button" pvButton="text" (click)="store.load()">Retry</button>
+  </p>
+}
+@if (store.loading()) {
+  <p role="status">Loading…</p>
+} @else if (store.rows().length) {
+  <div class="users" [class.android]="android">
+    @if (android) {
+      @for (row of store.rows(); track row.id) {
+        <div class="line">
+          <span class="avatar">{{ initials(row.displayName) }}</span><button
+            type="button"
+            class="person"
+            (click)="edit(row, $event)"
+          >
+            <span
+              >{{ row.displayName }}
+              @if (row.id === store.session.user()?.id) {
+                · you
+              }</span
+            ><small>{{ row.username }} · {{ row.admin ? 'Administrator' : 'User' }}</small
+            ><small>{{ row.summary }}</small>
+          </button>
+          @if (row.id !== store.session.user()?.id) {
+            <button
+              type="button"
+              aria-label="Delete user"
+              pvButton="text"
+              (click)="store.remove(row)"
+            >
+              <pv-icon name="trash" />
+            </button>
+          }
+        </div>
+      }
+    } @else {
+      <div class="table">
+        <table class="pv-table">
+          <thead>
+            <tr>
+              <th scope="col">User</th>
+              <th scope="col">Role</th>
+              <th scope="col">Permissions</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of store.rows(); track row.id) {
+              <tr>
+                <th scope="row">
+                  <div class="line">
+                    <span class="avatar">{{ initials(row.displayName) }}</span><span class="person"
+                      ><b
+                        >{{ row.displayName }}
+                        @if (row.id === store.session.user()?.id) {
+                          <span> (you)</span>
+                        }</b
+                      ><small>{{ row.username }}</small></span
+                    >
+                  </div>
+                </th>
+                <td>{{ row.admin ? 'Administrator' : 'User' }}</td>
+                <td>{{ row.summary }}</td>
+                <td>
+                  <div class="buttons">
+                    <button type="button" pvButton="text" (click)="edit(row, $event)">Edit</button>
+                    @if (row.id !== store.session.user()?.id) {
+                      <button
+                        type="button"
+                        pvButton="text"
+                        class="danger"
+                        (click)="store.remove(row)"
+                      >
+                        Delete
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <p>
+      Permissions are stored in Grocy and apply to
+      {{ android ? 'the web app, this app' : 'the web app, the Android app' }} and Barcode Buddy
+      alike.
+    </p>
+  </div>
+}

@@ -1,3 +1,4 @@
+import permissions from '../../../../test/fixtures/grocy/4.7.1/user-permissions-admin.json';
 import { HouseholdStore } from '../../core/household/household.store';
 import { StockStore } from '../../core/stock/stock.store';
 import { ShoppingCount } from '../../core/shopping/shopping-count';
@@ -65,7 +66,8 @@ describe('WebShellComponent', () => {
     counts.set({ expired: 0, overdue: 0 });
     pending.set(0);
     const http = new FakeHttpPort();
-    for (let i = 0; i < 5; i += 1) http.respond(recordedOutcome(user));
+    for (let i = 0; i < 5; i += 1)
+      http.respond(recordedOutcome(user), recordedOutcome(permissions));
     TestBed.configureTestingModule({
       providers: [
         {

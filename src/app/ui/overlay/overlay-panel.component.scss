@@ -130,3 +130,7 @@
 :host([data-layout='editor']) {
   width: min(calc(var(--pv-space-8) * 14.375), calc(100vw - var(--pv-space-8)));
 }
+
+:host(.panel--drawer):has(pv-user-editor) {
+  width: min(520px, 100vw);
+}
