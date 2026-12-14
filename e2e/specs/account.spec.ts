@@ -23,29 +23,14 @@ test('My account and Users', { tag: '@visual' }, async ({ page }) => {
   await expect(page.locator('.snackbar__message')).toBeHidden({ timeout: 10000 });
   await expect(page).toHaveScreenshot('account.png');
   await expectNoSeriousA11yViolations(page);
-  const description = page.getByLabel('Description for the new API key');
-  const create = page.getByRole('button', {
-    name: android ? 'Create' : 'Create API key',
-    exact: true,
-  });
   await expect(
     page.getByText(android ? 'This device' : 'This browser', { exact: true }),
   ).toBeVisible();
-  await expect(create).toBeDisabled();
-  await description.fill('Kitchen & pantry');
-  await expect(create).toBeEnabled();
-  await page
-    .context()
-    .route('https://grocy.home.lan/manageapikeys/new**', (route) =>
-      route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Grocy</title>' }),
-    );
-  const newPage = page.context().waitForEvent('page');
-  await create.click();
-  const popup = await newPage;
-  await expect(popup).toHaveURL(
-    'https://grocy.home.lan/manageapikeys/new?description=Kitchen+%26+pantry',
+  await expect(page.getByRole('link', { name: 'Manage API keys' })).toHaveAttribute(
+    'target',
+    '_blank',
   );
-  await popup.close();
+  await expect(page.getByLabel('Description for the new API key')).toHaveCount(0);
   await page.getByLabel('First name').fill('Alex');
   await expect(page.getByRole('button', { name: 'Save profile' })).toBeEnabled();
   await page.getByRole('link', { name: /Users and permissions/ }).click();

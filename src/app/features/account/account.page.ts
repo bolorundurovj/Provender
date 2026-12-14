@@ -1,11 +1,4 @@
-import {
-  signal,
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  linkedSignal,
-  computed,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, linkedSignal, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UI_PLATFORM } from '../../platform/platform';
@@ -28,7 +21,6 @@ export class AccountPage {
   protected readonly logout = inject(SignOutService);
   protected readonly android = inject(UI_PLATFORM) === 'android';
   protected readonly initials = initialsOf;
-  protected readonly description = signal('');
   protected readonly first = linkedSignal(() => this.session.user()?.first ?? '');
   protected readonly last = linkedSignal(() => this.session.user()?.last ?? '');
   protected readonly username = linkedSignal(() => this.session.user()?.username ?? '');

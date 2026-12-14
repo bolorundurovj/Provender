@@ -66,31 +66,6 @@
           >
           <span class="device">{{ android ? 'This device' : 'This browser' }}</span>
         </div>
-        <form
-          ngNoForm
-          class="key-create"
-          method="get"
-          [action]="session.base() + '/manageapikeys/new'"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <label class="visually-hidden" for="key-description"
-            >Description for the new API key</label
-          >
-          <input
-            #keyDescription
-            id="key-description"
-            name="description"
-            placeholder="Description, e.g. Kitchen tablet"
-            autocomplete="off"
-            required
-            [value]="description()"
-            (input)="description.set(keyDescription.value)"
-          />
-          <button type="submit" pvButton="tonal" [disabled]="!description().trim()">
-            {{ android ? 'Create' : 'Create API key' }}
-          </button>
-        </form>
         <a
           class="manage"
           [href]="session.base() + '/manageapikeys'"
