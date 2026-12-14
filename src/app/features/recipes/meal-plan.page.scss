@@ -1,0 +1,204 @@
+nav,
+header,
+h2 {
+  display: flex;
+  align-items: center;
+}
+
+nav {
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+}
+
+nav a {
+  flex: 1;
+  text-align: center;
+  line-height: 48px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+nav [aria-current] {
+  color: var(--pv-color-primary);
+  border-bottom: 3px solid currentcolor;
+}
+
+header {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+header button:not(.missing) {
+  width: 36px;
+  padding: 0;
+  font-size: 20px;
+}
+
+header .missing {
+  margin-left: auto;
+  white-space: normal;
+  height: auto;
+  min-height: 36px;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 10px;
+}
+
+section,
+article {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--pv-color-surface-container-low);
+  overflow-wrap: anywhere;
+  border-radius: var(--pv-radius-medium);
+}
+
+section {
+  border: 1px solid var(--pv-color-outline-variant);
+  min-height: 220px;
+}
+
+.today {
+  border-color: var(--pv-color-primary);
+  background: var(--pv-color-primary-container);
+}
+
+h2 {
+  margin: 0;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+h2 button {
+  height: 26px;
+  width: 26px;
+  padding: 0;
+  font-size: 18px;
+}
+
+article {
+  padding: 8px;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--pv-color-surface-container);
+  font-size: 13px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+span,
+small {
+  font-size: 12px;
+  color: var(--pv-color-on-surface-variant);
+}
+
+article span {
+  color: var(--pv-color-expired);
+}
+
+article .ready {
+  color: var(--pv-color-in-stock);
+}
+
+article button {
+  height: 22px;
+  justify-content: flex-start;
+  font-size: 12px;
+  padding: 0;
+}
+
+.android header {
+  justify-content: space-between;
+  margin: 8px 0;
+}
+
+.android header button {
+  border: none;
+}
+
+.android .missing {
+  display: flex;
+  margin: 16px;
+  width: calc(100% - 32px);
+  min-height: 48px;
+  white-space: normal;
+}
+
+.android .days {
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+  gap: 8px;
+}
+
+.android section {
+  min-height: auto;
+  padding: 12px 8px 8px 16px;
+  border-radius: 16px;
+}
+
+.android h2 {
+  font-size: 14px;
+}
+
+.android h2 button {
+  height: 40px;
+  width: 40px;
+}
+
+.android article {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: 16px;
+  background: none;
+}
+
+.android article > * {
+  grid-column: 1;
+}
+
+.android article button {
+  font-size: 20px;
+  color: var(--pv-color-on-surface-variant);
+  width: 40px;
+  justify-content: center;
+  grid-column: 2;
+  grid-row: 1/4;
+  align-self: center;
+  height: 40px;
+}
+
+.android article:has(small) {
+  grid-template-columns: 72px 1fr auto;
+}
+
+.android article:has(small) > * {
+  grid-column: 2;
+}
+
+.android article:has(small) > small {
+  grid-column: 1;
+  grid-row: 1/3;
+  align-self: center;
+  text-transform: none;
+}
+
+.android article:has(small) > button {
+  grid-column: 3;
+}

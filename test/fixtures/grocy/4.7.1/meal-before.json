@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/stock_log?query%5B%5D=recipe_id%3D-27&order=id%3Adesc&limit=1"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": []
+  }
+}

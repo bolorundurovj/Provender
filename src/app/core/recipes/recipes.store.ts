@@ -1,3 +1,4 @@
+import { ShoppingCount } from '../shopping/shopping-count';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Api } from '../../api/core/api.service';
 import { createObject, deleteObject, listObjects, updateObject } from '../../api/grocy/objects';
@@ -33,6 +34,7 @@ export class RecipesStore {
   private readonly api = inject(Api);
   private readonly notify = inject(NOTIFIER);
   private readonly coordinator = inject(TransactionCoordinator);
+  private readonly shopping = inject(ShoppingCount);
   private readonly stock = inject(StockStore);
   private readonly clock = inject(CLOCK);
   readonly busy = signal(false);
@@ -109,24 +111,28 @@ export class RecipesStore {
       return this.detail(current.id);
     });
   }
-  async changeMeal(input: NewMeal | number): Promise<void> {
+  async changeMeal(input: NewMeal | number): Promise<boolean> {
+    let confirmed = false;
     await this.run(async () => {
       const saved =
         typeof input === 'number'
           ? await this.api.request(deleteObject(meals, input))
           : await this.api.request(createObject(meals, input));
+      confirmed = saved.ok;
       if (!saved.ok)
         this.notify.show({
           message: 'Could not confirm the meal plan change. Check the plan before retrying.',
         });
       return this.refresh();
     });
+    return confirmed;
   }
   async missing(id: number): Promise<void> {
     await this.run(async () => {
       const saved = await this.api.request(
         recipeAction(id, 'add-not-fulfilled-products-to-shoppinglist'),
       );
+      if (saved.ok) this.shopping.changed.update((value) => value + 1);
       this.notify.show({
         message: saved.ok
           ? 'Missing products added to shopping list'

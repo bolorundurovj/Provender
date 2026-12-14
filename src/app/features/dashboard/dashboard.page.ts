@@ -1,3 +1,5 @@
+import { MealPlanStore } from '../../core/recipes/meal-plan.store';
+import { TodayComponent } from './today.component';
 import { ChoresDueComponent } from './chores-due.component';
 import {
   ChangeDetectionStrategy,
@@ -36,6 +38,7 @@ const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
 @Component({
   selector: 'pv-dashboard-page',
   imports: [
+    TodayComponent,
     ChoresDueComponent,
     AndroidDashboardComponent,
     ButtonComponent,
@@ -46,7 +49,7 @@ const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
   templateUrl: './dashboard.page.html',
   styleUrl: './dashboard.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [DashboardStore],
+  providers: [DashboardStore, MealPlanStore],
 })
 export class DashboardPage {
   protected readonly online = inject(Connectivity).online;

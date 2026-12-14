@@ -1,3 +1,4 @@
+import { TodayComponent } from './today.component';
 import { ChoresDueComponent } from './chores-due.component';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -20,7 +21,7 @@ const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
 
 @Component({
   selector: 'pv-android-dashboard',
-  imports: [ChoresDueComponent, IconComponent, RouterLink],
+  imports: [TodayComponent, ChoresDueComponent, IconComponent, RouterLink],
   templateUrl: './android-dashboard.component.html',
   styleUrl: './android-dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

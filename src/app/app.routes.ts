@@ -52,7 +52,12 @@ export const routes: Routes = [
     canActivate: [requireConnection],
     loadComponent: () => import('./features/recipes/recipes.page').then((m) => m.RecipesPage),
   },
-  placeholder('meal-plan', 'Meal plan'),
+  {
+    path: 'meal-plan',
+    title: 'Meal plan',
+    canActivate: [requireConnection],
+    loadComponent: () => import('./features/recipes/meal-plan.page').then((m) => m.MealPlanPage),
+  },
   {
     path: 'locations',
     title: 'Locations',

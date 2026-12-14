@@ -1,3 +1,5 @@
+import { TodayComponent } from './today.component';
+import { MealPlanStore } from '../../core/recipes/meal-plan.store';
 import { HouseholdStore } from '../../core/household/household.store';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -108,6 +110,13 @@ async function openPanel(card: string, volatile: unknown = volatileBody): Promis
         },
       },
     ],
+  });
+  TestBed.overrideComponent(TodayComponent, {
+    add: {
+      providers: [
+        { provide: MealPlanStore, useValue: { start: () => undefined, current: () => [] } },
+      ],
+    },
   });
   const fixture = TestBed.createComponent(DashboardPage);
   await settle(fixture);

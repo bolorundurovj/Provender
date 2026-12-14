@@ -1,0 +1,93 @@
+<div [class.android]="android">
+  @if (android) {
+    <nav aria-label="Recipes and meal plan">
+      <a routerLink="/recipes">Recipes</a
+      ><a routerLink="/meal-plan" aria-current="page">Meal plan</a>
+    </nav>
+  }
+  <header>
+    <button type="button" pvButton="outlined" aria-label="Previous week" (click)="change(-1)">
+      ‹
+    </button>
+    <b>{{ title() }}</b>
+    <button type="button" pvButton="outlined" aria-label="Next week" (click)="change(1)">›</button>
+    @if (!android) {
+      <button
+        type="button"
+        pvButton="tonal"
+        class="missing"
+        [disabled]="!store.totals().length || store.busy()"
+        (click)="store.addWeek()"
+      >
+        Put missing products on the shopping list
+      </button>
+    }
+  </header>
+  @if (store.error()) {
+    <p role="alert">Could not load the meal plan.</p>
+    <button type="button" pvButton (click)="store.start()">Retry</button>
+  } @else if (store.busy() && !store.catalog().length) {
+    <p role="status">Loading…</p>
+  } @else {
+    <div class="days">
+      @for (day of store.days(); track day) {
+        <section [class.today]="day === store.today">
+          <h2>
+            {{ date(day)
+            }}<button
+              type="button"
+              pvButton="text"
+              [attr.aria-label]="'Add to ' + date(day)"
+              (click)="add(day)"
+            >
+              +
+            </button>
+          </h2>
+          @for (e of store.onDay(day); track e.id) {
+            <article>
+              @if (store.section(e)) {
+                <small>{{ store.section(e) }}</small>
+              }
+              @if (e.recipe_id) {
+                <a [routerLink]="['/recipes', e.recipe_id]">{{ store.name(e) }}</a>
+              } @else {
+                <b>{{ store.name(e) }}</b>
+              }
+              @if (e.done) {
+                <span>✓ Done</span>
+              } @else if (store.shadow(e); as key) {
+                @if (store.statuses().get(key); as status) {
+                  <span [class.ready]="status.need_fulfilled"
+                    >{{ status.need_fulfilled ? '✓' : '⚠' }} {{ label(status) }}</span
+                  >
+                }
+              }
+              <button
+                type="button"
+                pvButton="text"
+                [disabled]="store.busy()"
+                [attr.aria-label]="'Remove ' + store.name(e)"
+                (click)="store.changeMeal(e.id)"
+              >
+                {{ android ? '×' : 'Remove' }}
+              </button>
+            </article>
+          } @empty {
+            <span>Nothing planned</span>
+          }
+        </section>
+      }
+    </div>
+    @if (android) {
+      <button
+        type="button"
+        pvButton="tonal"
+        class="missing"
+        [disabled]="!store.totals().length || store.busy()"
+        (click)="store.addWeek()"
+      >
+        Put missing products for this week on the shopping list
+      </button>
+    }
+  }
+</div>

@@ -1,0 +1,84 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/recipes"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "id": -27,
+        "name": "2026-12-15#3",
+        "description": null,
+        "row_created_timestamp": "2026-12-14 10:46:00",
+        "picture_file_name": null,
+        "base_servings": 1,
+        "desired_servings": 1,
+        "not_check_shoppinglist": 0,
+        "type": "mealplan-shadow",
+        "product_id": null
+      },
+      {
+        "id": -26,
+        "name": "2026-50",
+        "description": null,
+        "row_created_timestamp": "2026-12-14 10:46:00",
+        "picture_file_name": null,
+        "base_servings": 1,
+        "desired_servings": 1,
+        "not_check_shoppinglist": 0,
+        "type": "mealplan-week",
+        "product_id": null
+      },
+      {
+        "id": -25,
+        "name": "2026-12-15",
+        "description": null,
+        "row_created_timestamp": "2026-12-14 10:46:00",
+        "picture_file_name": null,
+        "base_servings": 1,
+        "desired_servings": 1,
+        "not_check_shoppinglist": 0,
+        "type": "mealplan-day",
+        "product_id": null
+      },
+      {
+        "id": -8,
+        "name": "2026-12-14#1",
+        "description": null,
+        "row_created_timestamp": "2026-12-14 08:47:09",
+        "picture_file_name": null,
+        "base_servings": 1,
+        "desired_servings": 1,
+        "not_check_shoppinglist": 0,
+        "type": "mealplan-shadow",
+        "product_id": null
+      },
+      {
+        "id": -6,
+        "name": "2026-12-14",
+        "description": null,
+        "row_created_timestamp": "2026-12-14 08:47:09",
+        "picture_file_name": null,
+        "base_servings": 1,
+        "desired_servings": 1,
+        "not_check_shoppinglist": 0,
+        "type": "mealplan-day",
+        "product_id": null
+      },
+      {
+        "id": 1,
+        "name": "Peas on toast",
+        "description": null,
+        "row_created_timestamp": "2026-12-13 20:46:59",
+        "picture_file_name": null,
+        "base_servings": 1,
+        "desired_servings": 1,
+        "not_check_shoppinglist": 0,
+        "type": "normal",
+        "product_id": null
+      }
+    ]
+  }
+}

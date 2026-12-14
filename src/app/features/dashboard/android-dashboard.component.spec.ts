@@ -1,3 +1,5 @@
+import { TodayComponent } from './today.component';
+import { MealPlanStore } from '../../core/recipes/meal-plan.store';
 import { HouseholdStore } from '../../core/household/household.store';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -47,6 +49,13 @@ async function render(http: FakeHttpPort): Promise<HTMLElement> {
         },
       },
     ],
+  });
+  TestBed.overrideComponent(TodayComponent, {
+    add: {
+      providers: [
+        { provide: MealPlanStore, useValue: { start: () => undefined, current: () => [] } },
+      ],
+    },
   });
   const fixture = TestBed.createComponent(DashboardPage);
   for (let i = 0; i < 4; i += 1) {

@@ -1,3 +1,5 @@
+import { TodayComponent } from './today.component';
+import { MealPlanStore } from '../../core/recipes/meal-plan.store';
 import { HouseholdStore } from '../../core/household/household.store';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -75,6 +77,13 @@ describe('DashboardPage', () => {
           },
         },
       ],
+    });
+    TestBed.overrideComponent(TodayComponent, {
+      add: {
+        providers: [
+          { provide: MealPlanStore, useValue: { start: () => undefined, current: () => [] } },
+        ],
+      },
     });
     const fixture = TestBed.createComponent(DashboardPage);
     element = fixture.nativeElement as HTMLElement;
@@ -228,6 +237,13 @@ describe('DashboardPage without data', () => {
           },
         },
       ],
+    });
+    TestBed.overrideComponent(TodayComponent, {
+      add: {
+        providers: [
+          { provide: MealPlanStore, useValue: { start: () => undefined, current: () => [] } },
+        ],
+      },
     });
     const fixture = TestBed.createComponent(DashboardPage);
     for (let i = 0; i < 4; i += 1) {
