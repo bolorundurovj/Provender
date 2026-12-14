@@ -133,7 +133,9 @@ export class ProductForms {
       ]);
       if (!record.ok) return record.error;
       const product = record.value;
-      existingBarcodes = barcodes.ok ? barcodes.value.map((row) => row.barcode) : [];
+      existingBarcodes = barcodes.ok
+        ? barcodes.value.filter((row) => row.productId === editId).map((row) => row.barcode)
+        : [];
       values = {
         ...base,
         name: product.name,
@@ -151,6 +153,7 @@ export class ProductForms {
         storeId: product.storeId,
         parentProductId: product.parentProductId,
         purchaseAmount: null,
+        ...seed,
       };
     }
     return {

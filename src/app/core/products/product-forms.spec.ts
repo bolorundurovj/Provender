@@ -91,7 +91,10 @@ describe('ProductForms.load', () => {
 
   it('fills an existing product and its barcodes for editing', async () => {
     const http = productRoutes().route(/GET .*objects\/product_barcodes/, () =>
-      json([{ ...barcodesFixture.response.body[0], product_id: 3, barcode: '4001' }]),
+      json([
+        ...barcodesFixture.response.body,
+        { ...barcodesFixture.response.body[0], product_id: 3, barcode: '4001' },
+      ]),
     );
     const { forms } = setup(http);
     const data = await loaded(forms, 3);

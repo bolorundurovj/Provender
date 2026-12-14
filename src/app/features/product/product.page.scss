@@ -53,8 +53,12 @@
   .product-header__actions {
     width: 100%;
     flex-wrap: wrap;
-    margin-left: calc(var(--pv-touch-target) + var(--pv-space-3));
   }
+}
+
+.product:not(.product--android) {
+  font-size: var(--pv-type-item-size);
+  line-height: var(--pv-type-item-line);
 }
 
 .product {
@@ -222,7 +226,7 @@
 
 .entries__price {
   font-variant-numeric: var(--pv-font-numeric);
-  text-align: right;
+  text-align: start;
   white-space: nowrap;
 }
 

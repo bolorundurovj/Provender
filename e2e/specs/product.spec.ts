@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
-import { connect, mockGrocy } from '../support/grocy';
+import { connect, fixture, mockGrocy } from '../support/grocy';
 
 test.describe('web product page', () => {
   test.beforeEach(async ({ page }) => {
@@ -31,6 +31,21 @@ test.describe('web product page', () => {
     await expect(page.getByRole('button', { name: 'Add to shopping list' }).first()).toBeVisible();
     await page.getByRole('link', { name: 'Back to stock overview' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Stock overview' })).toBeVisible();
+  });
+
+  test('matches the designed product edit drawer', { tag: '@visual' }, async ({ page }) => {
+    const products = fixture('objects-products') as { id: number }[];
+    await page.route('**/api/objects/products/3', (route) =>
+      route.fulfill({ json: products.find((product) => product.id === 3) }),
+    );
+    const add = page.getByRole('button', { name: 'Add to shopping list' }).first();
+    await expect(add).toBeInViewport({ ratio: 1 });
+    await page.getByRole('button', { name: 'Edit product' }).click();
+    const drawer = page.getByRole('dialog', { name: 'Edit product' });
+    await expect(drawer.getByText('Draft saved on this device')).toBeVisible();
+    await expect(drawer.getByLabel('Name *')).toHaveValue('Greek yoghurt');
+    await expect(drawer.getByRole('button', { name: 'Save changes' })).toBeInViewport({ ratio: 1 });
+    await expect(page).toHaveScreenshot('product-edit.png', { animations: 'disabled' });
   });
 
   test('matches the w-product baseline', { tag: '@visual' }, async ({ page }) => {

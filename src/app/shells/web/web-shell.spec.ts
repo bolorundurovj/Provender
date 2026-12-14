@@ -1,3 +1,5 @@
+import { StockStore } from '../../core/stock/stock.store';
+import { ShoppingCount } from '../../core/shopping/shopping-count';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import {
   ChangeDetectionStrategy,
@@ -52,15 +54,24 @@ class HostComponent {
 const paths = WEB_NAVIGATION.flatMap((group) => group.items);
 
 describe('WebShellComponent', () => {
+  const counts = signal({ expired: 0, overdue: 0 });
+  const pending = signal(0);
   let element: HTMLElement;
   let settle: () => Promise<void>;
   let router: Router;
 
   beforeEach(async () => {
+    counts.set({ expired: 0, overdue: 0 });
+    pending.set(0);
     const http = new FakeHttpPort();
     for (let i = 0; i < 5; i += 1) http.respond(recordedOutcome(user));
     TestBed.configureTestingModule({
       providers: [
+        { provide: StockStore, useValue: { counts, refresh: vi.fn(), lastUpdated: signal(null) } },
+        {
+          provide: ShoppingCount,
+          useValue: { pending, changed: signal(0), refresh: vi.fn(), accept: vi.fn() },
+        },
         provideRouter([
           ...paths.map((item) => ({
             path: item.path.slice(1),
@@ -152,6 +163,18 @@ describe('WebShellComponent', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'K', metaKey: true }));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k' }));
     expect(open).toHaveBeenCalledTimes(3);
+  });
+
+  it('shows positive stock alerts and shopping counts and clears them when resolved', async () => {
+    counts.set({ expired: 2, overdue: 1 });
+    pending.set(4);
+    await settle();
+    expect(element.querySelector('a[href="/stock"] .nav__badge--alert')?.textContent).toBe('3');
+    expect(element.querySelector('a[href="/shopping-list"] .nav__badge')?.textContent).toBe('4');
+    counts.set({ expired: 0, overdue: 0 });
+    pending.set(0);
+    await settle();
+    expect(element.querySelector('.nav__badge')).toBeNull();
   });
 
   it('switches the theme from the sidebar', async () => {

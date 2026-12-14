@@ -1,8 +1,6 @@
 <div class="search__field">
   <label for="search-input" class="visually-hidden">Search Grocy</label>
-  @if (!palette()) {
-    <pv-icon name="search" />
-  }
+  <pv-icon name="search" />
   <input
     id="search-input"
     class="search__input"
@@ -51,22 +49,27 @@
             @if (palette()) {
               <button
                 type="button"
-                pvChip
+                pvButton="outlined"
                 [disabled]="!result.item || !quick.consumeAvailability(result.item).enabled"
                 (click)="result.item && quick.consumeOne(result.item)"
               >
-                <pv-icon name="consume" size="small" /> Consume 1
+                Consume 1
               </button>
               <button
                 type="button"
-                pvChip
+                pvButton="outlined"
                 [disabled]="!list.available"
                 (click)="purchase(result, $event)"
               >
-                <pv-icon name="inventory" size="small" /> Purchase
+                Purchase
               </button>
-              <button type="button" pvChip [disabled]="!list.available" (click)="addToList(result)">
-                <pv-icon name="cart" size="small" /> To list
+              <button
+                type="button"
+                pvButton="outlined"
+                [disabled]="!list.available"
+                (click)="addToList(result)"
+              >
+                To list
               </button>
             } @else {
               <button
@@ -118,7 +121,7 @@
     @for (action of actions(); track action.label) {
       <li>
         <button type="button" class="search__action" data-stop (click)="action.run()">
-          <pv-icon [name]="action.icon" />
+          <pv-icon [name]="action.icon" [size]="palette() ? 'small' : 'medium'" />
           <span>{{ action.label }}</span>
         </button>
       </li>

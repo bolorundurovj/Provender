@@ -1,3 +1,4 @@
+import { NavigationBadges } from './navigation-badges';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
@@ -9,11 +10,12 @@ import { WebNavComponent } from './web-nav.component';
 @Component({
   selector: 'pv-nav-drawer',
   imports: [WebNavComponent],
-  template: `<pv-web-nav [groups]="navigation" [replaceUrl]="true" />`,
+  template: `<pv-web-nav [groups]="navigation" [badges]="badges()" [replaceUrl]="true" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavDrawerComponent {
   protected readonly navigation = WEB_NAVIGATION;
+  protected readonly badges = inject(NavigationBadges).values;
 
   constructor() {
     const handle = inject<OverlayHandle>(OVERLAY_HANDLE);

@@ -217,15 +217,15 @@ describe('Android search page', () => {
 });
 
 describe('Web search palette', () => {
-  it('keeps action icons and pill actions visible', async () => {
+  it('shows the search icon, outlined result controls and an icon for each action', async () => {
     setup();
     const palette = TestBed.inject(SearchPalette);
     palette.open();
     await settle();
     await type('yog');
     const result = panel()?.querySelector('.result');
-    expect(result?.querySelectorAll('.result__actions [pvChip]')).toHaveLength(3);
-    expect(result?.querySelectorAll('.result__actions pv-icon')).toHaveLength(3);
+    expect(result?.querySelectorAll('.result__actions [pvButton=outlined]')).toHaveLength(3);
+    expect(panel()?.querySelector('.search__field pv-icon')).not.toBeNull();
     expect(panel()?.querySelectorAll('.search__action pv-icon')).toHaveLength(4);
   });
 });

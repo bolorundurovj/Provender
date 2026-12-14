@@ -37,3 +37,45 @@
 :host-context([data-platform='android']) .stepper__value {
   font-size: 18px;
 }
+
+:host-context(.pf--web) {
+  .stepper {
+    gap: calc(var(--pv-space-1) + 2px);
+    border: 0;
+    background: none;
+  }
+
+  .stepper__button,
+  .stepper__value {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border: 1px solid var(--pv-color-outline-variant);
+    border-radius: var(--pv-radius-small);
+  }
+
+  .stepper__button {
+    height: calc(var(--pv-space-8) + var(--pv-space-1));
+    width: calc(var(--pv-space-8) + 2px);
+  }
+
+  .stepper__value {
+    flex: none;
+    min-width: calc(var(--pv-space-8) * 2 + 6px);
+    height: 100%;
+  }
+}
+
+:host-context(.pf--web .pf__purchase-row) {
+  .stepper__button {
+    height: var(--pv-space-8);
+    width: var(--pv-space-8);
+  }
+
+  .stepper__value {
+    min-width: calc(var(--pv-space-8) * 2 + var(--pv-space-6) + 2px);
+    border: 0;
+    font-weight: 600;
+  }
+}

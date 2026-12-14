@@ -201,7 +201,7 @@ export class ProductFormComponent {
     void this.checkScanned();
     if (this.keepDraft) {
       this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
-        this.drafts.write(this.values());
+        this.drafts.write(this.values(), this.data.editId);
       });
     }
   }
@@ -290,7 +290,7 @@ export class ProductFormComponent {
   }
 
   protected cancel(): void {
-    if (this.keepDraft) this.drafts.clear();
+    if (this.keepDraft) this.drafts.clear(this.data.editId);
     this.handle.close();
   }
 
@@ -320,7 +320,7 @@ export class ProductFormComponent {
       this.previous = productId === null ? this.previous : save;
       return;
     }
-    if (this.keepDraft) this.drafts.clear();
+    if (this.keepDraft) this.drafts.clear(this.data.editId);
     this.announce(values.name.trim(), save, result);
     this.handle.close({ productId, name: values.name.trim(), purchased: save.purchase !== null });
   }

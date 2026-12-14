@@ -1,3 +1,4 @@
+import { NavigationBadges } from './navigation-badges';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -46,6 +47,7 @@ export class WebShellComponent {
   protected readonly pageActions = inject(PageActions).template;
   protected readonly pageHeader = inject(PageActions).header;
   protected readonly navigation = WEB_NAVIGATION;
+  protected readonly badges = inject(NavigationBadges).values;
   protected readonly themes: readonly { value: ThemePreference; label: string }[] = [
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },

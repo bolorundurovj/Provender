@@ -1,3 +1,4 @@
+import { mockGrocy } from '../support/grocy';
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
@@ -28,6 +29,7 @@ const ENTRIES = [
 ] as const;
 
 async function connect(page: Page): Promise<void> {
+  await mockGrocy(page);
   await page.route('**/api/system/info', (route) =>
     route.fulfill({ json: fixture('system-info') }),
   );

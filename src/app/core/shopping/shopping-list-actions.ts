@@ -1,3 +1,4 @@
+import { ShoppingCount } from './shopping-count';
 import { Injectable, inject } from '@angular/core';
 import { Api } from '../../api/core/api.service';
 import { type ApiError, type ApiResult } from '../../api/core/api-error';
@@ -24,6 +25,7 @@ export interface ListProduct {
 @Injectable({ providedIn: 'root' })
 export class ShoppingListActions {
   private readonly api = inject(Api);
+  private readonly count = inject(ShoppingCount);
   private readonly connectivity = inject(Connectivity);
   private readonly notifier = inject(NOTIFIER);
 
@@ -31,8 +33,10 @@ export class ShoppingListActions {
     return this.connectivity.online();
   }
 
-  add(productId: number, amount: number): Promise<ApiResult<null>> {
-    return this.api.request(addProductToShoppingList(productId, amount));
+  async add(productId: number, amount: number): Promise<ApiResult<null>> {
+    const result = await this.api.request(addProductToShoppingList(productId, amount));
+    if (result.ok) this.count.changed.update((n) => n + 1);
+    return result;
   }
 
   async remove(products: readonly ListProduct[]): Promise<boolean> {
@@ -44,6 +48,7 @@ export class ShoppingListActions {
         this.notifier.show({ message: `Undo failed: ${errorReason(result.error)}` });
         return false;
       }
+      this.count.changed.update((n) => n + 1);
     }
     return true;
   }
@@ -87,11 +92,13 @@ export class ShoppingListActions {
       });
       return false;
     }
+    this.count.changed.update((n) => n + 1);
     const id = result.value;
     this.notifier.show({
       message: `Added “${note}” to the shopping list`,
       undo: () => {
         void this.api.request(deleteObject(shoppingListRows, id)).then((removed) => {
+          if (removed.ok) this.count.changed.update((n) => n + 1);
           if (!removed.ok) {
             this.notifier.show({ message: `Undo failed: ${errorReason(removed.error)}` });
           }

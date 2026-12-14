@@ -1,3 +1,4 @@
+import { ShoppingCount } from '../../core/shopping/shopping-count';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Api } from '../../api/core/api.service';
@@ -62,6 +63,7 @@ export function namesText(names: readonly string[]): string {
 @Injectable()
 export class DashboardStore {
   readonly stock = inject(StockStore);
+  private readonly count = inject(ShoppingCount);
   private readonly api = inject(Api);
   private readonly journalReader = inject(JournalReader);
   private readonly coordinator = inject(TransactionCoordinator);
@@ -245,6 +247,7 @@ export class DashboardStore {
       return;
     }
     const names = this.productsState();
+    this.count.accept(items.value);
     const pending = items.value.filter((item) => !item.done);
     this.listedState.set(
       new Set(pending.flatMap((item) => (item.productId === null ? [] : [item.productId]))),

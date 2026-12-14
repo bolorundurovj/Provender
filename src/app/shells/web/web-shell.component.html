@@ -22,7 +22,7 @@
         <kbd class="search__key">Ctrl K</kbd>
       </button>
     </div>
-    <pv-web-nav class="sidebar__nav" [groups]="navigation" />
+    <pv-web-nav class="sidebar__nav" [groups]="navigation" [badges]="badges()" />
     <div class="footer">
       <ng-content select="[pvUpdateNotice]" />
       @if (shell.account(); as account) {

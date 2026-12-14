@@ -25,7 +25,7 @@ const PREVIOUS_KEYS = new Set(['ArrowLeft', 'ArrowUp']);
       (click)="select(option.value)"
       (keydown)="onKeydown($event, index)"
     >
-      @if (variant() !== 'web-theme' && option.value === value()) {
+      @if (variant() === 'default' && option.value === value()) {
         <pv-icon name="check" size="small" />
       }
       {{ option.label }}
@@ -40,13 +40,14 @@ const PREVIOUS_KEYS = new Set(['ArrowLeft', 'ArrowUp']);
     class: 'pv-segmented',
     role: 'radiogroup',
     '[attr.aria-label]': 'label()',
-    '[class.pv-segmented--web-theme]': "variant() === 'web-theme'",
+    '[class.pv-segmented--field]': "variant() === 'web-field'",
+    '[class.pv-segmented--web-theme]': "variant() !== 'default'",
   },
 })
 export class SegmentedComponent<T extends string> extends FormValue<T | null> {
   readonly label = input.required<string>();
   readonly options = input.required<readonly SegmentOption<T>[]>();
-  readonly variant = input<'default' | 'web-theme'>('default');
+  readonly variant = input<'default' | 'web-theme' | 'web-field'>('default');
 
   protected initialValue(): T | null {
     return null;

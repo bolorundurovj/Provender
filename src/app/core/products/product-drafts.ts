@@ -4,6 +4,10 @@ import { type ProductFormValues } from './product-save';
 
 export const PRODUCT_DRAFT_KEY = 'provender.product-draft';
 
+export function productDraftKey(editId: number | null): string {
+  return editId === null ? PRODUCT_DRAFT_KEY : `${PRODUCT_DRAFT_KEY}:${String(editId)}`;
+}
+
 const NUMBERS = [
   'locationId',
   'unitId',
@@ -50,16 +54,16 @@ function parse(text: string): ProductFormValues | null {
 export class ProductDrafts {
   private readonly store = inject(PREFERENCE_STORE);
 
-  read(): ProductFormValues | null {
-    const text = this.store.get(PRODUCT_DRAFT_KEY);
+  read(editId: number | null = null): ProductFormValues | null {
+    const text = this.store.get(productDraftKey(editId));
     return text === null ? null : parse(text);
   }
 
-  write(values: ProductFormValues): void {
-    this.store.set(PRODUCT_DRAFT_KEY, JSON.stringify(values));
+  write(values: ProductFormValues, editId: number | null = null): void {
+    this.store.set(productDraftKey(editId), JSON.stringify(values));
   }
 
-  clear(): void {
-    this.store.remove(PRODUCT_DRAFT_KEY);
+  clear(editId: number | null = null): void {
+    this.store.remove(productDraftKey(editId));
   }
 }

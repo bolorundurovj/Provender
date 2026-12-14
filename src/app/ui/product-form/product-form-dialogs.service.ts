@@ -32,7 +32,8 @@ export class ProductFormDialogs {
   }
 
   edit(productId: number, trigger: HTMLElement | null = null): Promise<SavedProduct | null> {
-    return this.open(productId, {}, [], trigger);
+    const draft = this.android ? null : this.drafts.read(productId);
+    return this.open(productId, draft ?? {}, [], trigger);
   }
 
   private async open(
@@ -53,7 +54,7 @@ export class ProductFormDialogs {
       {
         kind: this.android ? 'fullscreen' : 'wide-drawer',
         label: editId === null ? 'New product' : 'Edit product',
-        data: { data, scanned, keepDraft: !this.android && editId === null },
+        data: { data, scanned, keepDraft: !this.android },
         trigger,
       },
     ).closed;

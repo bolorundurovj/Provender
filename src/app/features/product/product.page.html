@@ -69,7 +69,10 @@
             [disabled]="!canConsume()"
             (click)="consumeOne()"
           >
-            <pv-icon name="minus" size="small" />{{ consumeText(details) }}
+            @if (android) {
+              <pv-icon name="minus" size="small" />
+            }
+            {{ consumeText(details) }}
           </button>
           <button
             type="button"
@@ -78,7 +81,10 @@
             [disabled]="!list.available"
             (click)="purchase($event)"
           >
-            <pv-icon name="plus" size="small" />Purchase
+            @if (android) {
+              <pv-icon name="plus" size="small" />
+            }
+            Purchase
           </button>
           @if (!android) {
             <button

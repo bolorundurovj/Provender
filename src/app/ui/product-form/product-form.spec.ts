@@ -8,7 +8,7 @@ import { json, productRoutes } from '../../../testing/product-routes';
 import { CLOCK } from '../../core/clock/clock';
 import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
 import { type Notification, NOTIFIER } from '../../core/notifications/notifier';
-import { PRODUCT_DRAFT_KEY } from '../../core/products/product-drafts';
+import { PRODUCT_DRAFT_KEY, productDraftKey } from '../../core/products/product-drafts';
 import { type HttpOutcome, type HttpRequest } from '../../platform/http/http-port';
 import { HTTP_PORT } from '../../platform/http/provide-http';
 import { UI_PLATFORM, type UiPlatform } from '../../platform/platform';
@@ -208,7 +208,7 @@ describe('Product form', () => {
     await settle();
     type(nameInput(), 'Oat drink');
     await settle();
-    click(form()?.querySelector<HTMLElement>('pv-switch button, pv-switch input') ?? undefined);
+    click(form()?.querySelector<HTMLElement>('.pf__buy input') ?? undefined);
     await settle();
     click(byText(form(), 'Save product'));
     await settle();
@@ -241,6 +241,30 @@ describe('Product form', () => {
     expect(stored.has(PRODUCT_DRAFT_KEY)).toBe(false);
   });
 
+  it('saves and restores an edit draft for that product and drops it on Cancel', async () => {
+    const { dialogs, stored } = setup();
+    void dialogs.edit(3);
+    await settle();
+    const root = form();
+    expect(root?.querySelector('h2')?.textContent.trim()).toBe('Edit product');
+    expect(root?.querySelector('.pf__draft')?.textContent).toBe('Draft saved on this device');
+    stored.set(productDraftKey(4), 'other draft');
+    type(nameInput(), 'Edited yoghurt');
+    await settle();
+    expect(JSON.parse(stored.get(productDraftKey(3)) ?? '{}')).toMatchObject({
+      name: 'Edited yoghurt',
+    });
+    TestBed.inject(OverlayService).closeTop();
+    await settle();
+    void dialogs.edit(3);
+    await settle();
+    expect(nameInput()?.value).toBe('Edited yoghurt');
+    click(byText(form(), 'Cancel'));
+    await settle();
+    expect(stored.has(productDraftKey(3))).toBe(false);
+    expect(stored.get(productDraftKey(4))).toBe('other draft');
+  });
+
   it('adds a typed barcode and saves it after the product', async () => {
     const { dialogs, http } = setup();
     void dialogs.create();
@@ -266,8 +290,8 @@ describe('Product form', () => {
     await settle();
     const root = form();
     expect(root?.querySelector('h2')?.textContent.trim()).toBe('Edit product');
-    expect(root?.querySelector('.pf__draft')).toBeNull();
-    expect(root?.querySelector('pv-switch')).toBeNull();
+    expect(root?.querySelector('.pf__draft')?.textContent).toBe('Draft saved on this device');
+    expect(root?.querySelector('pv-switch, .pf__buy')).toBeNull();
     click(byText(root, 'Save changes'));
     await settle();
     expect(await saved).toMatchObject({ productId: 3, purchased: false });

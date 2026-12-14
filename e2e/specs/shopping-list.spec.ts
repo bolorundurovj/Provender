@@ -49,6 +49,10 @@ test.describe('shopping list', () => {
   test('shows grouped products and list actions', async ({ page }) => {
     await openShoppingList(page, 'web');
     await expect(page.getByText('Butter')).toBeVisible();
+    const sidebar = page.locator('.sidebar');
+    if (await sidebar.isVisible()) {
+      await expect(sidebar.locator('a[href="/shopping-list"] .nav__badge')).toHaveText('1');
+    }
     const addButtonLocator = page.locator('.shopping__add button');
     await expect(addButtonLocator).toBeEnabled();
     await expect(page.locator('.shopping__add pv-icon')).toHaveCount(0);

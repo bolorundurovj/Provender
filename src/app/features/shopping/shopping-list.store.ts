@@ -1,3 +1,4 @@
+import { ShoppingCount } from '../../core/shopping/shopping-count';
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { type ApiError } from '../../api/core/api-error';
@@ -32,6 +33,7 @@ export interface ShoppingListRow extends ShoppingListItem {
 @Injectable({ providedIn: 'root' })
 export class ShoppingListStore {
   private readonly api = inject(Api);
+  private readonly count = inject(ShoppingCount);
   private readonly document = inject(DOCUMENT);
   private readonly itemsState = signal<readonly ShoppingListItem[]>([]);
   private readonly productsState = signal<readonly ProductRecord[]>([]);
@@ -138,6 +140,7 @@ export class ShoppingListStore {
     }
     this.errorState.set(null);
     const pendingDone = this.pendingDone();
+    this.count.accept(result.value);
     this.itemsState.set(
       result.value.map((row) => ({
         ...row,

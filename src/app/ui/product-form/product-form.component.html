@@ -1,4 +1,4 @@
-<form class="pf" [formGroup]="form" (ngSubmit)="save()" novalidate>
+<form class="pf" [class.pf--web]="!android" [formGroup]="form" (ngSubmit)="save()" novalidate>
   <div class="pf__head">
     @if (android) {
       <button type="button" class="pf__icon-button" aria-label="Close" (click)="handle.close()">
@@ -57,11 +57,16 @@
     @if (!android) {
       <div class="pf__field">
         <span class="pf__label" aria-hidden="true">Due date type</span>
-        <pv-segmented label="Due date type" formControlName="dueType" [options]="dueTypes" />
+        <pv-segmented
+          variant="web-field"
+          label="Due date type"
+          formControlName="dueType"
+          [options]="dueTypes"
+        />
       </div>
     }
 
-    <div class="pf__field">
+    <div class="pf__field pf__wide">
       <span class="pf__label" id="pf-location">Default location *</span>
       <div class="pf__chips" role="group" aria-labelledby="pf-location">
         @for (location of locations(); track location.id) {
@@ -80,7 +85,7 @@
       </div>
     </div>
 
-    <div class="pf__field">
+    <div class="pf__field pf__wide">
       <span class="pf__label" id="pf-unit">Quantity unit stock *</span>
       <div class="pf__chips" role="group" aria-labelledby="pf-unit">
         @for (unit of units(); track unit.id) {
@@ -180,11 +185,18 @@
 
     @if (creating) {
       <div class="pf__purchase pf__wide">
-        <pv-switch
-          label="Purchase now"
-          supporting="Adds the first stock entry when the product is saved"
-          formControlName="purchase"
-        />
+        @if (android) {
+          <pv-switch
+            label="Purchase now"
+            supporting="Adds the first stock entry when the product is saved"
+            formControlName="purchase"
+          />
+        } @else {
+          <label class="pf__buy"
+            ><input type="checkbox" formControlName="purchase" /><b>Purchase now</b
+            ><span> Adds the first stock entry when the product is saved</span></label
+          >
+        }
         @if (raw().purchase) {
           <div class="pf__purchase-row">
             <pv-stepper
@@ -209,7 +221,7 @@
 </form>
 
 <ng-template #barcodeField>
-  <div class="pf__field" [formGroup]="form">
+  <div class="pf__field pf__wide" [formGroup]="form">
     @if (barcodes().length > 0 || android) {
       <span class="pf__label" id="pf-barcodes">Barcodes</span>
     }

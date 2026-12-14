@@ -59,7 +59,7 @@
   overflow: visible;
   border: 0;
   border-radius: var(--pv-radius-small);
-  background: var(--pv-color-surface-container);
+  background: var(--pv-color-surface-container-high);
 }
 
 :host(.pv-segmented--web-theme) .segment {
@@ -75,11 +75,20 @@
 }
 
 :host(.pv-segmented--web-theme) .segment[aria-checked='true'] {
-  background: var(--pv-color-surface-container-lowest);
+  background: var(--pv-color-surface-container-low);
   color: var(--pv-color-on-surface);
   box-shadow: var(--pv-elevation-1);
 }
 
 :host(.pv-segmented--web-theme) .segment:focus-visible {
   outline-offset: -3px;
+}
+
+:host(.pv-segmented--field) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  .segment {
+    min-height: var(--pv-space-8);
+    font-size: var(--pv-type-supporting-size);
+  }
 }

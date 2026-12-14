@@ -19,6 +19,7 @@ export interface NavBadge {
       @for (item of group.items; track item.path) {
         <a
           class="nav__item"
+          [attr.aria-description]="badges()[item.path]?.count || null"
           [routerLink]="item.path"
           routerLinkActive="nav__item--active"
           [routerLinkActiveOptions]="{ exact: item.path === '/' }"
@@ -29,7 +30,7 @@ export interface NavBadge {
           <span class="nav__label">{{ item.label }}</span>
           @if (badges()[item.path]; as badge) {
             @if (badge.count > 0) {
-              <span class="nav__badge" [class.nav__badge--alert]="badge.alert">{{
+              <span aria-hidden="true" class="nav__badge" [class.nav__badge--alert]="badge.alert">{{
                 badge.count
               }}</span>
             }
