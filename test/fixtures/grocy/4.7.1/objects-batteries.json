@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/batteries"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "id": 1,
+        "name": "Kitchen scale",
+        "description": null,
+        "used_in": null,
+        "charge_interval_days": 30,
+        "row_created_timestamp": "2026-12-13 20:46:58",
+        "active": 1
+      },
+      {
+        "id": 2,
+        "name": "Hallway sensor",
+        "description": null,
+        "used_in": null,
+        "charge_interval_days": 14,
+        "row_created_timestamp": "2026-12-14 08:47:09",
+        "active": 1
+      }
+    ]
+  }
+}

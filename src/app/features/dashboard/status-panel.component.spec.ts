@@ -1,3 +1,4 @@
+import { HouseholdStore } from '../../core/household/household.store';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import configFixture from '../../../../test/fixtures/grocy/4.7.1/system-config.json';
@@ -93,6 +94,7 @@ async function openPanel(card: string, volatile: unknown = volatileBody): Promis
   const notices: Setup['notices'] = [];
   TestBed.configureTestingModule({
     providers: [
+      { provide: HouseholdStore, useValue: { load: () => undefined, due: () => [] } },
       provideRouter([{ path: 'stock/:id', children: [] }]),
       { provide: UI_PLATFORM, useValue: 'web' },
       { provide: HTTP_PORT, useValue: http },

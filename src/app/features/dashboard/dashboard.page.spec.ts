@@ -1,3 +1,4 @@
+import { HouseholdStore } from '../../core/household/household.store';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import configFixture from '../../../../test/fixtures/grocy/4.7.1/system-config.json';
@@ -58,6 +59,10 @@ describe('DashboardPage', () => {
     notifications = [];
     TestBed.configureTestingModule({
       providers: [
+        {
+          provide: HouseholdStore,
+          useValue: { load: vi.fn(), due: () => [], tasks: () => [], reset: vi.fn() },
+        },
         provideRouter([{ path: 'stock', children: [] }]),
         { provide: HTTP_PORT, useValue: http },
         { provide: CLOCK, useValue: () => new Date(2026, 11, 12, 13) },
@@ -208,6 +213,10 @@ describe('DashboardPage without data', () => {
     );
     TestBed.configureTestingModule({
       providers: [
+        {
+          provide: HouseholdStore,
+          useValue: { load: vi.fn(), due: () => [], tasks: () => [], reset: vi.fn() },
+        },
         provideRouter([]),
         { provide: HTTP_PORT, useValue: empty },
         { provide: NOTIFIER, useValue: { show: vi.fn() } },

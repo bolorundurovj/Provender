@@ -1,3 +1,4 @@
+import { ChoresDueComponent } from './chores-due.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -35,6 +36,7 @@ const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
 @Component({
   selector: 'pv-dashboard-page',
   imports: [
+    ChoresDueComponent,
     AndroidDashboardComponent,
     ButtonComponent,
     IconComponent,

@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/chores/2/execute"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "id": 1,
+      "chore_id": 2,
+      "tracked_time": "2026-12-14 08:47:33",
+      "done_by_user_id": 1,
+      "row_created_timestamp": "2026-12-14 08:47:33",
+      "undone": 0,
+      "undone_timestamp": null,
+      "skipped": 0,
+      "scheduled_execution_time": "2026-12-10"
+    }
+  }
+}

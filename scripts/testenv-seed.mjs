@@ -272,6 +272,14 @@ async function seed(client, plan) {
   }
 
   await client.ensure('shopping_lists', { name: 'Weekly shop' });
+  await client.ensure('tasks', { name: 'Pick up recycling bags', due_date: isoDate(0) });
+  await client.ensure('tasks', { name: 'Book boiler service' });
+  await client.ensure('chores', {
+    name: 'Water the herbs',
+    period_type: 'daily',
+    period_interval: 2,
+    start_date: isoDate(-4),
+  });
   await client.ensure('batteries', { name: 'Kitchen scale', charge_interval_days: 30 });
   await client.ensure('chores', { name: 'Clean the fridge', period_type: 'manually' });
   await client.create('quantity_unit_conversions', {

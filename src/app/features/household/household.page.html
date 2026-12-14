@@ -1,0 +1,85 @@
+@if (store.error()[kind]) {
+  <p role="alert">Could not load {{ kind }}.</p>
+  <button type="button" pvButton (click)="store.load(kind)">Retry</button>
+} @else if (!rows().length) {
+  <p role="status">
+    {{
+      store.loading()[kind]
+        ? 'Loading…'
+        : kind === 'tasks'
+          ? 'No open tasks.'
+          : 'No ' + kind + ' yet.'
+    }}
+  </p>
+} @else {
+  <section [class.android]="android" [class.wide]="kind === 'chores'" [attr.aria-label]="kind">
+    @if (kind === 'chores' && !android) {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Chore</th>
+            <th scope="col">Next estimated tracking</th>
+            <th scope="col">Last tracked</th>
+            <th scope="col">Assigned to</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr>
+              <th scope="row">
+                {{ row.name }}<small>{{ row.period }}</small>
+              </th>
+              <td class="when" [class.late]="row.overdue">{{ row.when }}</td>
+              <td>{{ row.last }}</td>
+              <td>{{ row.who }}</td>
+              <td>
+                <button
+                  type="button"
+                  pvButton="outlined"
+                  [disabled]="store.busy() || store.loading()[kind]"
+                  (click)="store.track(kind, row)"
+                >
+                  Track execution
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      @for (row of rows(); track row.id) {
+        @if (kind === 'tasks') {
+          <label class="row"
+            ><input
+              type="checkbox"
+              [attr.aria-label]="'Mark as done: ' + row.name"
+              [disabled]="store.busy() || store.loading()[kind]"
+              (click)="$event.preventDefault(); store.track(kind, row)"
+            /><span
+              >{{ row.name }}<small [class.late]="row.overdue">{{ row.meta }}</small></span
+            ></label
+          >
+        } @else {
+          <div class="row" [class.battery]="kind === 'batteries'">
+            <span
+              >{{ row.name }}
+              @if (kind === 'chores') {
+                <span class="when" [class.late]="row.overdue">{{ row.when }}</span>
+              }
+              <small [class.late]="kind === 'batteries' && row.overdue">{{ row.meta }}</small></span
+            >
+            <button
+              type="button"
+              pvButton="outlined"
+              [disabled]="store.busy() || store.loading()[kind]"
+              (click)="store.track(kind, row)"
+            >
+              {{ kind === 'chores' ? 'Track' : android ? 'Track charge' : 'Track charge cycle' }}
+            </button>
+          </div>
+        }
+      }
+    }
+  </section>
+}

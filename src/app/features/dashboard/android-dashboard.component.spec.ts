@@ -1,3 +1,4 @@
+import { HouseholdStore } from '../../core/household/household.store';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import configFixture from '../../../../test/fixtures/grocy/4.7.1/system-config.json';
@@ -32,6 +33,7 @@ const json = (body: unknown): HttpOutcome => ({
 async function render(http: FakeHttpPort): Promise<HTMLElement> {
   TestBed.configureTestingModule({
     providers: [
+      { provide: HouseholdStore, useValue: { load: () => undefined, due: () => [] } },
       provideRouter([{ path: 'stock', children: [] }]),
       { provide: UI_PLATFORM, useValue: 'android' },
       { provide: HTTP_PORT, useValue: http },

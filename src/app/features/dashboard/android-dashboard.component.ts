@@ -1,3 +1,4 @@
+import { ChoresDueComponent } from './chores-due.component';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { type AttentionStatus } from '../../core/stock/stock-selectors';
@@ -19,7 +20,7 @@ const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
 
 @Component({
   selector: 'pv-android-dashboard',
-  imports: [IconComponent, RouterLink],
+  imports: [ChoresDueComponent, IconComponent, RouterLink],
   templateUrl: './android-dashboard.component.html',
   styleUrl: './android-dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

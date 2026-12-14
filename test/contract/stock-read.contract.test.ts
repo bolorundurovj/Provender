@@ -138,7 +138,20 @@ describe('stock read contracts against the test Grocy', () => {
     const all = await value(client, getStockLog({ limit: 3 }));
     expect(all).toHaveLength(3);
     expect(all.map((row) => row.id)).toEqual([...all.map((row) => row.id)].sort((a, b) => b - a));
-    const yoghurt = await value(client, getStockLog({ productId: idOf('Greek yoghurt') }));
+    // Repeated contract runs leave undone bookings ahead of the seeded purchase.
+    const productId = idOf('Greek yoghurt');
+    const limit = 50;
+    const yoghurt = [...(await value(client, getStockLog({ productId, limit })))];
+    while (
+      yoghurt.length > 0 &&
+      yoghurt.length % limit === 0 &&
+      !yoghurt.some((row) => row.type === 'purchase' && !row.undone)
+    ) {
+      const next = await value(client, getStockLog({ productId, limit, offset: yoghurt.length }));
+      if (!next.length) break;
+      expect(next[0]?.id).toBeLessThan(yoghurt[yoghurt.length - 1]?.id ?? 0);
+      yoghurt.push(...next);
+    }
     expect(yoghurt.every((row) => row.productId === idOf('Greek yoghurt'))).toBe(true);
     expect(yoghurt.some((row) => row.type === 'purchase' && !row.undone)).toBe(true);
   });

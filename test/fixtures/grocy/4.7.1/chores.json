@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/chores"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "id": 1,
+        "chore_id": 1,
+        "chore_name": "Clean the fridge",
+        "last_tracked_time": null,
+        "next_estimated_execution_time": null,
+        "track_date_only": 0,
+        "next_execution_assigned_to_user_id": null,
+        "is_rescheduled": 0,
+        "is_reassigned": 0,
+        "next_execution_assigned_user": null
+      },
+      {
+        "id": 2,
+        "chore_id": 2,
+        "chore_name": "Water the herbs",
+        "last_tracked_time": null,
+        "next_estimated_execution_time": "2026-12-10",
+        "track_date_only": 0,
+        "next_execution_assigned_to_user_id": null,
+        "is_rescheduled": 0,
+        "is_reassigned": 0,
+        "next_execution_assigned_user": null
+      }
+    ]
+  }
+}

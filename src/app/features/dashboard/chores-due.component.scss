@@ -1,0 +1,56 @@
+:host {
+  display: contents;
+}
+
+section {
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-medium);
+  background: var(--pv-color-surface-container-low);
+  font-size: var(--pv-type-item-size);
+  font-weight: 600;
+}
+
+header,
+div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pv-space-3);
+  padding: calc(var(--pv-space-2) + 2px) var(--pv-space-4);
+}
+
+div {
+  border-top: 1px solid var(--pv-color-outline-variant);
+}
+
+h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+small {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--pv-color-on-surface-variant);
+}
+
+.late {
+  color: var(--pv-color-expired);
+}
+
+button,
+a {
+  height: 30px;
+}
+
+.android {
+  border: 0;
+  border-radius: var(--pv-radius-large);
+  font-weight: 400;
+}
+
+.android button {
+  height: 40px;
+}

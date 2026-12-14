@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/chores/executions/1/undo"
+  },
+  "response": {
+    "status": 204,
+    "contentType": "application/json",
+    "body": null
+  }
+}

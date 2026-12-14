@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/tasks/1/complete"
+  },
+  "response": {
+    "status": 204,
+    "contentType": "application/json",
+    "body": null
+  }
+}

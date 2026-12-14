@@ -1,3 +1,4 @@
+import { HouseholdStore } from '../../core/household/household.store';
 import { StockStore } from '../../core/stock/stock.store';
 import { ShoppingCount } from '../../core/shopping/shopping-count';
 import { OverlayContainer } from '@angular/cdk/overlay';
@@ -67,6 +68,10 @@ describe('WebShellComponent', () => {
     for (let i = 0; i < 5; i += 1) http.respond(recordedOutcome(user));
     TestBed.configureTestingModule({
       providers: [
+        {
+          provide: HouseholdStore,
+          useValue: { load: vi.fn(), due: () => [], tasks: () => [], reset: vi.fn() },
+        },
         { provide: StockStore, useValue: { counts, refresh: vi.fn(), lastUpdated: signal(null) } },
         {
           provide: ShoppingCount,
