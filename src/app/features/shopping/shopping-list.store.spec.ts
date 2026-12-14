@@ -72,10 +72,16 @@ describe('ShoppingListStore', () => {
   it('loads lists and groups active items while separating done items and notes', async () => {
     const done = { ...item, id: 2, done: true };
     const note = { ...item, id: 3, productId: null, note: 'Olive oil' };
-    const { store } = setup([item, done, note]);
+    const { store } = setup([item, done, note, { ...item, id: 4, listId: 5 }]);
     await store.loadLists();
     await store.openList(3);
     expect(store.lists()).toHaveLength(1);
+    expect(store.counts()).toEqual(
+      new Map([
+        [3, 2],
+        [5, 1],
+      ]),
+    );
     expect(store.groupedItems()).toEqual([
       { name: 'Dairy', items: [expect.objectContaining({ productName: 'Milk' })] },
       { name: 'Other', items: [expect.objectContaining({ productName: null, note: 'Olive oil' })] },

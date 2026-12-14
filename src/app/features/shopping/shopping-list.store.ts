@@ -16,7 +16,6 @@ import {
   addOverdueProductsToShoppingList,
   addProductToShoppingList,
   clearShoppingList,
-  shoppingListItems,
   shoppingListRows,
 } from '../../api/grocy/shopping-list';
 import { Api } from '../../api/core/api.service';
@@ -48,22 +47,32 @@ export class ShoppingListStore {
   readonly currentListId = signal<number | null>(null);
   readonly loading = this.loadingState.asReadonly();
   readonly error = this.errorState.asReadonly();
+  readonly counts = computed(() => {
+    const counts = new Map<number, number>();
+    for (const row of this.itemsState()) {
+      if (!row.done) counts.set(row.listId, (counts.get(row.listId) ?? 0) + 1);
+    }
+    return counts;
+  });
+
   readonly items = computed<readonly ShoppingListRow[]>(() => {
     const pendingDone = this.pendingDone();
     const productById = new Map(this.productsState().map((product) => [product.id, product]));
     const groupById = new Map(this.groupsState().map((group) => [group.id, group.name]));
-    return this.itemsState().map((item) => {
-      const product = item.productId === null ? undefined : productById.get(item.productId);
-      return {
-        ...item,
-        done: pendingDone.get(item.id) ?? item.done,
-        productName: product?.name ?? null,
-        productGroupId: product?.productGroupId ?? null,
-        productGroupName: product?.productGroupId
-          ? (groupById.get(product.productGroupId) ?? null)
-          : null,
-      };
-    });
+    return this.itemsState()
+      .filter((row) => row.listId === this.currentListId())
+      .map((item) => {
+        const product = item.productId === null ? undefined : productById.get(item.productId);
+        return {
+          ...item,
+          done: pendingDone.get(item.id) ?? item.done,
+          productName: product?.name ?? null,
+          productGroupId: product?.productGroupId ?? null,
+          productGroupName: product?.productGroupId
+            ? (groupById.get(product.productGroupId) ?? null)
+            : null,
+        };
+      });
   });
   readonly activeItems = computed(() => this.items().filter((item) => !item.done));
   readonly doneItems = computed(() => this.items().filter((item) => item.done));
@@ -121,7 +130,7 @@ export class ShoppingListStore {
     const listId = this.activeListId;
     if (listId === null) return;
     this.loadingState.set(true);
-    const result = await this.api.request(shoppingListItems(listId));
+    const result = await this.api.request(listObjects(shoppingListRows));
     this.loadingState.set(false);
     if (!result.ok) {
       this.errorState.set(result.error);

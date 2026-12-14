@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { DEFAULT_SHOPPING_LIST } from '../../api/grocy/shopping-list';
 import type { OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { type ProductRecord } from '../../api/grocy/master-data';
@@ -20,7 +21,7 @@ import { type ShoppingListRow, ShoppingListStore } from './shopping-list.store';
   selector: 'pv-shopping-list-page',
   imports: [ButtonComponent, ChipComponent, IconComponent, NgTemplateOutlet],
   templateUrl: './shopping-list.page.html',
-  styleUrl: './shopping-list.page.scss',
+  styleUrls: ['./shopping-list.page.scss', './shopping-list.sidebar.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShoppingListPage implements OnDestroy {
@@ -30,6 +31,7 @@ export class ShoppingListPage implements OnDestroy {
   private readonly confirm = inject(ConfirmService);
   private readonly transactions = inject(TransactionDialogs);
   private readonly router = inject(Router);
+  protected readonly defaultListId = DEFAULT_SHOPPING_LIST;
   protected readonly android = inject(UI_PLATFORM) === 'android';
   protected readonly query = signal('');
   protected readonly showListMenu = signal(false);
@@ -90,9 +92,9 @@ export class ShoppingListPage implements OnDestroy {
 
   protected inStock(productId: number): string {
     const item = this.stock.items().find((row) => row.productId === productId);
-    if (!item) return '0';
-    const unit = this.stock.units().get(item.product.quantityUnitStockId);
-    return formatAmount(item.amount, unit);
+    const product = item?.product ?? this.store.products().find((row) => row.id === productId);
+    const unit = product ? this.stock.units().get(product.quantityUnitStockId) : undefined;
+    return formatAmount(item?.amount ?? 0, unit);
   }
 
   protected amount(item: ShoppingListRow): string {

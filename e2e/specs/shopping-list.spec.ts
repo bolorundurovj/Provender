@@ -49,14 +49,63 @@ test.describe('shopping list', () => {
   test('shows grouped products and list actions', async ({ page }) => {
     await openShoppingList(page, 'web');
     await expect(page.getByText('Butter')).toBeVisible();
-    await expect(page.locator('.shopping__add > pv-icon')).toHaveCount(0);
+    const addButtonLocator = page.locator('.shopping__add button');
+    await expect(addButtonLocator).toBeEnabled();
+    await expect(page.locator('.shopping__add pv-icon')).toHaveCount(0);
+    const box = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return { x, y, width, center: y + height / 2 };
+        });
+    const field = await box('.shopping__add-field');
+    const add = await box('.shopping__add button');
+    expect(add.x - field.x - field.width).toBeCloseTo(8, 0);
+    const label = await box('.shopping__quick-add h2');
+    expect(label.center).toBeCloseTo((await box('.shopping__chips button')).center, 0);
+    const lists = await box('.shopping__side-card');
+    const actions = await box('.shopping__side-card:last-child');
+    const main = await box('.shopping__main');
+    const choice = await box('.shopping__list-picker button');
+    const row = await box('.shopping-row');
+    if (lists.y === main.y) {
+      expect(main.width).toBeCloseTo(2 * lists.width + 16, 0);
+    }
+    expect(choice.width).toBeCloseTo(lists.width - 2, 0);
+    expect(choice.center).toBeCloseTo((await box('.shopping__list-picker button span')).center, 0);
+    expect((await box('.shopping__list-actions button')).width).toBeCloseTo(actions.width - 2, 0);
+    expect(row.width).toBeCloseTo(main.width - 2, 0);
+    await expect(page.locator('.shopping__list-actions button')).toHaveCount(5);
+    for (const selector of [
+      '.shopping-row input',
+      '.shopping-row__tile',
+      '.shopping-row__amount',
+    ]) {
+      expect(Math.abs(row.center - (await box(selector)).center)).toBeLessThan(1);
+    }
     await expect(
       page.getByRole('button', { name: 'Add products below min. stock amount' }),
     ).toBeVisible();
     await expectNoSeriousA11yViolations(page);
   });
 
+  test('keeps counts visible when switching lists and confirms deletion of a secondary list', async ({
+    page,
+  }) => {
+    await openShoppingList(page, 'web');
+    await page.getByRole('button', { name: 'Weekly shop 0' }).click();
+    await expect(page.getByText('This shopping list is empty.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Shopping list 1' })).toBeVisible();
+    await page.getByRole('button', { name: 'Delete list' }).click();
+    await expect(page.getByRole('alertdialog')).toContainText('This list has 0 items.');
+  });
+
   test('matches the w-shop screen', { tag: '@visual' }, async ({ page }) => {
+    if ((page.viewportSize()?.width ?? 0) > 1200) {
+      await page.setViewportSize({ width: 1920, height: 1000 });
+    }
     await openShoppingList(page, 'web');
     await expect(page).toHaveScreenshot('shopping-list.png', { animations: 'disabled' });
   });
@@ -130,7 +179,12 @@ test.describe('shopping list', () => {
   });
 
   test('confirms list deletion with the number of items', async ({ page }) => {
-    await openShoppingList(page, 'web');
+    test.skip(
+      page.viewportSize()?.width !== 412,
+      'List actions are checked on Android at phone size',
+    );
+    await openShoppingList(page, 'android');
+    await page.getByRole('button', { name: 'Shopping list options' }).click();
     await page.getByRole('button', { name: 'Delete list' }).click();
     const dialog = page.getByRole('alertdialog', { name: 'Delete Shopping list?' });
     await expect(dialog).toContainText('This list has 1 item.');
