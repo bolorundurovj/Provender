@@ -3,15 +3,24 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Api } from '../../api/core/api.service';
 import { createObject, deleteObject, listObjects, updateObject } from '../../api/grocy/objects';
 import {
+  products as productCatalog,
+  quantityUnits,
+  type ProductRecord,
+  type QuantityUnitRecord,
+} from '../../api/grocy/master-data';
+import {
   allFulfillment,
   fulfillment,
   ingredients,
   meals,
+  positions,
   recipes,
   sections,
   recipeAction,
   type Fulfillment,
+  type IngredientInput,
   type Recipe,
+  type RecipeInput,
   type Ingredient,
   type Meal,
   type NewMeal,
@@ -47,6 +56,8 @@ export class RecipesStore {
   readonly items = signal<readonly Ingredient[]>([]);
   readonly entries = signal<readonly Meal[]>([]);
   readonly sections = signal<readonly Section[]>([]);
+  readonly ingredientProducts = signal<readonly ProductRecord[]>([]);
+  readonly ingredientUnits = signal<readonly QuantityUnitRecord[]>([]);
   readonly offset = signal(0);
   readonly days = computed(() => weekDays(this.clock(), this.offset()));
   readonly today = localIsoDate(this.clock());
@@ -170,5 +181,77 @@ export class RecipesStore {
     this.notify.show({ message: saved.ok ? 'Consumption undone' : 'Could not undo consumption.' });
     void this.stock.refresh();
     await this.run(() => this.refresh());
+  }
+  async loadEditorCatalog(): Promise<void> {
+    const [prod, unit] = await Promise.all([
+      this.api.request(listObjects(productCatalog)),
+      this.api.request(listObjects(quantityUnits)),
+    ]);
+    if (prod.ok) {
+      this.ingredientProducts.set([...prod.value].sort((a, b) => a.name.localeCompare(b.name)));
+    }
+    if (unit.ok) {
+      this.ingredientUnits.set([...unit.value].sort((a, b) => a.name.localeCompare(b.name)));
+    }
+  }
+  async saveRecipe(id: number | null, input: RecipeInput): Promise<{ id: number } | string> {
+    if (id === null) {
+      const res = await this.api.request(
+        createObject(recipes, { ...input, desired_servings: input.base_servings, type: 'normal' }),
+      );
+      if (!res.ok) {
+        return 'message' in res.error && res.error.message
+          ? res.error.message
+          : 'Could not save recipe.';
+      }
+      await this.refresh();
+      this.notify.show({ message: input.name + ' added' });
+      return { id: res.value };
+    }
+    const res = await this.api.request(updateObject(recipes, id, input));
+    if (!res.ok) {
+      return 'message' in res.error && res.error.message
+        ? res.error.message
+        : 'Could not save recipe.';
+    }
+    await this.refresh();
+    this.notify.show({ message: input.name + ' saved' });
+    return { id };
+  }
+  async deleteRecipe(recipe: Recipe): Promise<string | null> {
+    const res = await this.api.request(deleteObject(recipes, recipe.id));
+    if (!res.ok) {
+      return 'message' in res.error && res.error.message
+        ? res.error.message
+        : 'Could not delete ' + recipe.name + '.';
+    }
+    this.selected.set(null);
+    await this.refresh();
+    this.notify.show({ message: recipe.name + ' deleted' });
+    return null;
+  }
+  async saveIngredient(posId: number | null, input: IngredientInput): Promise<string | null> {
+    const res = await (posId === null
+      ? this.api.request(createObject(positions, input))
+      : this.api.request(updateObject(positions, posId, input)));
+    if (!res.ok) {
+      return 'message' in res.error && res.error.message
+        ? res.error.message
+        : 'Could not save ingredient.';
+    }
+    await this.refresh();
+    this.notify.show({ message: posId === null ? 'Ingredient added' : 'Ingredient saved' });
+    return null;
+  }
+  async deleteIngredient(posId: number): Promise<string | null> {
+    const res = await this.api.request(deleteObject(positions, posId));
+    if (!res.ok) {
+      return 'message' in res.error && res.error.message
+        ? res.error.message
+        : 'Could not remove ingredient.';
+    }
+    await this.refresh();
+    this.notify.show({ message: 'Ingredient removed' });
+    return null;
   }
 }

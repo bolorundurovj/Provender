@@ -314,3 +314,42 @@ nav [aria-current] {
 .row b {
   font-size: 14px;
 }
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--pv-space-3);
+}
+
+.android .toolbar {
+  padding: var(--pv-space-3) var(--pv-space-4) 0;
+  margin-bottom: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pv-space-2);
+  padding: var(--pv-space-3) var(--pv-space-4);
+
+  h2 {
+    margin: 0;
+  }
+
+  button {
+    height: 32px;
+  }
+}
+
+.ing-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.edit-btn {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 var(--pv-space-2);
+  color: var(--pv-color-on-surface-variant);
+}

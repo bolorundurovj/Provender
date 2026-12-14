@@ -17,6 +17,11 @@ import f15 from '../../../../test/fixtures/grocy/4.7.1/objects-meal_plan_section
 import f16 from '../../../../test/fixtures/grocy/4.7.1/meal-create.json';
 import f17 from '../../../../test/fixtures/grocy/4.7.1/meal-with-note.json';
 import f18 from '../../../../test/fixtures/grocy/4.7.1/meal-delete.json';
+import objCreate from '../../../../test/fixtures/grocy/4.7.1/object-create.json';
+import objUpdate from '../../../../test/fixtures/grocy/4.7.1/object-update.json';
+import objDelete from '../../../../test/fixtures/grocy/4.7.1/object-delete.json';
+import objProducts from '../../../../test/fixtures/grocy/4.7.1/objects-products.json';
+import objUnits from '../../../../test/fixtures/grocy/4.7.1/objects-quantity-units.json';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { FakeHttpPort, recordedOutcome } from '../../../testing/fixtures';
@@ -180,5 +185,93 @@ describe('Cooking', () => {
     expect(store.week()).toHaveLength(1);
     store.offset.set(1);
     expect(store.week()).toHaveLength(0);
+  });
+  it('creates, updates and deletes recipes and ingredients', async () => {
+    const { store, http, messages } = setup();
+    http.respond(
+      recordedOutcome(objProducts),
+      recordedOutcome(objUnits),
+      recordedOutcome(objCreate),
+      ...catalog,
+      recordedOutcome(objUpdate),
+      ...catalog,
+      recordedOutcome(objCreate),
+      ...catalog,
+      recordedOutcome(objUpdate),
+      ...catalog,
+      recordedOutcome(objDelete),
+      ...catalog,
+      recordedOutcome(objDelete),
+      ...catalog,
+    );
+    await store.loadEditorCatalog();
+    expect(store.ingredientProducts().length).toBeGreaterThan(0);
+    expect(store.ingredientUnits().length).toBeGreaterThan(0);
+
+    const created = await store.saveRecipe(null, {
+      name: 'Soup',
+      base_servings: 2,
+      description: 'Simmer',
+    });
+    expect(created).toEqual({ id: Number(objCreate.response.body.created_object_id) });
+    expect(
+      await store.saveRecipe(1, { name: 'Peas on toast', base_servings: 2, description: null }),
+    ).toEqual({ id: 1 });
+    expect(
+      await store.saveIngredient(null, {
+        recipe_id: 1,
+        product_id: 3,
+        amount: 2,
+        qu_id: 2,
+        note: 'sliced',
+      }),
+    ).toBeNull();
+    expect(
+      await store.saveIngredient(5, {
+        recipe_id: 1,
+        product_id: 3,
+        amount: 3,
+        qu_id: 2,
+        note: null,
+      }),
+    ).toBeNull();
+    expect(await store.deleteIngredient(5)).toBeNull();
+    const target = store.list()[0];
+    if (!target) throw new Error('Missing recipe');
+    expect(await store.deleteRecipe(target)).toBeNull();
+    expect(messages.map((m) => m.message)).toContain('Soup added');
+    expect(messages.map((m) => m.message)).toContain('Ingredient added');
+    expect(messages.map((m) => m.message)).toContain('Ingredient removed');
+  });
+  it('returns errors when recipe or ingredient writes fail', async () => {
+    const { store, http } = setup();
+    const failed = { kind: 'network' } as const;
+    http.respond(failed, failed, failed, failed, failed);
+    expect(
+      typeof (await store.saveRecipe(null, { name: 'Bad', base_servings: 1, description: null })),
+    ).toBe('string');
+    expect(
+      typeof (await store.saveRecipe(1, { name: 'Bad', base_servings: 1, description: null })),
+    ).toBe('string');
+    expect(
+      await store.deleteRecipe({
+        id: 1,
+        name: 'Bad',
+        description: null,
+        type: 'normal',
+        desired_servings: 1,
+        base_servings: 1,
+      }),
+    ).toBeTruthy();
+    expect(
+      await store.saveIngredient(null, {
+        recipe_id: 1,
+        product_id: 3,
+        amount: 1,
+        qu_id: null,
+        note: null,
+      }),
+    ).toBeTruthy();
+    expect(await store.deleteIngredient(1)).toBeTruthy();
   });
 });

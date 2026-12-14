@@ -49,9 +49,15 @@ for (const platform of ['web', 'android'] as const) {
     await page.getByRole('button', { name: 'Add to meal plan' }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Add ingredient' }).click();
+    await expect(page.getByRole('dialog', { name: 'Add ingredient' })).toBeVisible();
+    await page.keyboard.press('Escape');
     if (platform === 'web') {
       await page.getByRole('link', { name: 'Back to recipes' }).click();
       await expect(card).toBeVisible();
+      await page.getByRole('button', { name: 'New recipe' }).click();
+      await expect(page.getByRole('dialog', { name: 'New recipe' })).toBeVisible();
+      await page.keyboard.press('Escape');
     }
   });
 }

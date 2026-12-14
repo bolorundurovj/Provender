@@ -1,5 +1,18 @@
-<ng-template #actions
-  ><button
+<ng-template #actions>
+  @if (store.recipe(); as current) {
+    <button
+      type="button"
+      [pvButton]="android ? 'text' : 'outlined'"
+      aria-label="Edit recipe"
+      (click)="openRecipeEditor(current)"
+    >
+      <pv-icon name="edit" [size]="android ? 'medium' : 'small'" />
+      @if (!android) {
+        Edit
+      }
+    </button>
+  }
+  <button
     type="button"
     [pvButton]="android ? 'text' : 'outlined'"
     aria-label="Add to meal plan"
@@ -31,6 +44,11 @@
         ><a routerLink="/meal-plan">Meal plan</a>
       </nav>
     }
+    <div class="toolbar">
+      <button type="button" pvButton (click)="openRecipeEditor()">
+        <pv-icon name="plus" size="small" />New recipe
+      </button>
+    </div>
     <div class="grid">
       @for (r of store.list(); track r.id) {
         <a class="card" [routerLink]="['/recipes', r.id]">
@@ -121,11 +139,16 @@
         </div>
       </section>
       <section class="card">
-        <h2>Ingredients</h2>
+        <div class="card-head">
+          <h2>Ingredients</h2>
+          <button type="button" pvButton="tonal" (click)="openIngredientEditor(r.id)">
+            <pv-icon name="plus" size="small" />Add ingredient
+          </button>
+        </div>
         @for (row of store.items(); track $index) {
           <div class="row">
             <span class="art"><pv-icon name="stock" size="small" /></span>
-            <span
+            <span class="ing-copy"
               ><b
                 >{{ row.recipe_variable_amount || amount(row, row.recipe_amount) }}
                 {{ row.product_name }} {{ row.note }}</b
@@ -138,6 +161,15 @@
                 }}</small
               ></span
             >
+            <button
+              type="button"
+              pvButton="text"
+              class="edit-btn"
+              [attr.aria-label]="'Edit ' + (row.product_name ?? 'ingredient')"
+              (click)="openIngredientEditor(r.id, row)"
+            >
+              <pv-icon name="edit" size="small" />
+            </button>
           </div>
         }
       </section>

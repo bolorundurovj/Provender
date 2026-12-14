@@ -9,28 +9,48 @@ function entity<T extends object>(
 ): EntityDefinition<T, T> {
   return { name, schema, toFields: (input) => ({ ...input }), fieldOfColumn: {} };
 }
-export const recipes = entity(
-  'recipes',
-  v.object({
-    id,
-    name: v.string(),
-    description: nullableText,
-    type: v.string(),
-    desired_servings: v.number(),
-    base_servings: v.number(),
-  }),
-);
-export const positions = entity(
-  'recipes_pos',
-  v.object({
-    id,
-    recipe_id: id,
-    product_id: nullableId,
-    note: nullableText,
-    amount: v.nullable(v.number()),
-    qu_id: nullableId,
-  }),
-);
+export interface RecipeInput {
+  readonly name: string;
+  readonly description: string | null;
+  readonly base_servings: number;
+  readonly desired_servings?: number;
+  readonly type?: string;
+}
+export interface IngredientInput {
+  readonly recipe_id: number;
+  readonly product_id: number;
+  readonly amount: number;
+  readonly qu_id: number | null;
+  readonly note: string | null;
+}
+const recipeSchema = v.object({
+  id,
+  name: v.string(),
+  description: nullableText,
+  type: v.string(),
+  desired_servings: v.number(),
+  base_servings: v.number(),
+});
+export const recipes: EntityDefinition<v.InferOutput<typeof recipeSchema>, RecipeInput> = {
+  name: 'recipes',
+  schema: recipeSchema,
+  toFields: (input) => ({ ...input }),
+  fieldOfColumn: { name: 'name' },
+};
+const positionSchema = v.object({
+  id,
+  recipe_id: id,
+  product_id: nullableId,
+  note: nullableText,
+  amount: v.nullable(v.number()),
+  qu_id: nullableId,
+});
+export const positions: EntityDefinition<v.InferOutput<typeof positionSchema>, IngredientInput> = {
+  name: 'recipes_pos',
+  schema: positionSchema,
+  toFields: (input) => ({ ...input }),
+  fieldOfColumn: {},
+};
 export const ingredients = entity(
   'recipes_pos_resolved',
   v.object({

@@ -1,0 +1,44 @@
+<form class="editor" [class.android]="android" (ngSubmit)="submit()">
+  <header class="editor__head">
+    <h2>{{ title }}</h2>
+    <button type="button" class="icon-btn" aria-label="Close" (click)="handle.close()">
+      <pv-icon name="close" />
+    </button>
+  </header>
+
+  <div class="editor__body">
+    <label class="field">
+      <span>Name</span>
+      <input name="name" required autocomplete="off" [(ngModel)]="name" />
+    </label>
+
+    <label class="field">
+      <span>Base servings</span>
+      <input type="number" name="servings" min="1" step="1" required [(ngModel)]="servings" />
+    </label>
+
+    <label class="field">
+      <span>Preparation / notes</span>
+      <textarea name="description" rows="5" [(ngModel)]="description"></textarea>
+    </label>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </div>
+
+  <footer class="editor__foot">
+    @if (data.recipe) {
+      <button type="button" pvButton="text" class="danger" [disabled]="busy()" (click)="remove()">
+        Delete
+      </button>
+    }
+    <span class="spacer"></span>
+    <button type="button" pvButton="outlined" [disabled]="busy()" (click)="handle.close()">
+      Cancel
+    </button>
+    <button type="submit" pvButton [disabled]="busy() || !valid()">
+      {{ data.recipe ? 'Save' : 'Create' }}
+    </button>
+  </footer>
+</form>

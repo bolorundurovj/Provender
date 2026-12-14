@@ -1,7 +1,9 @@
 import { PageActions } from '../../core/navigation/page-actions.service';
 import { MealPlanStore } from '../../core/recipes/meal-plan.store';
 import { OverlayService } from '../../ui/overlay/overlay.service';
+import { IngredientEditor, type IngredientEditorData } from './ingredient-editor';
 import { MealDialog } from './meal-dialog';
+import { RecipeEditor, type RecipeEditorData, type RecipeEditorResult } from './recipe-editor';
 import { fulfillmentLabel } from './fulfillment';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -14,11 +16,11 @@ import {
   DestroyRef,
   Injector,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecipesStore } from '../../core/recipes/recipes.store';
 import { StockStore } from '../../core/stock/stock.store';
 import { formatAmount } from '../../core/stock/format';
-import type { Ingredient } from '../../api/grocy/recipes';
+import type { Ingredient, Recipe } from '../../api/grocy/recipes';
 import { UI_PLATFORM } from '../../platform/platform';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { IconComponent } from '../../ui/icon/icon.component';
@@ -41,6 +43,31 @@ export class RecipesPage {
   private readonly header = viewChild.required<TemplateRef<unknown>>('webHeader');
   private readonly actions = viewChild.required<TemplateRef<unknown>>('actions');
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+
+  protected async openRecipeEditor(recipe: Recipe | null = null): Promise<void> {
+    const handle = this.injector
+      .get(OverlayService)
+      .open<RecipeEditorResult, RecipeEditorData>(RecipeEditor, {
+        label: recipe ? 'Edit recipe' : 'New recipe',
+        kind: this.android ? 'sheet' : 'drawer',
+        data: { recipe, store: this.store },
+      });
+    const result = await handle.closed;
+    if (result?.kind === 'deleted') {
+      await this.router.navigateByUrl('/recipes');
+    } else if (result?.kind === 'saved' && !recipe) {
+      await this.router.navigate(['/recipes', result.id]);
+    }
+  }
+
+  protected openIngredientEditor(recipeId: number, item: Ingredient | null = null): void {
+    this.injector.get(OverlayService).open<boolean, IngredientEditorData>(IngredientEditor, {
+      label: item ? 'Edit ingredient' : 'Add ingredient',
+      kind: this.android ? 'sheet' : 'drawer',
+      data: { recipeId, item, store: this.store },
+    });
+  }
   protected async plan(): Promise<void> {
     const store = this.injector.get(MealPlanStore);
     await store.start();

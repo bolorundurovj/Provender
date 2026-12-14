@@ -1,0 +1,66 @@
+<form class="editor" [class.android]="android" (ngSubmit)="submit()">
+  <header class="editor__head">
+    <h2>{{ title }}</h2>
+    <button type="button" class="icon-btn" aria-label="Close" (click)="handle.close()">
+      <pv-icon name="close" />
+    </button>
+  </header>
+
+  <div class="editor__body">
+    <label class="field">
+      <span>Product</span>
+      <select
+        name="productId"
+        required
+        [ngModel]="productId()"
+        (ngModelChange)="onProductChange($event)"
+      >
+        <option [ngValue]="null">Select a product</option>
+        @for (p of data.store.ingredientProducts(); track p.id) {
+          <option [ngValue]="p.id">{{ p.name }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="split">
+      <label class="field">
+        <span>Amount</span>
+        <input type="number" name="amount" min="0.01" step="any" required [(ngModel)]="amount" />
+      </label>
+
+      <label class="field">
+        <span>Unit</span>
+        <select name="quId" [(ngModel)]="quId">
+          <option [ngValue]="null">Product default</option>
+          @for (u of data.store.ingredientUnits(); track u.id) {
+            <option [ngValue]="u.id">{{ u.name }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Note</span>
+      <input name="note" placeholder="e.g. finely chopped" autocomplete="off" [(ngModel)]="note" />
+    </label>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </div>
+
+  <footer class="editor__foot">
+    @if (data.item) {
+      <button type="button" pvButton="text" class="danger" [disabled]="busy()" (click)="remove()">
+        Remove
+      </button>
+    }
+    <span class="spacer"></span>
+    <button type="button" pvButton="outlined" [disabled]="busy()" (click)="handle.close()">
+      Cancel
+    </button>
+    <button type="submit" pvButton [disabled]="busy() || !valid()">
+      {{ data.item ? 'Save' : 'Add' }}
+    </button>
+  </footer>
+</form>
