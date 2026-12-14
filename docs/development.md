@@ -59,3 +59,11 @@ See [Android validation](android.md) for emulator setup and the launcher check.
 `npm run testenv:reset` starts Grocy on `http://127.0.0.1:9283` and Barcode Buddy on `http://127.0.0.1:9284` with throwaway volumes. `npm run testenv:down` removes them and their data. Never point tests at a household server.
 
 `npm start` proxies `/api` and `/barcodebuddy` to the test environment proxy (`proxy.conf.json`, port 9285), so the app reaches the test Grocy from its own origin, like the same-origin production setup. To connect, enter the dev server address (for example `http://localhost:4200`) as the server URL and the key from the seed. `npm run e2e:testenv` runs the E2E tests tagged `@testenv` against the seeded environment on the host browser; they are excluded from `npm run e2e` and `check:all`.
+
+## Connecting to a private HTTP server during development
+
+Use HTTPS where available. HTTP exposes the API key and data on the network. Only use this debug setup on a trusted LAN. Keep the disposable environment separate and never run automated tests against a household server.
+
+1. Run `node scripts/configure-lan.mjs http://192.168.1.20:9283` with your own private IPv4 origin. It writes only to the ignored `tmp/` directory. Never include a key or a path.
+2. For web, run `npm start -- --host 127.0.0.1 --port 4211 --proxy-config tmp/hosted-proxy.json`. Open `http://127.0.0.1:4211` and use that same URL in the connection form. The browser sends requests through this fixed proxy because Grocy can reject browser preflight requests. Use a fresh port for each server so the browser cannot reuse an existing connection for another server.
+3. For Android, run `npm run android:sync`, then `node scripts/gradle.mjs assembleDebug -PprovenderLan`. Install the debug APK and enter the actual Grocy URL. Allow local network access when prompted. This build permits HTTP for that host only. Regular debug and release builds retain the default network policy.

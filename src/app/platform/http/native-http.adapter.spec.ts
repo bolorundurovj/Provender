@@ -3,6 +3,7 @@ import { type HttpOptions, type HttpResponse } from '@capacitor/core';
 import { type HttpRequest } from './http-port';
 import {
   NATIVE_HTTP_PLUGIN,
+  LOCAL_NETWORK_ACCESS,
   NativeHttpAdapter,
   type NativeHttpPlugin,
 } from './native-http.adapter';
@@ -21,11 +22,16 @@ function nativeResponse(data: unknown, status = 200, headers = {}): HttpResponse
 describe('NativeHttpAdapter', () => {
   let plugin: { request: ReturnType<typeof vi.fn<NativeHttpPlugin['request']>> };
   let adapter: NativeHttpAdapter;
+  let access: ReturnType<typeof vi.fn<() => Promise<void>>>;
 
   beforeEach(() => {
+    access = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
     plugin = { request: vi.fn<NativeHttpPlugin['request']>() };
     TestBed.configureTestingModule({
-      providers: [{ provide: NATIVE_HTTP_PLUGIN, useValue: plugin }],
+      providers: [
+        { provide: LOCAL_NETWORK_ACCESS, useValue: access },
+        { provide: NATIVE_HTTP_PLUGIN, useValue: plugin },
+      ],
     });
     adapter = TestBed.inject(NativeHttpAdapter);
   });
@@ -50,6 +56,7 @@ describe('NativeHttpAdapter', () => {
       kind: 'response',
       response: { status: 200, contentType: 'application/json', body: '{"a":1}' },
     });
+    expect(access).not.toHaveBeenCalled();
     expect(sentOptions()).toEqual({
       url: base.url,
       method: 'GET',
@@ -58,6 +65,27 @@ describe('NativeHttpAdapter', () => {
       connectTimeout: 1000,
       readTimeout: 1000,
     });
+  });
+
+  it.each(['192.168.1.4', '172.16.0.4', '10.1.2.3', 'grocy.local', '[fd00::1]'])(
+    'checks permission before concurrent requests to %s',
+    async (host) => {
+      plugin.request.mockResolvedValue(nativeResponse('ok'));
+      const request = { ...base, url: 'http://' + host + ':9283/api/system/info' };
+      const responses = [adapter.send(request), adapter.send(request)];
+      expect(plugin.request).not.toHaveBeenCalled();
+      await Promise.all(responses);
+      expect(access).toHaveBeenCalledTimes(1);
+      expect(plugin.request).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it('does not send a request when local network permission is denied', async () => {
+    access.mockRejectedValue(new Error('Denied'));
+    await expect(
+      adapter.send({ ...base, url: 'http://grocy.lan/api/system/info' }),
+    ).resolves.toEqual({ kind: 'network' });
+    expect(plugin.request).not.toHaveBeenCalled();
   });
 
   it('sends JSON and form bodies with their content types', async () => {

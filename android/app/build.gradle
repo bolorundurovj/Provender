@@ -10,6 +10,11 @@ def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 android {
     namespace = "app.provender"
     compileSdk = rootProject.ext.compileSdkVersion
+    // A local debug build may opt in to a single LAN host without relaxing release policy.
+    if (project.hasProperty('provenderLan')) {
+        sourceSets.debug.manifest.srcFile '../../tmp/lan/AndroidManifest.xml'
+        sourceSets.debug.res.srcDir '../../tmp/lan/res'
+    }
     defaultConfig {
         applicationId "app.provender"
         minSdkVersion rootProject.ext.minSdkVersion
