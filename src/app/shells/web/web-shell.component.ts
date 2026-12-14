@@ -1,6 +1,6 @@
 import { NavigationBadges } from './navigation-badges';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -62,6 +62,9 @@ export class WebShellComponent {
   private readonly palette = inject(SearchPalette);
 
   constructor() {
+    effect(() => {
+      this.theme.setValue(this.themeService.preference(), { emitEvent: false });
+    });
     this.theme.valueChanges.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((value) => {
       if (value) {
         this.themeService.setPreference(value);

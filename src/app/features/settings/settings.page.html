@@ -1,0 +1,102 @@
+<div class="settings" [class.android]="android">
+  @if (android) {
+    @if (store.user(); as user) {
+      <a class="account" routerLink="/account"
+        ><span class="avatar">{{ initials() }}</span
+        ><span class="copy"
+          >{{ user.displayName }}<small>{{ user.username }} · Manage account</small></span
+        ><pv-icon name="chevron"
+      /></a>
+    }
+  }
+  @if (store.error(); as message) {
+    <div role="alert">
+      {{ message }} <button type="button" pvButton="text" (click)="store.load()">Retry</button>
+    </div>
+  }
+  <section>
+    <header>
+      <h2>Grocy server</h2>
+      @if (!android) {
+        <a pvButton="text" routerLink="/connect">Change</a>
+      }
+    </header>
+    <a class="row server" routerLink="/connect">
+      @if (android) {
+        <pv-icon name="db" />
+      }
+      <span class="copy"
+        >{{ store.url() }}
+        @if (store.version(); as v) {
+          <small class="connected"
+            ><pv-icon name="check" size="small" />Connected · Grocy {{ v }}</small
+          >
+        } @else {
+          <small>{{ store.loading() ? 'Checking connection…' : 'Connection unavailable' }}</small>
+        }
+      </span></a
+    >
+  </section>
+  <section>
+    <header><h2>Appearance</h2></header>
+    <div role="radiogroup" aria-label="Theme preference" class="themes">
+      @for (option of themes; track option.id) {
+        <label
+          ><input
+            type="radio"
+            name="appearance"
+            [checked]="option.id === theme.preference()"
+            (change)="theme.setPreference(option.id)"
+          /><span class="option"
+            >{{ option.label }}
+            @if (option.id === 'system') {
+              <small
+                >Follows the {{ android ? 'Android' : 'system' }} setting, currently
+                {{ theme.systemIsDark() ? 'dark' : 'light' }}</small
+              >
+            }
+          </span></label
+        >
+      }
+    </div>
+  </section>
+  <section>
+    <header><h2>Stock</h2></header>
+    <div class="row">
+      <span class="copy"
+        >Due soon days<small
+          >Grocy user setting, shared with the {{ android ? 'web' : 'Android' }} app</small
+        ></span
+      >
+      <div class="counter">
+        <button
+          type="button"
+          pvButton="outlined"
+          aria-label="Fewer days"
+          [disabled]="store.loading() || store.saving() || (store.days() ?? 0) <= 1"
+          (click)="store.change(-1)"
+        >
+          −
+        </button>
+        <output aria-label="Due soon days">{{ store.days() ?? '—' }}</output>
+        <button
+          type="button"
+          pvButton="outlined"
+          aria-label="More days"
+          [disabled]="store.loading() || store.saving() || store.days() === null"
+          (click)="store.change(1)"
+        >
+          +
+        </button>
+      </div>
+    </div>
+  </section>
+  <section>
+    <header><h2>About</h2></header>
+    <div class="row">
+      <div class="copy">Provender {{ version | async }}<small>Open-source licences</small></div>
+      <a href="licenses/inter-OFL.txt" target="_blank" rel="noopener">Inter</a
+      ><a href="licenses/roboto-flex-OFL.txt" target="_blank" rel="noopener">Roboto Flex</a>
+    </div>
+  </section>
+</div>

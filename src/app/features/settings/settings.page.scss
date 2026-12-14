@@ -1,0 +1,197 @@
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-4);
+  max-width: 760px;
+  font-size: var(--pv-type-item-size);
+  line-height: var(--pv-type-item-line);
+}
+
+section {
+  overflow: hidden;
+  border-radius: var(--pv-radius-medium);
+  background: var(--pv-color-surface-container-low);
+  border: 1px solid var(--pv-color-outline-variant);
+}
+
+header,
+.row,
+.account,
+.counter,
+.connected,
+label,
+.option,
+.avatar {
+  display: flex;
+  align-items: center;
+  gap: var(--pv-space-3);
+}
+
+header,
+.row,
+.account {
+  padding: var(--pv-space-3) var(--pv-space-4);
+  flex-wrap: wrap;
+}
+
+header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+  min-height: calc(var(--pv-touch-target) + var(--pv-space-1));
+}
+
+header a {
+  height: var(--pv-space-8);
+}
+
+h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.server,
+.account {
+  color: inherit;
+  text-decoration: none;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.copy,
+.option,
+output {
+  font-weight: 600;
+}
+
+small {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--pv-color-on-surface-variant);
+}
+
+.connected {
+  gap: var(--pv-space-1);
+  color: var(--pv-color-in-stock);
+}
+
+.themes {
+  padding: var(--pv-space-2) var(--pv-space-4) var(--pv-space-3);
+  display: grid;
+  gap: var(--pv-space-1);
+}
+
+label,
+.option {
+  gap: calc(var(--pv-space-2) + 2px);
+  cursor: pointer;
+}
+
+label {
+  min-height: calc(var(--pv-space-8) + var(--pv-space-1));
+}
+
+input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pv-color-primary);
+  margin: 0;
+}
+
+.counter button {
+  width: var(--pv-space-8);
+  height: var(--pv-space-8);
+  padding: 0;
+}
+
+output {
+  min-width: var(--pv-space-6);
+  text-align: center;
+}
+
+.row a {
+  color: var(--pv-color-primary);
+}
+
+@media (width < 520px) {
+  .option {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+}
+
+.android {
+  gap: 0;
+  padding-bottom: calc(var(--pv-space-8) * 3.75);
+
+  section,
+  header {
+    background: transparent;
+    border: 0;
+  }
+
+  h2 {
+    font-size: 14px;
+    color: var(--pv-color-primary);
+  }
+
+  .account {
+    font-size: 18px;
+    min-height: 80px;
+  }
+
+  .avatar {
+    width: var(--pv-touch-target);
+    height: var(--pv-touch-target);
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--pv-color-primary);
+    color: var(--pv-color-on-primary);
+  }
+
+  .option {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .copy,
+  .option,
+  output {
+    font-weight: 400;
+  }
+
+  .themes {
+    padding-block: 0;
+    gap: 0;
+  }
+
+  label {
+    min-height: 56px;
+    gap: var(--pv-space-4);
+  }
+
+  .row {
+    min-height: 72px;
+  }
+
+  .counter {
+    border: 1px solid var(--pv-color-outline);
+    border-radius: 20px;
+    gap: 0;
+  }
+
+  .counter button {
+    width: 40px;
+    height: 40px;
+    border: 0;
+  }
+}

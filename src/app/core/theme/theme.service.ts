@@ -40,6 +40,7 @@ export class ThemeService {
   private readonly preferenceState = signal<ThemePreference>(this.storedPreference());
   private readonly systemDark = signal(this.query?.matches ?? false);
 
+  readonly systemIsDark = this.systemDark.asReadonly();
   readonly preference = this.preferenceState.asReadonly();
   readonly theme = computed<Theme>(() => {
     const preference = this.preferenceState();

@@ -78,7 +78,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/master-data/master-data.page').then((m) => m.MasterDataPage),
   },
-  placeholder('settings', 'Settings'),
+  {
+    path: 'settings',
+    title: 'Settings',
+    canActivate: [requireConnection],
+    loadComponent: () => import('./features/settings/settings.page').then((m) => m.SettingsPage),
+  },
   placeholder('account', 'My account'),
   {
     path: 'search',
