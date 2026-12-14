@@ -157,3 +157,102 @@ button.danger,
 .android header h2 {
   font-size: 16px;
 }
+
+.keys small,
+.device {
+  font-size: 12px;
+}
+
+.key-row,
+.key-create,
+.manage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+}
+
+.key-row {
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+}
+
+.device {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pv-color-surface-container-high);
+  color: var(--pv-color-on-surface-variant);
+}
+
+.key-create {
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.key-create input {
+  flex: 1;
+}
+
+.manage {
+  justify-content: space-between;
+  border-top: 1px solid var(--pv-color-outline-variant);
+  color: var(--pv-color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.manage:hover {
+  text-decoration: underline;
+}
+
+.android .keys {
+  header {
+    border: none;
+    padding-bottom: 6px;
+  }
+
+  p {
+    margin: 0;
+    padding: 0 16px 8px;
+    font-size: 13px;
+    color: var(--pv-color-on-surface-variant);
+  }
+
+  .key-row {
+    min-height: 64px;
+    border-top: 1px solid var(--pv-color-outline-variant);
+  }
+
+  .key-row b {
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  .device {
+    background: none;
+    padding-right: 12px;
+  }
+
+  .key-create {
+    padding-bottom: 16px;
+  }
+
+  .key-create input,
+  .key-create button {
+    height: 56px;
+    border-radius: 4px;
+  }
+}
+
+@media (width<380px) {
+  .key-create {
+    flex-wrap: wrap;
+  }
+
+  .key-create input {
+    flex-basis: 100%;
+  }
+
+  .key-create button {
+    margin-left: auto;
+  }
+}

@@ -122,6 +122,14 @@ describe('Account and users', () => {
     const el = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
     expect(el.querySelector('a[href$="/manageapikeys"]')).toBeTruthy();
+    const description = el.querySelector<HTMLInputElement>('#key-description');
+    if (!description) throw new Error('Missing description');
+    const create = el.querySelector<HTMLButtonElement>('.key-create button');
+    expect(create?.disabled).toBe(true);
+    description.value = 'Kitchen tablet';
+    description.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(create?.disabled).toBe(false);
     const field = el.querySelector<HTMLInputElement>('input[name=first]');
     const submit = el.querySelector<HTMLButtonElement>('button[type=submit]');
     expect(submit?.disabled).toBe(true);

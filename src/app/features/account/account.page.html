@@ -50,20 +50,54 @@
       </section>
     </div>
     <div class="stack">
-      <section class="card">
+      <section class="card keys">
         <header>
           <h2>API keys</h2>
-          <small>One key per device or service</small>
+          @if (!android) {
+            <small>One key per device or service</small>
+          }
         </header>
-        <div class="links">
-          <a
-            pvButton="outlined"
-            [href]="session.base() + '/manageapikeys'"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Manage API keys</a
+        @if (android) {
+          <p>Each device and service uses its own key, so access can be revoked separately.</p>
+        }
+        <div class="key-row">
+          <span class="copy"
+            ><b>Provender</b><small>{{ user.username }}</small></span
           >
+          <span class="device">{{ android ? 'This device' : 'This browser' }}</span>
         </div>
+        <form
+          ngNoForm
+          class="key-create"
+          method="get"
+          [action]="session.base() + '/manageapikeys/new'"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <label class="visually-hidden" for="key-description"
+            >Description for the new API key</label
+          >
+          <input
+            #keyDescription
+            id="key-description"
+            name="description"
+            placeholder="Description, e.g. Kitchen tablet"
+            autocomplete="off"
+            required
+            [value]="description()"
+            (input)="description.set(keyDescription.value)"
+          />
+          <button type="submit" pvButton="tonal" [disabled]="!description().trim()">
+            {{ android ? 'Create' : 'Create API key' }}
+          </button>
+        </form>
+        <a
+          class="manage"
+          [href]="session.base() + '/manageapikeys'"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Manage API keys<pv-icon name="chevron" size="small"
+        /></a>
       </section>
       @if (session.admin()) {
         <a routerLink="/users" class="card link"
