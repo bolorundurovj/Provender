@@ -1,3 +1,4 @@
+import placeEntries from '../../../../test/fixtures/grocy/4.7.1/stock-locations-entries.json';
 import * as v from 'valibot';
 import byBarcode from '../../../../test/fixtures/grocy/4.7.1/stock-by-barcode.json';
 import byBarcodeUnknown from '../../../../test/fixtures/grocy/4.7.1/stock-by-barcode-unknown.json';
@@ -18,6 +19,7 @@ import {
   getProductByBarcode,
   getProductDetails,
   getProductEntries,
+  getLocationEntries,
   getStock,
   getStockLog,
   getVolatileStock,
@@ -35,6 +37,13 @@ function client(http: FakeHttpPort): ApiClient {
 }
 
 describe('stock read contracts', () => {
+  it('reads entries at a location', () => {
+    const request = getLocationEntries(2);
+    expect('/api/' + request.path).toBe(placeEntries.request.path);
+    expect(v.parse(request.schema, placeEntries.response.body).map((e) => e.productId)).toEqual([
+      1, 3, 4, 3,
+    ]);
+  });
   it('maps the current stock overview', () => {
     const items = v.parse(getStock().schema, stock.response.body);
     expect(items.map((item) => item.product.name)).toEqual([

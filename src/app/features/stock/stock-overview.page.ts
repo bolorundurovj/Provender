@@ -108,7 +108,8 @@ export class StockOverviewPage {
     if (event.target instanceof HTMLSelectElement) {
       const value = event.target.value;
       this.store.filters.update((filters) => ({
-        ...filters,
+        text: filters.text,
+        status: filters.status,
         locationId: value === '' ? null : Number(value),
       }));
     }

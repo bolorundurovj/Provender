@@ -22,6 +22,7 @@ export interface StockFilters {
   readonly text: string;
   readonly status: StatusFilter | null;
   readonly locationId: number | null;
+  readonly productIdsAtLocation?: ReadonlySet<number>;
 }
 
 export interface StockGroup {
@@ -74,7 +75,9 @@ export function filterRows(rows: readonly StockRow[], filters: StockFilters): re
       (filters.status === null ||
         row.status === filters.status ||
         (filters.status === 'attention' && ATTENTION.has(row.status))) &&
-      (filters.locationId === null || row.item.product.locationId === filters.locationId),
+      (filters.locationId === null ||
+        (filters.productIdsAtLocation?.has(row.item.productId) ??
+          row.item.product.locationId === filters.locationId)),
   );
 }
 

@@ -1,0 +1,47 @@
+<ng-template #actions
+  ><button type="button" pvButton (click)="add($event)">
+    <pv-icon name="plus" size="small" />New location
+  </button></ng-template
+>
+@if (store.loading()) {
+  <p role="status">Loading locations…</p>
+} @else if (store.failed()) {
+  <p role="alert">Locations could not be loaded.</p>
+  <button type="button" pvButton (click)="store.load()">Retry</button>
+} @else {
+  <div class="places" [class.android]="android">
+    @for (place of store.cards(); track place.id) {
+      <button
+        type="button"
+        class="place"
+        (click)="place.ids ? open(place.id, place.ids) : store.load()"
+      >
+        <span class="name"
+          >{{ place.name }}
+          @if (place.isFreezer) {
+            @if (android) {
+              <svg viewBox="0 0 24 24" role="img" aria-label="Freezer">
+                <path
+                  d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+              </svg>
+            } @else {
+              <span class="freezer">FREEZER</span>
+            }
+          }
+        </span>
+        @if (place.ids) {
+          <span class="number">{{ place.ids.size }}</span><span>products</span>
+          <span class="warning" [class.due]="place.warning">{{
+            place.warning ? place.warning + ' due soon, overdue or expired' : 'Nothing due'
+          }}</span>
+        } @else {
+          <span>Stock unavailable. Retry</span>
+        }
+      </button>
+    }
+    <button type="button" class="new" (click)="add($event)">+ New location</button>
+  </div>
+}

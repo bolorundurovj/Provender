@@ -87,7 +87,11 @@ export class AndroidStockComponent {
   }
 
   protected setLocation(locationId: number | null): void {
-    this.store.filters.update((filters) => ({ ...filters, locationId }));
+    this.store.filters.update((filters) => ({
+      text: filters.text,
+      status: filters.status,
+      locationId,
+    }));
   }
 
   protected openActions(item: StockItem, event: Event): void {

@@ -1,0 +1,109 @@
+.places {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(calc(var(--pv-space-8) * 7 - var(--pv-space-1)), 100%), 1fr)
+  );
+  gap: var(--pv-space-4);
+}
+
+button.place,
+button.new {
+  background: var(--pv-color-surface-container-low);
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-medium);
+  min-height: calc(var(--pv-space-8) * 4 + 2px);
+  padding: var(--pv-space-4);
+  cursor: pointer;
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-1);
+  text-align: left;
+  color: var(--pv-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.name,
+.number {
+  color: var(--pv-color-on-surface);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--pv-space-1);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.freezer,
+svg {
+  color: var(--pv-color-below-min);
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+svg {
+  width: calc(var(--pv-space-4) + var(--pv-space-1));
+  height: calc(var(--pv-space-4) + var(--pv-space-1));
+}
+
+.number {
+  font-size: 30px;
+  font-weight: 650;
+  font-variant-numeric: var(--pv-font-numeric);
+}
+
+.warning,
+.new {
+  font-weight: 600;
+}
+
+.due {
+  color: var(--pv-color-due-soon);
+}
+
+button.new {
+  border-style: dashed;
+  color: var(--pv-color-primary);
+  font-size: var(--pv-type-item-size);
+}
+
+.android {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pv-space-3);
+  padding: var(--pv-space-2) var(--pv-space-4) calc(var(--pv-space-8) * 3.75);
+
+  button {
+    border-radius: var(--pv-radius-large);
+    min-height: calc(var(--pv-space-8) * 4 + var(--pv-space-1));
+  }
+
+  .place {
+    border: 0;
+    gap: calc(var(--pv-space-1) + 2px);
+  }
+
+  .new {
+    background: transparent;
+    border-color: var(--pv-color-outline);
+  }
+
+  .name {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .number {
+    font-size: 28px;
+    font-weight: 400;
+  }
+}

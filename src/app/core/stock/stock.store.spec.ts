@@ -1,3 +1,4 @@
+import placeEntries from '../../../../test/fixtures/grocy/4.7.1/stock-locations-entries.json';
 import { TestBed } from '@angular/core/testing';
 import consumeFixture from '../../../../test/fixtures/grocy/4.7.1/booking-consume.json';
 import configFixture from '../../../../test/fixtures/grocy/4.7.1/system-config.json';
@@ -61,6 +62,27 @@ describe('StockStore', () => {
     store = TestBed.inject(StockStore);
   });
 
+  it('deduplicates location entries and refreshes a selected place independently of product defaults', async () => {
+    http.respond(recordedOutcome(placeEntries), ...fullLoad(), recordedOutcome(placeEntries));
+    const ids = await store.productsAt(2);
+    expect(ids).toEqual(new Set([1, 3, 4]));
+    store.filters.set({
+      locationId: 2,
+      status: null,
+      text: '',
+      productIdsAtLocation: new Set([2]),
+    });
+    await store.refresh();
+    expect(
+      store
+        .filteredRows()
+        .map((row) => row.item.productId)
+        .sort(),
+    ).toEqual([1, 3, 4]);
+    expect(store.places()?.find((place) => place.id === 3)?.isFreezer).toBe(true);
+    http.respond(json(null));
+    expect(await store.productsAt(2)).toBeNull();
+  });
   it('loads stock, attention groups, groups and locations with the user due soon days', async () => {
     http.respond(...fullLoad());
     await store.refresh();

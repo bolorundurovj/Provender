@@ -43,6 +43,15 @@ export function getProductDetails(productId: number): ApiRequest<ProductDetails>
   };
 }
 
+export function getLocationEntries(locationId: number): ApiRequest<readonly StockEntry[]> {
+  return {
+    service: 'grocy',
+    method: 'GET',
+    path: 'stock/locations/' + String(locationId) + '/entries',
+    schema: stockEntriesSchema,
+  };
+}
+
 export function getProductEntries(productId: number): ApiRequest<readonly StockEntry[]> {
   return {
     service: 'grocy',

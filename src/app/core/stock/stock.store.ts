@@ -2,9 +2,19 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { Api } from '../../api/core/api.service';
 import { type ApiError } from '../../api/core/api-error';
-import { locations, productGroups, quantityUnits } from '../../api/grocy/master-data';
+import {
+  type Location,
+  locations,
+  productGroups,
+  quantityUnits,
+} from '../../api/grocy/master-data';
 import { listObjects } from '../../api/grocy/objects';
-import { getProductDetails, getStock, getVolatileStock } from '../../api/grocy/stock';
+import {
+  getLocationEntries,
+  getProductDetails,
+  getStock,
+  getVolatileStock,
+} from '../../api/grocy/stock';
 import {
   type ProductDetails,
   type StockItem,
@@ -59,6 +69,24 @@ export class StockStore {
   private readonly fromSnapshotState = signal(false);
   private refreshing: Promise<void> | null = null;
 
+  readonly places = signal<readonly Location[] | null>(null);
+  async productsAt(locationId: number): Promise<ReadonlySet<number> | null> {
+    const entries = await this.api.request(getLocationEntries(locationId));
+    return entries.ok
+      ? new Set(entries.value.filter((entry) => entry.amount > 0).map((entry) => entry.productId))
+      : null;
+  }
+  private async refreshSelectedLocation(): Promise<void> {
+    const selected = this.filters();
+    if (selected.locationId === null || !selected.productIdsAtLocation) return;
+    const ids = await this.productsAt(selected.locationId);
+    if (ids)
+      this.filters.update((current) =>
+        current.locationId === selected.locationId
+          ? { ...current, productIdsAtLocation: ids }
+          : current,
+      );
+  }
   readonly filters = signal<StockFilters>(NO_FILTERS);
   readonly items = this.itemsState.asReadonly();
   // Recomputed whenever stock is reloaded, so the date moves on with each refresh.
@@ -128,6 +156,7 @@ export class StockStore {
       this.detailsState.update((map) => new Map(map).set(productId, value));
       this.itemsState.update((items) => this.mergeItem(items, value));
     }
+    await this.refreshSelectedLocation();
     if (volatile.ok) {
       this.volatileState.set(volatile.value);
     }
@@ -196,6 +225,7 @@ export class StockStore {
       if (groups.ok) {
         this.groupNames.set(new Map(groups.value.map((group) => [group.id, group.name])));
       }
+      this.places.set(places.ok ? places.value.filter((place) => place.active) : null);
       if (places.ok) {
         this.locationNames.set(new Map(places.value.map((place) => [place.id, place.name])));
       }
@@ -209,6 +239,7 @@ export class StockStore {
       if (config.ok) {
         this.currencyState.set(config.value.currency);
       }
+      await this.refreshSelectedLocation();
       this.errorState.set(null);
       this.fromSnapshotState.set(false);
       this.lastUpdatedState.set(this.now());

@@ -41,7 +41,12 @@ export const routes: Routes = [
   },
   placeholder('recipes', 'Recipes'),
   placeholder('meal-plan', 'Meal plan'),
-  placeholder('locations', 'Locations'),
+  {
+    path: 'locations',
+    title: 'Locations',
+    canActivate: [requireConnection],
+    loadComponent: () => import('./features/locations/locations.page').then((m) => m.LocationsPage),
+  },
   {
     path: 'journal',
     title: 'Stock journal',
