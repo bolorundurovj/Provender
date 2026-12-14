@@ -1,0 +1,132 @@
+<div [class.android]="android">
+  @if (store.error()) {
+    <p role="alert">Could not load recipes.</p>
+    <button type="button" pvButton (click)="store.load(id)">Retry</button>
+  } @else if (!id) {
+    @if (android) {
+      <nav aria-label="Recipes and meal plan">
+        <a routerLink="/recipes" aria-current="page">Recipes</a
+        ><a routerLink="/meal-plan">Meal plan</a>
+      </nav>
+    }
+    <div class="grid">
+      @for (r of store.list(); track r.id) {
+        <a class="card" [routerLink]="['/recipes', r.id]">
+          <span class="art"><pv-icon name="recipes" /></span>
+          <span class="copy"
+            ><b>{{ r.name }}</b
+            ><small
+              >{{ r.desired_servings }}
+              {{ r.desired_servings === 1 ? 'serving' : 'servings' }}</small
+            >
+            @if (store.statuses().get(r.id); as status) {
+              <strong
+                [class.ready]="status.need_fulfilled"
+                [class.listed]="!status.need_fulfilled && status.need_fulfilled_with_shopping_list"
+                ><pv-icon size="small" [name]="status.need_fulfilled ? 'check' : 'warn'" />{{
+                  label(status)
+                }}</strong
+              >
+            }
+          </span></a
+        >
+      } @empty {
+        <p role="status">{{ store.busy() ? 'Loading…' : 'No recipes yet.' }}</p>
+      }
+    </div>
+  } @else if (store.recipe(); as r) {
+    <div class="detail">
+      <section class="card">
+        <div class="art"><pv-icon name="recipes" /></div>
+        <div class="body">
+          <div class="servings">
+            Servings
+            <div>
+              <button
+                type="button"
+                aria-label="Fewer servings"
+                [disabled]="store.busy() || r.desired_servings <= 1"
+                (click)="store.scale(r.desired_servings - 1)"
+              >
+                −</button
+              ><span>{{ r.desired_servings }}</span
+              ><button
+                type="button"
+                aria-label="More servings"
+                [disabled]="store.busy()"
+                (click)="store.scale(r.desired_servings + 1)"
+              >
+                +
+              </button>
+            </div>
+          </div>
+          @if (store.statuses().get(r.id); as status) {
+            <strong
+              role="status"
+              [class.ready]="status.need_fulfilled"
+              [class.listed]="!status.need_fulfilled && status.need_fulfilled_with_shopping_list"
+              ><pv-icon [name]="status.need_fulfilled ? 'check' : 'warn'" />{{
+                label(status, true)
+              }}</strong
+            >
+            <div class="actions">
+              <button
+                type="button"
+                pvButton
+                [disabled]="store.busy() || !status.need_fulfilled"
+                (click)="store.cook(r.id)"
+              >
+                {{ android ? 'Consume ingredients' : 'Consume all ingredients' }}
+              </button>
+              <button
+                type="button"
+                pvButton="tonal"
+                [disabled]="
+                  store.busy() || status.need_fulfilled || status.need_fulfilled_with_shopping_list
+                "
+                (click)="store.missing(r.id)"
+              >
+                {{ android ? 'Missing to list' : 'Put missing products on the shopping list' }}
+              </button>
+            </div>
+          }
+          @if (!android) {
+            <ng-container [ngTemplateOutlet]="instructions" />
+          }
+        </div>
+      </section>
+      <section class="card">
+        <h2>Ingredients</h2>
+        @for (row of store.items(); track $index) {
+          <div class="row">
+            <span class="art"><pv-icon name="stock" size="small" /></span>
+            <span
+              ><b
+                >{{ row.recipe_variable_amount || amount(row, row.recipe_amount) }}
+                {{ row.product_name }} {{ row.note }}</b
+              >
+              <small
+                [class.ready]="row.need_fulfilled"
+                [class.listed]="!row.need_fulfilled && row.amount_on_shopping_list"
+                ><pv-icon size="small" [name]="row.need_fulfilled ? 'check' : 'warn'" />{{
+                  state(row)
+                }}</small
+              ></span
+            >
+          </div>
+        }
+      </section>
+      @if (android) {
+        <div class="body"><ng-container [ngTemplateOutlet]="instructions" /></div>
+      }
+    </div>
+    <ng-template #instructions>
+      @if (r.description) {
+        <h2>Preparation</h2>
+        <div class="description" [innerHTML]="r.description"></div>
+      }
+    </ng-template>
+  } @else {
+    <p role="status">Loading…</p>
+  }
+</div>

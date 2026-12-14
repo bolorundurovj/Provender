@@ -1,0 +1,46 @@
+import { test, expect } from '@playwright/test';
+import { connect, fixture, mockGrocy } from '../support/grocy';
+import { expectNoSeriousA11yViolations } from '../support/a11y';
+for (const platform of ['web', 'android'] as const) {
+  test(platform + ' recipe list and scaled ingredients', { tag: '@visual' }, async ({ page }) => {
+    test.skip(platform === 'android' && page.viewportSize()?.width !== 412, 'Phone screen');
+    await mockGrocy(page);
+    let count = 1;
+    await page.route(/\/api\/objects\/recipes(?:\?|$)/, (r) =>
+      r.fulfill({ json: fixture('objects-recipes') }),
+    );
+    await page.route('**/api/recipes/fulfillment', (r) =>
+      r.fulfill({ json: fixture('recipes-fulfillment') }),
+    );
+    await page.route('**/api/recipes/1/fulfillment', (r) =>
+      r.fulfill({ json: fixture('recipe-fulfillment-' + String(count)) }),
+    );
+    await page.route('**/api/objects/recipes_pos_resolved*', (r) =>
+      r.fulfill({ json: fixture('recipe-ingredients-' + String(count)) }),
+    );
+    await page.route('**/api/objects/recipes/1', (r) => {
+      count = (r.request().postDataJSON() as { desired_servings: number }).desired_servings;
+      return r.fulfill({ status: 204 });
+    });
+    await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
+    await page.goto('/recipes');
+    const card = page.getByRole('link', { name: /Peas on toast/ });
+    await expect(card).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+    await expect(page).toHaveScreenshot(platform + '-recipes.png');
+    await card.click();
+    if (platform === 'android') {
+      await expect(
+        page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Recipes' }),
+      ).toHaveAttribute('aria-current', 'page');
+    }
+    await expect(page.getByText(/Bread/).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /Consume .*ingredients/ })).toBeEnabled();
+    await expect(page).toHaveScreenshot(platform + '-recipe.png');
+    await page.getByRole('button', { name: 'More servings' }).click();
+    await expect(page.getByText(/1 ingredient missing/)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Consume .*ingredients/ })).toBeDisabled();
+    await expectNoSeriousA11yViolations(page);
+    await expect(page).toHaveScreenshot(platform + '-recipe-missing.png');
+  });
+}

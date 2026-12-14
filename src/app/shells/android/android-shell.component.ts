@@ -70,6 +70,7 @@ export class AndroidShellComponent {
 
   protected isTabActive(path: string): boolean {
     const current = this.path();
+    if (current === '/meal-plan' || current.startsWith('/recipes/')) return path === '/recipes';
     if (path === '/more') {
       return current === '/more' || MORE_PATHS.has(current);
     }

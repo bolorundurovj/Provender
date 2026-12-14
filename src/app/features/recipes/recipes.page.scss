@@ -1,0 +1,272 @@
+.grid,
+.detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: var(--pv-space-4);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.detail {
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  align-items: start;
+}
+
+.card {
+  display: block;
+  border: 1px solid var(--pv-color-outline-variant);
+  background: var(--pv-color-surface-container-low);
+  border-radius: var(--pv-radius-medium);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.art,
+.servings,
+.servings div,
+.actions,
+.row,
+strong,
+.row small {
+  display: flex;
+  align-items: center;
+  gap: var(--pv-space-2);
+}
+
+.art {
+  height: 120px;
+  justify-content: center;
+  color: var(--pv-color-primary);
+  background: var(--pv-color-primary-container);
+
+  --pv-icon-medium: 44px;
+}
+
+.detail .art {
+  height: 180px;
+
+  --pv-icon-medium: 60px;
+}
+
+.copy,
+.body {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  gap: 2px;
+}
+
+b,
+h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+small,
+.copy strong {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--pv-color-on-surface-variant);
+}
+
+.copy strong,
+.row small {
+  color: var(--pv-color-expired);
+  gap: 4px;
+}
+
+.copy strong.ready,
+.row small.ready {
+  color: var(--pv-color-in-stock);
+}
+
+.copy strong.listed,
+.row small.listed {
+  color: var(--pv-color-due-soon);
+}
+
+.body {
+  padding: var(--pv-space-4);
+  gap: var(--pv-space-3);
+}
+
+.servings {
+  font-weight: 600;
+}
+
+.servings span {
+  min-width: 24px;
+  text-align: center;
+}
+
+button {
+  cursor: pointer;
+}
+
+.servings button {
+  background: none;
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: 8px;
+  color: inherit;
+  width: 32px;
+  height: 32px;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.servings button:disabled {
+  opacity: 0.45;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.body strong {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--pv-color-expired-container);
+  color: var(--pv-color-on-expired-container);
+}
+
+.body .ready {
+  background: var(--pv-color-in-stock-container);
+  color: var(--pv-color-on-in-stock-container);
+}
+
+.body .listed {
+  background: var(--pv-color-due-soon-container);
+  color: var(--pv-color-on-due-soon-container);
+}
+
+.actions {
+  flex-wrap: wrap;
+}
+
+.actions button {
+  white-space: normal;
+  height: auto;
+  min-height: 36px;
+}
+
+h2 {
+  margin: 8px 0 0;
+}
+
+.card > h2 {
+  padding: var(--pv-space-4);
+  margin: 0;
+}
+
+.row {
+  gap: var(--pv-space-3);
+  padding: 10px 16px;
+  border-top: 1px solid var(--pv-color-outline-variant);
+}
+
+.row .art {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 8px;
+}
+
+.description {
+  white-space: pre-line;
+}
+
+.android .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+}
+
+.android .card {
+  border: none;
+  border-radius: 16px;
+}
+
+.android .art {
+  height: 104px;
+
+  --pv-icon-medium: 40px;
+}
+
+.android .copy {
+  padding: 12px;
+  gap: 4px;
+}
+
+.android b {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.android .detail {
+  display: block;
+  font-size: 16px;
+}
+
+.android .detail .card {
+  background: none;
+}
+
+.android section > .art {
+  margin: 0 16px;
+  height: 168px;
+  border-radius: 28px;
+
+  --pv-icon-medium: 56px;
+}
+
+.android .row .art {
+  height: 40px;
+  width: 40px;
+}
+
+.android .servings {
+  justify-content: space-between;
+  font-weight: 400;
+}
+
+.android .servings div {
+  border: 1px solid var(--pv-color-outline);
+  border-radius: 20px;
+}
+
+.android .servings button {
+  border: 0;
+  width: 40px;
+  height: 40px;
+}
+
+.android .actions button {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 12px;
+}
+
+nav {
+  display: flex;
+  border-bottom: 1px solid var(--pv-color-outline-variant);
+}
+
+nav a {
+  flex: 1;
+  text-align: center;
+  line-height: 48px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+nav [aria-current] {
+  color: var(--pv-color-primary);
+  border-bottom: 3px solid currentcolor;
+}

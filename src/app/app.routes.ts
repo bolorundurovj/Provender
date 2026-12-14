@@ -1,3 +1,4 @@
+import { recipeTitle } from './features/recipes/recipe-title';
 import { isDevMode } from '@angular/core';
 import { type ActivatedRouteSnapshot, type Route, type Routes } from '@angular/router';
 import { requireConnection } from './core/connection/require-connection.guard';
@@ -39,7 +40,18 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/shopping/shopping-list.page').then((m) => m.ShoppingListPage),
   },
-  placeholder('recipes', 'Recipes'),
+  {
+    path: 'recipes',
+    title: 'Recipes',
+    canActivate: [requireConnection],
+    loadComponent: () => import('./features/recipes/recipes.page').then((m) => m.RecipesPage),
+  },
+  {
+    path: 'recipes/:recipeId',
+    title: recipeTitle,
+    canActivate: [requireConnection],
+    loadComponent: () => import('./features/recipes/recipes.page').then((m) => m.RecipesPage),
+  },
   placeholder('meal-plan', 'Meal plan'),
   {
     path: 'locations',
