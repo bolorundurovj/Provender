@@ -49,6 +49,7 @@
 }
 
 .brand__text {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   line-height: 1.2;
@@ -60,7 +61,10 @@
   letter-spacing: -0.02em;
 }
 
-.brand__host {
+.brand__home {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--pv-color-on-surface-variant);
   font-size: var(--pv-type-label-size);
 }

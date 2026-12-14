@@ -1,3 +1,4 @@
+import { HomeName } from '../../core/connection/home-name';
 import { ChangeDetectionStrategy, Component, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
@@ -17,6 +18,7 @@ import { SettingsStore } from './settings.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsPage {
+  protected readonly home = inject(HomeName);
   protected readonly store = inject(SettingsStore);
   protected readonly theme = inject(ThemeService);
   protected readonly version = inject(APP_VERSION);

@@ -22,6 +22,29 @@ test.describe('web dashboard', () => {
     await expect(page.getByText('No entries yet.')).toBeHidden();
   });
 
+  test('web favicon and home name persist across reloads', async ({ page }) => {
+    const icon = page.locator('link[rel=icon][type="image/svg+xml"]');
+    await expect(icon).toHaveAttribute('href', 'favicon.svg');
+    const response = await page.request.get('/favicon.svg');
+    expect(response.headers()['content-type']).toContain('image/svg+xml');
+    const home = page.locator('.brand__home');
+    await expect(home).toHaveText('A Grocy client');
+    await page.goto('/settings');
+    const input = page.getByRole('textbox', { name: 'Home name' });
+    await input.fill('The Hughes house');
+    await expect(home).toHaveText('The Hughes house');
+    await page.reload();
+    await expect(input).toHaveValue('The Hughes house');
+    await expect(home).toHaveText('The Hughes house');
+    await input.fill('A long home name that will not fit on a single line in the menu');
+    await expect(page.locator('.brand__name')).toHaveText('Provender');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await input.clear();
+    await expect(home).toHaveText('A Grocy client');
+  });
+
   test('shows status card counts from /stock/volatile', async ({ page }) => {
     for (const name of CARDS) {
       await expect(page.getByRole('button', { name })).toBeVisible();

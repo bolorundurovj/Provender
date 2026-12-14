@@ -1,3 +1,4 @@
+import { HomeName } from '../../core/connection/home-name';
 import { NavigationBadges } from './navigation-badges';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject } from '@angular/core';
@@ -42,6 +43,7 @@ const MENU_ROUTES: Readonly<Record<Exclude<UserMenuChoice, 'sign-out'>, string>>
   host: { '(document:keydown)': 'onShortcut($event)' },
 })
 export class WebShellComponent {
+  protected readonly home = inject(HomeName);
   protected readonly shell = inject(ShellStore);
   protected readonly title = inject(PageTitle).title;
   protected readonly pageActions = inject(PageActions).template;

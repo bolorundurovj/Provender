@@ -195,3 +195,29 @@ output {
     border: 0;
   }
 }
+
+.home-name {
+  border-top: 1px solid var(--pv-color-outline-variant);
+
+  input {
+    flex: 0 1 300px;
+
+    @media (width < 560px) {
+      flex-basis: 100%;
+    }
+
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 0 var(--pv-space-3);
+    background: var(--pv-color-surface-container-low);
+    color: inherit;
+    border: 1px solid var(--pv-color-outline-variant);
+    border-radius: var(--pv-radius-small);
+    font: inherit;
+  }
+
+  .copy {
+    min-width: 180px;
+  }
+}

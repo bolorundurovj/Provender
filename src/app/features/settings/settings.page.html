@@ -36,6 +36,21 @@
         }
       </span></a
     >
+    @if (!android) {
+      <label class="row home-name">
+        <span class="copy">Home name<small>Shown under the logo in this browser</small></span>
+        <input
+          #name
+          type="text"
+          aria-label="Home name"
+          maxlength="64"
+          [value]="home.value()"
+          [placeholder]="home.fallback"
+          (input)="home.set(name.value)"
+          (blur)="home.set(name.value.trim())"
+        />
+      </label>
+    }
   </section>
   <section>
     <header><h2>Appearance</h2></header>

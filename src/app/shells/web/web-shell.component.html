@@ -4,10 +4,8 @@
     <div class="brand">
       <pv-logo class="brand__logo" />
       <span class="brand__text">
-        <b class="brand__name">provender</b>
-        @if (shell.host(); as host) {
-          <span class="brand__host">{{ host }}</span>
-        }
+        <b class="brand__name">Provender</b>
+        <span class="brand__home" [title]="home.label()">{{ home.label() }}</span>
       </span>
     </div>
     <div class="search">

@@ -153,6 +153,8 @@ describe('WebShellComponent', () => {
   it('shows the account, the Grocy host and the Ctrl K search placeholder', () => {
     expect(element.querySelector('.account')?.textContent).toContain('admin');
     expect(element.querySelector('.account__avatar')?.textContent).toBe('AD');
+    expect(element.querySelector('.brand__name')?.textContent).toBe('Provender');
+    expect(element.querySelector('.brand__home')?.textContent).toBe('A Grocy client');
     expect(element.querySelector('.status')?.textContent).toContain('Grocy at grocy.home.lan');
     expect(element.querySelector('.search__button')?.getAttribute('aria-keyshortcuts')).toBe(
       'Control+K Meta+K',
