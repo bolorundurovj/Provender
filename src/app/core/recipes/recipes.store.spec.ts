@@ -52,6 +52,27 @@ const catalog = [f0, f1].map(recordedOutcome);
 const detail = [f0, f1, f2, f3].map(recordedOutcome);
 const plan = [f0, f1, f14, f15].map(recordedOutcome);
 describe('Cooking', () => {
+  it('does not replace an active load or submit a second change during it', async () => {
+    const { store, http } = setup();
+    http.respond(...detail);
+    await Promise.all([store.load(1), store.load(null, true), store.missing(1)]);
+    expect(store.recipe()?.id).toBe(1);
+    expect(http.requests).toHaveLength(4);
+  });
+  it('reports rejected meal and shopping changes and reloads the plan', async () => {
+    const { store, http, messages } = setup();
+    const failure = { kind: 'network' } as const;
+    http.respond(...catalog, failure, recordedOutcome(f15), failure, ...plan, failure, ...plan);
+    await store.load(null, true);
+    expect(store.error()).toBe(true);
+    expect(await store.changeMeal(1)).toBe(false);
+    expect(store.week()).toHaveLength(1);
+    await store.missing(1);
+    expect(messages.map((m) => m.message)).toEqual([
+      expect.stringContaining('Could not confirm the meal'),
+      expect.stringContaining('Could not confirm the shopping'),
+    ]);
+  });
   it('uses Grocy amounts and ignores shadow recipes and invalid quantities', async () => {
     const { store, http } = setup();
     http.respond(...detail, ...[f4, f5, f6, f4, f7, f8].map(recordedOutcome));
