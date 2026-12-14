@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "https://world.openproductsfacts.org/api/v2/product/4015400557944.json?fields=code,product_name,product_name_en,generic_name,generic_name_en,brands,image_front_url,image_url"
+  },
+  "response": {
+    "status": 404,
+    "body": {
+      "code": "4015400557944",
+      "status": 0,
+      "status_verbose": "product not found"
+    }
+  }
+}

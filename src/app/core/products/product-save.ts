@@ -76,6 +76,7 @@ export interface SavePlan {
   readonly uploadedPicture?: string | null;
   readonly editId: number | null;
   readonly moves?: readonly BarcodeMove[];
+  readonly barcodeNotes?: Readonly<Record<string, string>>;
   // Barcodes Grocy already has for this product; only the others are added.
   readonly knownBarcodes: readonly string[];
   readonly purchaseLabel: string | null;
@@ -195,13 +196,18 @@ export class ProductSave {
   }
 
   private addStep(barcode: string): WorkflowStep<SaveContext> {
+    const note = this.plan.barcodeNotes?.[barcode];
     return {
       name: `Add barcode ${barcode}`,
       detail: 'POST /api/objects/product_barcodes',
       run: async (context) => {
         if (context.productId === null) return missingId();
         const result = await this.api.request(
-          createObject(productBarcodes, { productId: context.productId, barcode }),
+          createObject(productBarcodes, {
+            productId: context.productId,
+            barcode,
+            ...(note ? { note } : {}),
+          }),
         );
         return result.ok ? { ok: true, value: {} } : result;
       },

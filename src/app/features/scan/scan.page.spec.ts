@@ -1,4 +1,6 @@
 import config from '../../../../test/fixtures/grocy/4.7.1/system-config.json';
+import grocyNone from '../../../../test/fixtures/grocy/4.7.1/external-lookup-not-found.json';
+import opfFound from '../../../../test/fixtures/lookup/opf-found.json';
 import { IMPORT_PICTURE } from '../../platform/product-picture';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -10,12 +12,14 @@ import lookup from '../../../../test/fixtures/grocy/4.7.1/external-lookup-unknow
 import shops from '../../../../test/fixtures/grocy/4.7.1/objects-shopping-locations.json';
 import products from '../../../../test/fixtures/grocy/4.7.1/objects-products.json';
 import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
+import { LookupProvidersStore } from '../../core/lookup/lookup-providers.store';
 import { NOTIFIER } from '../../core/notifications/notifier';
 import { ShoppingListActions } from '../../core/shopping/shopping-list-actions';
 import { StockStore } from '../../core/stock/stock.store';
 import { HTTP_PORT } from '../../platform/http/provide-http';
 import { UI_PLATFORM, type UiPlatform } from '../../platform/platform';
 import { WEB_CAMERA } from '../../platform/scanner/web-camera';
+import { PREFERENCE_STORE } from '../../platform/storage/preference-store';
 import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
 import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
 import { ScanSession } from './scan-session';
@@ -27,6 +31,7 @@ function setup(platform: UiPlatform = 'web') {
     linkBarcode = vi.fn().mockResolvedValue({ productId: 1 });
   const inventory = vi.fn().mockResolvedValue(true);
   const stop = vi.fn();
+  const prefs = new Map<string, string>();
   const camera = vi
     .fn<
       (video: HTMLVideoElement, receive: (code: string) => void, failed: () => void) => () => void
@@ -36,6 +41,18 @@ function setup(platform: UiPlatform = 'web') {
     providers: [
       provideRouter([]),
       { provide: UI_PLATFORM, useValue: platform },
+      {
+        provide: PREFERENCE_STORE,
+        useValue: {
+          get: (k: string) => prefs.get(k) ?? null,
+          set: (k: string, v: string) => {
+            prefs.set(k, v);
+          },
+          remove: (k: string) => {
+            prefs.delete(k);
+          },
+        },
+      },
       {
         provide: IMPORT_PICTURE,
         useValue: vi
@@ -61,17 +78,30 @@ function setup(platform: UiPlatform = 'web') {
   const fixture = TestBed.createComponent(ScanPage);
   fixture.detectChanges();
   const s = fixture.debugElement.injector.get(ScanSession);
+  const lookupStore = TestBed.inject(LookupProvidersStore);
   const root = fixture.nativeElement as HTMLElement;
   const click = (selector: string) => {
     const button = root.querySelector<HTMLButtonElement>(selector);
     if (!button) throw new Error(selector);
     button.click();
   };
-  return { http, fixture, root, s, click, create, linkBarcode, camera, stop, inventory };
+  return {
+    http,
+    fixture,
+    root,
+    s,
+    lookupStore,
+    click,
+    create,
+    linkBarcode,
+    camera,
+    stop,
+    inventory,
+  };
 }
 
 describe('Scan page', () => {
-  it('offers the recorded lookup and passes the barcode to either product form', async () => {
+  it('offers the recorded lookup and passes the barcode and source note to either product form', async () => {
     const { http, fixture, root, click, create, linkBarcode } = setup();
     http.respond(...[unknown, lookup, config, products].map(recordedOutcome));
     const field = root.querySelector('input');
@@ -89,6 +119,7 @@ describe('Scan page', () => {
       expect.anything(),
       expect.objectContaining({ name: 'Total 5%', barcodes: ['5201054017135'] }),
       expect.objectContaining({ filename: 'test.jpg' }),
+      { '5201054017135': 'Matched via Grocy (Open Food Facts)' },
     );
     click('.actions button:nth-child(2)');
     await fixture.whenStable();
@@ -97,8 +128,60 @@ describe('Scan page', () => {
     if (!select) throw new Error('Missing product list');
     select.value = '1';
     select.dispatchEvent(new Event('change'));
-    expect(linkBarcode).toHaveBeenCalledWith(1, '5201054017135', select);
+    expect(linkBarcode).toHaveBeenCalledWith(
+      1,
+      '5201054017135',
+      select,
+      'Matched via Grocy (Open Food Facts)',
+    );
   });
+
+  it('falls back to Provender providers when Grocy misses and stores the provider note', async () => {
+    const { http, fixture, root, click, create } = setup();
+    http.respond(...[unknown, grocyNone, config, opfFound].map(recordedOutcome));
+    const field = root.querySelector('input');
+    if (!field) throw new Error('Missing barcode field');
+    field.value = '61534049';
+    root.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Found by Open Products Facts');
+    expect(root.textContent).toContain('nirvana premium water');
+    click('.actions button');
+    expect(create).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ name: 'nirvana premium water', barcodes: ['61534049'] }),
+      null,
+      { '61534049': 'Matched via Open Products Facts' },
+    );
+  });
+
+  it('switches lookup mode between Provender and Grocy', async () => {
+    const { http, fixture, root, lookupStore } = setup();
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.dest button')];
+    expect(lookupStore.lookupMode()).toBe('provender');
+    buttons[1]?.click();
+    fixture.detectChanges();
+    expect(lookupStore.lookupMode()).toBe('grocy');
+    expect(root.textContent).toContain('Grocy server lookup plugin only');
+
+    http.respond(...[unknown, grocyNone, config].map(recordedOutcome));
+    const field = root.querySelector('input');
+    if (!field) throw new Error('Missing barcode field');
+    field.value = '61534049';
+    root.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.textContent).not.toContain('nirvana premium water');
+
+    // Switching back to Provender re-checks the currently displayed unknown barcode.
+    http.respond(...[grocyNone, config, opfFound].map(recordedOutcome));
+    buttons[0]?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Found by Open Products Facts');
+  });
+
   it.each(['info', 'inventory', 'purchase', 'list'] as const)(
     'supports %s and releases the camera',
     async (mode) => {

@@ -39,8 +39,9 @@ import {
 export interface ProductFormDialogData {
   readonly picture?: ProductPicture;
   readonly data: ProductFormData;
-  // Barcodes that came from a scan, labelled "From the scan".
+  // Barcodes that came from a scan, labelled "From the scan" or with the lookup source.
   readonly scanned: readonly string[];
+  readonly barcodeNotes?: Readonly<Record<string, string>>;
   readonly keepDraft: boolean;
 }
 
@@ -222,6 +223,8 @@ export class ProductFormComponent {
   protected barcodeNote(code: string): string {
     const moved = this.moves().find((move) => move.barcode === code);
     if (moved) return `Moved from ${moved.productName}`;
+    const lookupNote = this.dialog.barcodeNotes?.[code];
+    if (lookupNote) return lookupNote;
     return this.creating && this.dialog.scanned.includes(code) ? 'From the scan' : '';
   }
 
@@ -319,6 +322,7 @@ export class ProductFormComponent {
       this.purchaseLabel(),
       this.previous,
       this.moves(),
+      this.dialog.barcodeNotes,
     );
     this.saving.set(true);
     const result = await this.overlays.open<SaveResult, SavingDialogData>(SavingDialogComponent, {

@@ -13,17 +13,18 @@ import { BookingNotices } from '../../core/transactions/booking-notices';
 import { TransactionCoordinator } from '../../core/transactions/transaction-coordinator';
 
 export const modes = [
-  ['purchase', 'Purchase', 'Each scan opens a quick purchase with the product’s defaults.'],
-  ['consume', 'Consume', 'Each scan opens a quick consume.'],
+  ['purchase', 'Purchase', 'Each scan opens a quick purchase with the product’s defaults.', 'plus'],
+  ['consume', 'Consume', 'Each scan opens a quick consume.', 'consume'],
   [
     'spoiled',
     'Consume (spoiled)',
     'Scanned products are removed from stock and recorded as spoiled.',
+    'warn',
   ],
-  ['open', 'Open', 'Each scan marks one unit as opened.'],
-  ['inventory', 'Inventory', 'Each scan asks for the actual stock amount.'],
-  ['list', 'Add to shopping list', 'Scanned products are added to the shopping list.'],
-  ['info', 'Product info', 'Shows stock and due dates without booking anything.'],
+  ['open', 'Open', 'Each scan marks one unit as opened.', 'open'],
+  ['inventory', 'Inventory', 'Each scan asks for the actual stock amount.', 'inventory'],
+  ['list', 'Add to shopping list', 'Scanned products are added to the shopping list.', 'cart'],
+  ['info', 'Product info', 'Shows stock and due dates without booking anything.', 'info'],
 ] as const;
 export type Mode = (typeof modes)[number][0];
 export interface ScanResult {

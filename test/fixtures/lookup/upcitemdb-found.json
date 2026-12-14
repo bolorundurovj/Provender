@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "https://api.upcitemdb.com/prod/trial/lookup?upc=3017624010701"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "code": "OK",
+      "total": 1,
+      "offset": 0,
+      "items": [
+        {
+          "ean": "3017624010701",
+          "title": "Ferrero Nutella Original Chocolate Hazelnut Spread Large Jar Family Pack Of 1kg",
+          "description": "",
+          "brand": "Nutella",
+          "images": []
+        }
+      ]
+    }
+  }
+}

@@ -22,7 +22,7 @@ const ENTRIES = [
   ['Tasks', '/tasks'],
   ['Batteries', '/batteries'],
   ['Scan', '/scan'],
-  ['Barcode Buddy', '/barcode-buddy'],
+  ['Barcode lookup', '/barcode-lookup'],
   ['Users', '/users'],
   ['Master data', '/master-data'],
   ['Settings', '/settings'],

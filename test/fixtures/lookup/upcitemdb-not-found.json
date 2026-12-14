@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "https://api.upcitemdb.com/prod/trial/lookup?upc=2999999999991"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "code": "OK",
+      "total": 0,
+      "offset": 0,
+      "items": []
+    }
+  }
+}

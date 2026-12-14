@@ -12,6 +12,10 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CLOCK } from '../../core/clock/clock';
+import {
+  type BarcodeLookupMode,
+  LookupProvidersStore,
+} from '../../core/lookup/lookup-providers.store';
 import { formatAmount, formatDueDate, formatMoney } from '../../core/stock/format';
 import { StockStore } from '../../core/stock/stock.store';
 import { NEVER_DUE_DATE } from '../../api/grocy/stock.models';
@@ -36,6 +40,7 @@ export class ScanPage implements AfterViewInit {
   protected readonly session = inject(ScanSession);
   protected readonly catalog = inject(ScanCatalog);
   protected readonly stock = inject(StockStore);
+  protected readonly lookupProviders = inject(LookupProvidersStore);
   private readonly clock = inject(CLOCK);
   private readonly forms = inject(ProductFormDialogs);
   private readonly dialogs = inject(TransactionDialogs);
@@ -49,6 +54,14 @@ export class ScanPage implements AfterViewInit {
   protected readonly linking = signal(false);
   protected readonly modes = modes;
   protected readonly hint = computed(() => modes.find((m) => m[0] === this.session.mode())?.[2]);
+  protected readonly lookupSummary = computed(() => {
+    if (this.lookupProviders.lookupMode() === 'grocy') {
+      return 'Grocy server lookup plugin only';
+    }
+    const count = this.lookupProviders.enabledProviders().length;
+    if (count === 0) return 'Grocy only (no fallback providers enabled)';
+    return `Grocy first, then ${String(count)} fallback ${count === 1 ? 'provider' : 'providers'}`;
+  });
   protected readonly cameraMessage = computed(() => {
     if (!this.unavailable()) return this.hint();
     if (typeof window !== 'undefined' && !window.isSecureContext) {
@@ -88,6 +101,12 @@ export class ScanPage implements AfterViewInit {
   protected due(value: string): string {
     return value === NEVER_DUE_DATE ? 'Never overdue' : formatDueDate(value, this.clock());
   }
+  protected setLookupMode(mode: BarcodeLookupMode): void {
+    if (this.lookupProviders.lookupMode() === mode) return;
+    this.lookupProviders.setLookupMode(mode);
+    const unknown = this.session.unknown();
+    if (unknown) void this.catalog.lookup(unknown);
+  }
   protected toggle(): void {
     if (this.active()) {
       this.stop?.();
@@ -116,6 +135,7 @@ export class ScanPage implements AfterViewInit {
     if (unknown) void this.catalog.lookup(unknown);
   }
   protected cancel(): void {
+    this.catalog.clear();
     this.session.reset();
     this.focus();
   }
@@ -140,8 +160,9 @@ export class ScanPage implements AfterViewInit {
     if (!(trigger instanceof HTMLElement)) return;
     const code = this.session.unknown();
     const match = this.catalog.match();
+    const matchNote = match?.barcode === code ? this.catalog.matchNote() : null;
     const saved = productId
-      ? await this.forms.linkBarcode(productId, code, trigger)
+      ? await this.forms.linkBarcode(productId, code, trigger, matchNote)
       : await this.forms.create(
           trigger,
           {
@@ -156,6 +177,7 @@ export class ScanPage implements AfterViewInit {
               : {}),
           },
           this.catalog.picture(),
+          matchNote ? { [code]: matchNote } : {},
         );
     if (saved) this.complete();
   }

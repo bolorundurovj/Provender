@@ -25,7 +25,7 @@ export const PAGES = {
   tasks: item('Tasks', 'task', '/tasks'),
   batteries: item('Batteries', 'battery', '/batteries'),
   scan: item('Scan', 'scan', '/scan'),
-  barcodeBuddy: item('Barcode Buddy', 'barcode', '/barcode-buddy'),
+  barcodeLookup: item('Barcode lookup', 'barcode', '/barcode-lookup'),
   users: item('Users', 'users', '/users'),
   masterData: item('Master data', 'db', '/master-data'),
   settings: item('Settings', 'settings', '/settings'),
@@ -45,7 +45,7 @@ export const WEB_NAVIGATION: readonly NavGroup[] = [
     ],
   },
   { heading: 'Household', items: [PAGES.chores, PAGES.tasks, PAGES.batteries] },
-  { heading: 'Scanning', items: [PAGES.scan, PAGES.barcodeBuddy] },
+  { heading: 'Scanning', items: [PAGES.scan, PAGES.barcodeLookup] },
   { heading: 'Administration', items: [PAGES.users, PAGES.masterData, PAGES.settings] },
 ];
 
@@ -82,14 +82,17 @@ export const ANDROID_MORE: readonly MoreSection[] = [
       more(PAGES.journal, 'Every purchase, consumption and correction'),
     ],
   },
-  { heading: 'Barcode scanning', items: [more(PAGES.barcodeBuddy)] },
+  {
+    heading: 'Barcode scanning',
+    items: [more(PAGES.barcodeLookup, 'Fallback providers and lookup priority')],
+  },
   {
     heading: 'Administration',
     items: [
       more(item('My account', 'users', '/account'), 'Profile, password, API keys'),
       more(PAGES.users),
       more(PAGES.masterData, 'Products, locations, quantity units and more'),
-      more(PAGES.settings, 'Server, Barcode Buddy, appearance, scanner'),
+      more(PAGES.settings, 'Server, appearance, stock'),
     ],
   },
 ];

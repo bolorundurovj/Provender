@@ -1,0 +1,173 @@
+<div class="lookup-settings" [class.android]="android">
+  <section aria-labelledby="lookup-default-heading">
+    <header>
+      <h2 id="lookup-default-heading">Default lookup</h2>
+      <a pvButton="text" routerLink="/scan">Open scanner</a>
+    </header>
+    <div class="row server-plugin">
+      <span class="copy">
+        Grocy server plugin
+        @if (loadingConfig()) {
+          <small>Checking Grocy configuration…</small>
+        } @else if (grocyPlugin(); as plugin) {
+          <small class="active-plugin">
+            <pv-icon name="check" size="small" />{{ plugin }} · always checked first
+          </small>
+        } @else {
+          <small>No lookup plugin configured in Grocy</small>
+        }
+      </span>
+    </div>
+    <div class="mode-group">
+      <p class="group-label">Scanner lookup source</p>
+      <div role="radiogroup" aria-label="Scanner lookup source" class="radio-list">
+        @for (option of lookupModes; track option.id) {
+          <label class="radio-option">
+            <input
+              type="radio"
+              name="lookupMode"
+              [checked]="option.id === store.lookupMode()"
+              (change)="store.setLookupMode(option.id)"
+            />
+            <span class="option-copy">
+              {{ option.label }}
+              <small>{{ option.detail }}</small>
+            </span>
+          </label>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="fallback-providers-heading">
+    <header>
+      <div>
+        <h2 id="fallback-providers-heading">Fallback providers</h2>
+        <small>
+          Queried in priority order when Grocy finds no match. Drag or use the arrow buttons to
+          reorder.
+        </small>
+      </div>
+      <button type="button" pvButton="text" (click)="store.resetDefaults()">Reset defaults</button>
+    </header>
+    <div
+      class="provider-list"
+      cdkDropList
+      (cdkDropListDropped)="dropped($event)"
+      [cdkDropListData]="store.providers()"
+    >
+      @for (provider of store.providers(); track provider.id; let i = $index; let last = $last) {
+        <div
+          class="provider-row"
+          [class.provider-row--muted]="!provider.enabled || !provider.available"
+          cdkDrag
+        >
+          <button
+            type="button"
+            class="drag-handle"
+            cdkDragHandle
+            [attr.aria-label]="'Drag ' + provider.name + ' to reorder'"
+          >
+            <pv-icon name="sort" size="small" />
+          </button>
+          <span class="rank" aria-hidden="true">{{ i + 1 }}</span>
+          <label class="provider-toggle">
+            <input
+              type="checkbox"
+              [checked]="provider.enabled"
+              [attr.aria-label]="'Enable ' + provider.name"
+              (change)="toggle(provider.id, $event)"
+            />
+            <span class="copy">
+              <span class="provider-title">
+                {{ provider.name }}
+                @if (!provider.available) {
+                  <span class="badge badge--warn">Android only</span>
+                }
+              </span>
+              <small>{{ provider.description }} · {{ provider.host }}</small>
+              @if (provider.note) {
+                <small class="provider-note">{{ provider.note }}</small>
+              }
+            </span>
+          </label>
+          <div class="order-actions">
+            <button
+              type="button"
+              pvButton="text"
+              class="order-btn"
+              [disabled]="i === 0"
+              [attr.aria-label]="'Move ' + provider.name + ' up'"
+              (click)="move(i, i - 1)"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              pvButton="text"
+              class="order-btn"
+              [disabled]="last"
+              [attr.aria-label]="'Move ' + provider.name + ' down'"
+              (click)="move(i, i + 1)"
+            >
+              ↓
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="test-lookup-heading">
+    <header>
+      <div>
+        <h2 id="test-lookup-heading">Test a barcode</h2>
+        <small>Check which provider resolves a barcode using your current order and mode.</small>
+      </div>
+    </header>
+    <form class="test-form" (submit)="$event.preventDefault(); runTest(codeInput.value)">
+      <label class="visually-hidden" for="test-barcode">Barcode to test</label>
+      <input
+        #codeInput
+        id="test-barcode"
+        type="text"
+        placeholder="Enter an EAN or UPC barcode"
+        autocomplete="off"
+        [readOnly]="testing()"
+      />
+      <button type="submit" pvButton [disabled]="testing()">
+        {{ testing() ? 'Checking…' : 'Look up' }}
+      </button>
+    </form>
+    @if (testing()) {
+      <p class="test-status" role="status">{{ testStatus() }}</p>
+    } @else if (testOutcome(); as outcome) {
+      <div class="test-result" role="status">
+        @if (outcome.match; as match) {
+          <div class="match-summary">
+            <b>{{ match.name }}</b>
+            <small>{{ outcome.note }} · saved to Grocy barcode note on create or link</small>
+          </div>
+        } @else {
+          <div class="match-summary">
+            <b>No match for {{ testedCode() }}</b>
+            <small>None of the checked providers returned a product name.</small>
+          </div>
+        }
+        <ul class="attempts">
+          @for (attempt of outcome.attempts; track attempt.id) {
+            <li class="attempt">
+              <span>{{ attempt.name }}</span>
+              <span class="attempt__status" [attr.data-status]="attempt.status">
+                {{ attemptLabel(attempt.status) }}
+                @if (attempt.detail) {
+                  · {{ attempt.detail }}
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </section>
+</div>

@@ -195,6 +195,7 @@ export class ProductForms {
     purchaseLabel: string,
     previous: ProductSave | null = null,
     moves: readonly BarcodeMove[] = [],
+    barcodeNotes: Readonly<Record<string, string>> = {},
   ): ProductSave {
     const editId = previous?.productId ?? data.editId;
     return new ProductSave(
@@ -206,6 +207,7 @@ export class ProductForms {
         uploadedPicture: previous?.uploadedPicture ?? null,
         knownBarcodes: previous ? previous.knownBarcodes : data.existingBarcodes,
         moves,
+        barcodeNotes,
         purchaseLabel: data.editId === null ? purchaseLabel : null,
       },
       localIsoDate(this.now()),

@@ -124,7 +124,11 @@
           Barcode {{ code }}
           <h2>Not linked to a product in Grocy</h2>
         </div>
-        @if (catalog.match(); as match) {
+        @if (catalog.loading()) {
+          <div class="lookup-progress" role="status">
+            {{ catalog.status() || 'Checking lookup providers…' }}
+          </div>
+        } @else if (catalog.match(); as match) {
           @if (match.barcode === code) {
             <div class="lookup line">
               @if (catalog.picture(); as picture) {
@@ -136,12 +140,17 @@
                 />
               }
               <div>
-                <small
-                  >Found by the Grocy barcode lookup plugin
-                  @if (catalog.source(); as source) {
-                    ({{ source }})
-                  }</small
-                ><b>{{ match.name }}</b>
+                @if (catalog.origin() === 'grocy') {
+                  <small
+                    >Found by the Grocy barcode lookup plugin
+                    @if (catalog.source(); as source) {
+                      ({{ source }})
+                    }
+                  </small>
+                } @else {
+                  <small>Found by {{ catalog.source() }}</small>
+                }
+                <b>{{ match.name }}</b>
               </div>
             </div>
           }
@@ -171,26 +180,54 @@
   </div>
   <div class="stack">
     <section class="options">
-      <b>Send scans to</b>
-      <div class="dest" role="radiogroup" aria-label="Send scans to">
-        <button type="button" role="radio" aria-checked="true">Grocy</button
-        ><button type="button" role="radio" aria-checked="false" disabled>Barcode Buddy</button>
+      <div class="option-head">
+        <b>Barcode lookup</b>
+        <a class="configure-link" routerLink="/barcode-lookup">Configure</a>
       </div>
+      <div class="dest" role="radiogroup" aria-label="Barcode lookup">
+        <button
+          type="button"
+          role="radio"
+          [class.active]="lookupProviders.lookupMode() === 'provender'"
+          [attr.aria-checked]="lookupProviders.lookupMode() === 'provender'"
+          (click)="setLookupMode('provender')"
+        >
+          Provender</button
+        ><button
+          type="button"
+          role="radio"
+          [class.active]="lookupProviders.lookupMode() === 'grocy'"
+          [attr.aria-checked]="lookupProviders.lookupMode() === 'grocy'"
+          (click)="setLookupMode('grocy')"
+        >
+          Grocy
+        </button>
+      </div>
+      <small class="lookup-hint">{{ lookupSummary() }}</small>
       <b>Mode</b>
       <div class="modes" role="radiogroup" aria-label="Scan mode">
         @for (m of modes; track m[0]) {
-          <label [class.selected]="session.mode() === m[0]"
-            ><input
+          <label
+            class="mode-card"
+            [class.selected]="session.mode() === m[0]"
+            [class.mode-card--danger]="m[0] === 'spoiled'"
+          >
+            <input
+              class="mode-card__input"
               type="radio"
               name="mode"
               [disabled]="session.saving()"
               [checked]="session.mode() === m[0]"
               (change)="session.reset(m[0]); focus()"
-            />{{ m[1] }}</label
-          >
+            />
+            <span class="mode-card__icon" aria-hidden="true">
+              <pv-icon [name]="m[3]" size="small" />
+            </span>
+            <span class="mode-card__label">{{ m[1] }}</span>
+          </label>
         }
       </div>
-      <label class="line"
+      <label class="line continuous"
         ><input
           type="checkbox"
           [checked]="session.continuous()"

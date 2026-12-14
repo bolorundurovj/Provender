@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "https://world.openfoodfacts.org/api/v2/product/3017624010701.json?fields=code,product_name,product_name_en,generic_name,generic_name_en,brands,image_front_url,image_url"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "code": "3017624010701",
+      "product": {
+        "brands": "Ferrero",
+        "code": "3017624010701",
+        "generic_name": "",
+        "generic_name_en": "",
+        "image_front_url": "https://images.openfoodfacts.org/images/products/301/762/401/0701/front_en.100.400.jpg",
+        "image_url": "https://images.openfoodfacts.org/images/products/301/762/401/0701/front_en.100.400.jpg",
+        "product_name": "Nutella",
+        "product_name_en": "Nutella"
+      },
+      "status": 1,
+      "status_verbose": "product found"
+    }
+  }
+}

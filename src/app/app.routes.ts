@@ -1,17 +1,9 @@
 import { requireAdmin } from './core/account/account-session';
 import { recipeTitle } from './features/recipes/recipe-title';
 import { isDevMode } from '@angular/core';
-import { type ActivatedRouteSnapshot, type Route, type Routes } from '@angular/router';
+import { type ActivatedRouteSnapshot, type Routes } from '@angular/router';
 import { requireConnection } from './core/connection/require-connection.guard';
 import { productTitle } from './features/product/product-title';
-
-const placeholder = (path: string, title: string): Route => ({
-  path,
-  title,
-  canActivate: [requireConnection],
-  loadComponent: () =>
-    import('./features/placeholder/placeholder.page').then((m) => m.PlaceholderPage),
-});
 
 export const routes: Routes = [
   {
@@ -95,7 +87,14 @@ export const routes: Routes = [
     canActivate: [requireConnection],
     loadComponent: () => import('./features/scan/scan.page').then((m) => m.ScanPage),
   },
-  placeholder('barcode-buddy', 'Barcode Buddy'),
+  {
+    path: 'barcode-lookup',
+    title: 'Barcode lookup',
+    canActivate: [requireConnection],
+    loadComponent: () =>
+      import('./features/barcode-lookup/barcode-lookup.page').then((m) => m.BarcodeLookupPage),
+  },
+  { path: 'barcode-buddy', redirectTo: 'barcode-lookup', pathMatch: 'full' },
   {
     path: 'users',
     title: 'Users',

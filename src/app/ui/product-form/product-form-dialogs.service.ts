@@ -28,9 +28,17 @@ export class ProductFormDialogs {
     trigger: HTMLElement | null = null,
     seed: Partial<ProductFormValues> | null = null,
     picture: ProductPicture | null = null,
+    barcodeNotes: Readonly<Record<string, string>> = {},
   ): Promise<SavedProduct | null> {
     const draft = this.android || seed !== null ? null : this.drafts.read();
-    return this.open(null, draft ?? seed ?? {}, seed?.barcodes ?? [], trigger, picture);
+    return this.open(
+      null,
+      draft ?? seed ?? {},
+      seed?.barcodes ?? [],
+      trigger,
+      picture,
+      barcodeNotes,
+    );
   }
 
   edit(productId: number, trigger: HTMLElement | null = null): Promise<SavedProduct | null> {
@@ -38,8 +46,20 @@ export class ProductFormDialogs {
     return this.open(productId, draft ?? {}, [], trigger);
   }
 
-  linkBarcode(productId: number, code: string, trigger: HTMLElement): Promise<SavedProduct | null> {
-    return this.open(productId, this.drafts.read(productId) ?? {}, [code], trigger);
+  linkBarcode(
+    productId: number,
+    code: string,
+    trigger: HTMLElement,
+    note?: string | null,
+  ): Promise<SavedProduct | null> {
+    return this.open(
+      productId,
+      this.drafts.read(productId) ?? {},
+      [code],
+      trigger,
+      null,
+      note ? { [code]: note } : {},
+    );
   }
 
   private async open(
@@ -48,6 +68,7 @@ export class ProductFormDialogs {
     scanned: readonly string[],
     trigger: HTMLElement | null,
     picture: ProductPicture | null = null,
+    barcodeNotes: Readonly<Record<string, string>> = {},
   ): Promise<SavedProduct | null> {
     const data = await this.forms.load(editId, seed);
     if (!('values' in data)) {
@@ -71,7 +92,13 @@ export class ProductFormDialogs {
       {
         kind: this.android ? 'fullscreen' : 'wide-drawer',
         label: editId === null ? 'New product' : 'Edit product',
-        data: { data: form, scanned, keepDraft: !this.android, ...(picture ? { picture } : {}) },
+        data: {
+          data: form,
+          scanned,
+          keepDraft: !this.android,
+          ...(picture ? { picture } : {}),
+          ...(Object.keys(barcodeNotes).length ? { barcodeNotes } : {}),
+        },
         trigger,
       },
     ).closed;

@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "https://world.openpetfoodfacts.org/api/v2/product/3760261440003.json?fields=code,product_name,product_name_en,generic_name,generic_name_en,brands,image_front_url,image_url"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "code": "3760261440003",
+      "product": {
+        "brands": "producteur",
+        "code": "3760261440003",
+        "image_front_url": "https://images.openpetfoodfacts.org/images/products/376/026/144/0003/front_fr.4.400.jpg",
+        "image_url": "https://images.openpetfoodfacts.org/images/products/376/026/144/0003/front_fr.4.400.jpg",
+        "product_name": "La Ferme de Chasse Nuage"
+      },
+      "status": 1,
+      "status_verbose": "product found"
+    }
+  }
+}

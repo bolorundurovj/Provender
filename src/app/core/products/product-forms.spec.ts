@@ -142,6 +142,25 @@ describe('ProductSave', () => {
     expect(save.purchase?.status).toBe('saved');
   });
 
+  it('stores lookup source notes on newly added barcodes', async () => {
+    const { forms, http } = setup();
+    const data = await loaded(forms);
+    const values = withValues(data, {
+      name: 'Detergent',
+      barcodes: ['61534049'],
+      purchaseAmount: null,
+    });
+    const save = forms.save(data, values, 'Purchase 1 Piece', null, [], {
+      '61534049': 'Matched via Open Products Facts',
+    });
+    expect(await save.workflow.run()).toMatchObject({ status: 'done' });
+    expect(body(calls(http, /POST .*product_barcodes$/)[0])).toEqual({
+      product_id: 7,
+      barcode: '61534049',
+      note: 'Matched via Open Products Facts',
+    });
+  });
+
   it('retries only the purchase after it failed, without creating the product again', async () => {
     let failPurchase = true;
     const http = productRoutes().route(/POST .*stock\/products\/7\/add$/, () =>

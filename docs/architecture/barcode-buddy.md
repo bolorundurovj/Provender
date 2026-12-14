@@ -56,3 +56,7 @@ Scans book in Grocy immediately in the current mode (Milk went from 1 to 0 in co
 | C. Contribute list and assign routes upstream | Pull request to Barcode Buddy adding API routes                                                                                                                                                                                                                                          | Medium, plus waiting for a release                                                                | Best long term; timeline outside our control; until released, A or B is still needed                                    |
 
 Recommendation for the owner: A now, with C proposed upstream; B only if the in-app assign flow is essential for the first release. Pending owner decision.
+
+## Decision (2026-12-15, PROVE-84)
+
+Owner decided to replace the planned Barcode Buddy tab (`PROVE-53`, `PROVE-54`) with Provender's built-in **Barcode lookup** fallback chain (`/barcode-lookup`), avoiding both a sidecar proxy and Barcode Buddy Federation (which logs client IP addresses). When Grocy's built-in external lookup returns no match and the scanner lookup mode is set to `Provender` (default), Provender falls back in user-configured priority order through keyless public databases (Open Food Facts, Open Products Facts, Open Beauty Facts, Open Pet Food Facts, and UPCitemdb on Android) and stores the match source in Grocy's `product_barcodes.note`. Users can still switch the scanner to `Grocy` mode to query only Grocy's server-side plugin.

@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "https://world.openproductsfacts.org/api/v2/product/61534049.json?fields=code,product_name,product_name_en,generic_name,generic_name_en,brands,image_front_url,image_url"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "code": "61534049",
+      "product": {
+        "brands": "La Casera",
+        "code": "61534049",
+        "product_name": "nirvana premium water",
+        "product_name_en": "nirvana premium water"
+      },
+      "status": 1,
+      "status_verbose": "product found"
+    }
+  }
+}

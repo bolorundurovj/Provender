@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "https://world.openbeautyfacts.org/api/v2/product/3600550964707.json?fields=code,product_name,product_name_en,generic_name,generic_name_en,brands,image_front_url,image_url"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "code": "3600550964707",
+      "product": {
+        "brands": "NARTA",
+        "code": "3600550964707",
+        "generic_name": "Déodorant homme",
+        "generic_name_en": "",
+        "image_front_url": "https://images.openbeautyfacts.org/images/products/360/055/096/4707/front_en.3.400.jpg",
+        "image_url": "https://images.openbeautyfacts.org/images/products/360/055/096/4707/front_en.3.400.jpg",
+        "product_name": "Déodorant Narta homme",
+        "product_name_en": "DEODORANT HOMME"
+      },
+      "status": 1,
+      "status_verbose": "product found"
+    }
+  }
+}
