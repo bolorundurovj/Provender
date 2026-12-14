@@ -158,6 +158,10 @@
   font-variant-numeric: var(--pv-font-numeric);
 }
 
+.attention .attention__chip {
+  align-self: center;
+}
+
 .attention__action {
   height: calc(var(--pv-space-8) - 2px);
   padding: 0 calc(var(--pv-space-2) + 2px);

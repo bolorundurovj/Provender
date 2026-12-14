@@ -270,3 +270,47 @@ nav [aria-current] {
   color: var(--pv-color-primary);
   border-bottom: 3px solid currentcolor;
 }
+
+.recipe-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.recipe-heading > div {
+  flex: 1;
+  min-width: 110px;
+}
+
+.recipe-heading a {
+  color: var(--pv-color-on-surface-variant);
+  font-size: 12px;
+}
+
+.recipe-heading h1 {
+  font-size: var(--pv-type-page-title-size);
+  margin: 2px 0 0;
+  line-height: 30px;
+  overflow-wrap: anywhere;
+}
+
+.back {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: 8px;
+  background: var(--pv-color-surface-container-low);
+}
+
+.intro {
+  margin: 0;
+  color: var(--pv-color-on-surface-variant);
+}
+
+.row b {
+  font-size: 14px;
+}

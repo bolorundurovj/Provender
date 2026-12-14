@@ -10,12 +10,26 @@ for (const platform of ['web', 'android'] as const) {
       );
       await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
       await mockGrocy(page);
+      for (const key of ['chores', 'batteries', 'task_categories', 'userfields'])
+        await page.route('**/api/objects/' + key, (r) =>
+          r.fulfill({ json: fixture('objects-' + key) }),
+        );
       await page.route('**/api/objects/quantity_unit_conversions', (route) =>
         route.fulfill({ json: fixture('objects-quantity-unit-conversions') }),
       );
       await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
       await page.goto('/master-data');
       await expect(page.getByRole('button', { name: 'Products 6' })).toBeVisible();
+    });
+    test('uses Add across every Master data list', async ({ page }) => {
+      const links = page.locator('nav[aria-label="Master data"] button');
+      await expect(links).toHaveCount(10);
+      for (let i = 0; i < 10; i++) {
+        await links.nth(i).click();
+        await expect(page.getByText(/No data available/)).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Add', exact: true })).toBeVisible();
+        if (platform === 'android') await page.goBack();
+      }
     });
     test('opens a location with its references and prevents deletion', async ({ page }) => {
       await page.getByRole('button', { name: 'Locations 3' }).click();

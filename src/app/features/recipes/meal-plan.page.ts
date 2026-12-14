@@ -3,13 +3,14 @@ import { RouterLink } from '@angular/router';
 import { MealPlanStore } from '../../core/recipes/meal-plan.store';
 import { UI_PLATFORM } from '../../platform/platform';
 import { ButtonComponent } from '../../ui/button/button.component';
+import { IconComponent } from '../../ui/icon/icon.component';
 import { OverlayService } from '../../ui/overlay/overlay.service';
 import { MealDialog } from './meal-dialog';
-import { fulfillmentLabel } from './recipes.page';
+import { fulfillmentLabel } from './fulfillment';
 
 @Component({
   selector: 'pv-meal-plan',
-  imports: [ButtonComponent, RouterLink],
+  imports: [ButtonComponent, IconComponent, RouterLink],
   providers: [MealPlanStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './meal-plan.page.html',
@@ -38,14 +39,14 @@ export class MealPlanPage {
     return new Date(day + 'T12:00').toLocaleDateString('en-GB', {
       weekday: this.android ? 'long' : 'short',
       day: 'numeric',
-      month: this.android ? 'short' : undefined,
+      month: 'short',
     });
   }
   protected add(day: string): void {
     const label = 'Add to ' + this.date(day);
     this.overlays.open(MealDialog, {
       kind: this.android ? 'sheet' : 'dialog',
-      dialogLayout: 'compact',
+      dialogLayout: 'editor',
       label,
       data: { day, label, store: this.store },
     });

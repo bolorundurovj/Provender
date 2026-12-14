@@ -33,14 +33,14 @@
       @for (day of store.days(); track day) {
         <section [class.today]="day === store.today">
           <h2>
-            {{ date(day)
+            {{ date(day) + (day === store.today ? ' \u00b7 today' : '')
             }}<button
               type="button"
-              pvButton="text"
+              [pvButton]="android ? 'text' : 'outlined'"
               [attr.aria-label]="'Add to ' + date(day)"
               (click)="add(day)"
             >
-              +
+              <pv-icon name="plus" size="small" />
             </button>
           </h2>
           @for (e of store.onDay(day); track e.id) {
@@ -57,7 +57,11 @@
                 <span>✓ Done</span>
               } @else if (store.shadow(e); as key) {
                 @if (store.statuses().get(key); as status) {
-                  <span [class.ready]="status.need_fulfilled"
+                  <span
+                    [class.listed]="
+                      !status.need_fulfilled && status.need_fulfilled_with_shopping_list
+                    "
+                    [class.ready]="status.need_fulfilled"
                     >{{ status.need_fulfilled ? '✓' : '⚠' }} {{ label(status) }}</span
                   >
                 }

@@ -1,3 +1,4 @@
+import { extra } from './master-data.store';
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from '../../ui/button/button.component';
@@ -24,7 +25,12 @@ export class MasterEditor {
   protected readonly data = inject<EditorData>(OVERLAY_DATA);
   protected readonly handle = inject<OverlayHandle<boolean>>(OVERLAY_HANDLE);
   private readonly confirm = inject(ConfirmService);
-  protected name = this.data.row?.label ?? '';
+  protected readonly extra = extra;
+  protected readonly original = this.data.row?.record;
+  protected days = this.original?.charge_interval_days ?? null;
+  protected entity = this.original?.entity ?? 'products';
+  protected caption = this.original?.caption ?? '';
+  protected name = this.original?.name ?? this.data.row?.label ?? '';
   protected plural = this.data.row?.plural ?? '';
   protected freezer = this.data.row?.freezer ?? false;
   protected from = this.data.row?.conversion?.fromUnitId ?? 0;
@@ -55,6 +61,20 @@ export class MasterEditor {
           toUnitId: this.to,
           factor: this.factor,
           ...(this.product ? { productId: this.product } : {}),
+        }),
+      );
+    } else if (extra(key)) {
+      this.finish(
+        await store.saveRecord(key, row?.id, {
+          name: this.name.trim(),
+          ...(key === 'chores' && !row ? { period_type: 'manually' } : {}),
+          ...(key === 'batteries' ? { charge_interval_days: this.days } : {}),
+          ...(key === 'userfields'
+            ? {
+                caption: this.caption.trim() || this.name.trim(),
+                ...(!row ? { type: 'text', entity: this.entity } : {}),
+              }
+            : {}),
         }),
       );
     } else if (row) {

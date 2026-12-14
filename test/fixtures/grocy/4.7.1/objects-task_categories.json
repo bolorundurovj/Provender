@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/objects/task_categories"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": []
+  }
+}

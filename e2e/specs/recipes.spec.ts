@@ -5,6 +5,10 @@ for (const platform of ['web', 'android'] as const) {
   test(platform + ' recipe list and scaled ingredients', { tag: '@visual' }, async ({ page }) => {
     test.skip(platform === 'android' && page.viewportSize()?.width !== 412, 'Phone screen');
     await mockGrocy(page);
+    for (const name of ['meal_plan', 'meal_plan_sections'])
+      await page.route('**/api/objects/' + name, (r) =>
+        r.fulfill({ json: fixture('objects-' + name) }),
+      );
     let count = 1;
     await page.route(/\/api\/objects\/recipes(?:\?|$)/, (r) =>
       r.fulfill({ json: fixture('objects-recipes') }),
@@ -42,5 +46,12 @@ for (const platform of ['web', 'android'] as const) {
     await expect(page.getByRole('button', { name: /Consume .*ingredients/ })).toBeDisabled();
     await expectNoSeriousA11yViolations(page);
     await expect(page).toHaveScreenshot(platform + '-recipe-missing.png');
+    await page.getByRole('button', { name: 'Add to meal plan' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    if (platform === 'web') {
+      await page.getByRole('link', { name: 'Back to recipes' }).click();
+      await expect(card).toBeVisible();
+    }
   });
 }

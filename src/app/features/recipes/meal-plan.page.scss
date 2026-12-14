@@ -25,7 +25,7 @@ nav [aria-current] {
 header {
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   font-size: 14px;
 }
 
@@ -75,11 +75,11 @@ h2 {
   font-size: 13px;
 }
 
-h2 button {
+.days h2 button {
+  flex: none;
   height: 26px;
   width: 26px;
   padding: 0;
-  font-size: 18px;
 }
 
 article {
@@ -201,4 +201,21 @@ article button {
 
 .android article:has(small) > button {
   grid-column: 3;
+}
+
+:not(.android) > .days h2 button {
+  background: var(--pv-color-surface-container-low);
+}
+
+:not(.android) > .days article span,
+:not(.android) > .days article small {
+  font-size: 11px;
+}
+
+article .listed {
+  color: var(--pv-color-due-soon);
+}
+
+:not(.android) > header button:not(.missing) {
+  font-size: 14px;
 }

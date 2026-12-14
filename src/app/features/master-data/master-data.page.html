@@ -1,3 +1,9 @@
+<ng-template #webHeader
+  ><div class="title">
+    <small>{{ current().label }}</small>
+    <h1>Master data</h1>
+  </div></ng-template
+>
 @if (store.loading()) {
   <p role="status">Loading master data…</p>
 } @else if (store.failed()) {
@@ -16,7 +22,7 @@
             <pv-icon [name]="item.icon" [size]="android ? 'medium' : 'small'" /><span>{{
               item.label
             }}</span
-            ><small>{{ data[item.key].length }}</small>
+            ><small>{{ store.count(data, item.key) }}</small>
             @if (android) {
               <pv-icon name="chevron" />
             }
@@ -39,9 +45,15 @@
             @if (android) {
               <pv-icon name="plus" />
             }
-            Add {{ current().noun }}
+            Add
           </button>
         </header>
+        @if (extra(current().key) && store.count(data, current().key) === '\u2014') {
+          <p role="status">
+            No data available.
+            <button type="button" pvButton="text" (click)="store.loadExtra()">Retry</button>
+          </p>
+        }
         @for (row of store.rows(); track row.id) {
           <button type="button" class="entry" (click)="open($event, row)">
             <span

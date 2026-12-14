@@ -1,3 +1,9 @@
+import {
+  householdEntity,
+  type HouseholdEntity,
+  type HouseholdInput,
+  type HouseholdRecord,
+} from '../../api/grocy/household-data';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Api } from '../../api/core/api.service';
 import { type ApiRequest } from '../../api/core/api-client';
@@ -26,9 +32,18 @@ export const categories = [
   { key: 'unit', label: 'Quantity units', noun: 'quantity unit', icon: 'units' },
   { key: 'conversion', label: 'Quantity unit conversions', noun: 'conversion', icon: 'transfer' },
   { key: 'group', label: 'Product groups', noun: 'product group', icon: 'group' },
+  { key: 'chores', label: 'Chores', noun: 'chore', icon: 'chore' },
+  { key: 'batteries', label: 'Batteries', noun: 'battery', icon: 'battery' },
+  { key: 'task_categories', label: 'Task categories', noun: 'task category', icon: 'task' },
+  { key: 'userfields', label: 'Userfields', noun: 'userfield', icon: 'edit' },
 ] as const;
 export type Category = (typeof categories)[number]['key'];
-export type NamedCategory = Exclude<Category, 'conversion' | 'product'>;
+export type NamedCategory = Exclude<Category, 'conversion' | 'product' | HouseholdEntity>;
+export function extra(key: Category): key is HouseholdEntity {
+  return (
+    key === 'chores' || key === 'batteries' || key === 'task_categories' || key === 'userfields'
+  );
+}
 export interface Catalog {
   product: readonly ProductRecord[];
   location: readonly Location[];
@@ -38,6 +53,7 @@ export interface Catalog {
   conversion: readonly QuantityUnitConversion[];
 }
 export interface DataRow {
+  record?: HouseholdRecord;
   id: number;
   label: string;
   meta: string;
@@ -53,7 +69,7 @@ const namedEntities = {
   unit: quantityUnits,
 };
 
-export function masterRows(data: Catalog, key: Category): DataRow[] {
+export function masterRows(data: Catalog, key: Exclude<Category, HouseholdEntity>): DataRow[] {
   const label = (
     rows: readonly { id: number; name: string }[],
     id: number | null,
@@ -134,9 +150,45 @@ export class MasterDataStore {
   readonly selected = signal<Category>('product');
   readonly loading = signal(false);
   readonly failed = signal(false);
-  readonly rows = computed(() => {
+
+  readonly additional = signal<Partial<Record<HouseholdEntity, readonly HouseholdRecord[]>>>({});
+  async loadExtra(): Promise<void> {
+    const keys = ['chores', 'batteries', 'task_categories', 'userfields'] as const;
+    await Promise.all(
+      keys.map(async (key) => {
+        const r = await this.api.request(listObjects(householdEntity(key)));
+        if (r.ok) this.additional.update((all) => ({ ...all, [key]: r.value }));
+      }),
+    );
+  }
+  count(data: Catalog, key: Category): number | string {
+    return extra(key) ? (this.additional()[key]?.length ?? '\u2014') : data[key].length;
+  }
+  async saveRecord(
+    key: HouseholdEntity,
+    id: number | undefined,
+    input: HouseholdInput,
+  ): Promise<string | null> {
+    const entity = householdEntity(key);
+    return id === undefined
+      ? this.write(createObject(entity, input))
+      : this.write(updateObject(entity, id, input));
+  }
+  readonly rows = computed<DataRow[]>(() => {
+    const key = this.selected();
+    if (extra(key))
+      return (this.additional()[key] ?? []).map((record) => ({
+        id: record.id,
+        label: record.caption ?? record.name,
+        record,
+        references: [],
+        meta:
+          record.entity ??
+          record.period_type ??
+          (record.charge_interval_days ? String(record.charge_interval_days) + ' days' : ''),
+      }));
     const data = this.catalog();
-    return data ? masterRows(data, this.selected()) : [];
+    return data ? masterRows(data, key) : [];
   });
   async load(): Promise<void> {
     this.loading.set(true);
@@ -186,6 +238,7 @@ export class MasterDataStore {
   }
   remove(key: Exclude<Category, 'product'>, row: DataRow): Promise<string | null> {
     if (row.references.length) return Promise.resolve('Used by ' + row.references.join(', '));
+    if (extra(key)) return Promise.resolve('Delete in Grocy after checking references.');
     if (key === 'conversion') return this.write(deleteObject(quantityUnitConversions, row.id));
     return this.write(deleteObject<NamedRecord, { name: string }>(namedEntities[key], row.id));
   }

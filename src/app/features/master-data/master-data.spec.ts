@@ -1,3 +1,5 @@
+import chores from '../../../../test/fixtures/grocy/4.7.1/objects-chores.json';
+import batteries from '../../../../test/fixtures/grocy/4.7.1/objects-batteries.json';
 import { provideRouter } from '@angular/router';
 import f0 from '../../../../test/fixtures/grocy/4.7.1/objects-products.json';
 import f1 from '../../../../test/fixtures/grocy/4.7.1/objects-locations.json';
@@ -88,7 +90,13 @@ describe('Master data', () => {
   });
   it('opens product and named editors from their own lists', async () => {
     const { http, forms, create, open } = setup();
-    http.respond(...catalog);
+    http.respond(
+      recordedOutcome(chores),
+      recordedOutcome(batteries),
+      { kind: 'network' },
+      { kind: 'network' },
+      ...catalog,
+    );
     const fixture = TestBed.createComponent(MasterDataPage);
     const el = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
@@ -105,6 +113,21 @@ describe('Master data', () => {
     el.querySelector<HTMLButtonElement>('.entry')?.click();
     el.querySelector<HTMLButtonElement>('.add')?.click();
     expect(create).toHaveBeenCalled();
+    const list = el.querySelectorAll<HTMLButtonElement>('nav button');
+    expect(list).toHaveLength(10);
+    for (const link of Array.from(list)) {
+      link.click();
+      fixture.detectChanges();
+      expect(el.querySelector('.add')?.textContent.trim()).toBe('Add');
+    }
+    list[7]?.click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Kitchen scale');
+    el.querySelector<HTMLButtonElement>('.entry')?.click();
+    expect(open).toHaveBeenCalledWith(
+      MasterEditor,
+      expect.objectContaining({ label: 'Edit battery' }),
+    );
     expect(open).toHaveBeenCalledWith(
       MasterEditor,
       expect.objectContaining({ label: 'Edit location' }),

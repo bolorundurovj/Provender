@@ -46,9 +46,10 @@ nav button,
 }
 
 nav button {
-  padding: var(--pv-space-2) var(--pv-space-3);
+  padding: 0 10px;
+  height: 34px;
   border-radius: var(--pv-radius-small);
-  gap: var(--pv-space-2);
+  gap: 10px;
 }
 
 span,
@@ -81,8 +82,12 @@ nav button[aria-current] {
 
 header,
 .entry {
-  padding: calc(var(--pv-space-2) + 2px) var(--pv-space-4);
+  padding: 10px var(--pv-space-4);
   border-bottom: 1px solid var(--pv-color-outline-variant);
+}
+
+header {
+  padding: 14px 16px;
 }
 
 .entry {
@@ -135,4 +140,18 @@ h2 {
     height: var(--pv-touch-target);
     border-radius: var(--pv-radius-large);
   }
+}
+
+.title {
+  padding-bottom: 5px;
+}
+
+.title h1 {
+  font-size: var(--pv-type-page-title-size);
+  margin: 2px 0 0;
+  line-height: 30px;
+}
+
+.title small {
+  color: var(--pv-color-on-surface-variant);
 }

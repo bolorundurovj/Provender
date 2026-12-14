@@ -77,6 +77,24 @@ test.describe('web dashboard', () => {
   test('matches the w-dash baseline', { tag: '@visual' }, async ({ page }) => {
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('pv-snackbar')).toBeHidden({ timeout: 10_000 });
+    if ((page.viewportSize()?.width ?? 0) > 820) {
+      const chips = page.locator('.attention__chip');
+      await expect(chips.first()).toBeVisible();
+      const offsets = await chips.evaluateAll((elements) => {
+        function center(element: Element): number {
+          const box = element.getBoundingClientRect();
+          return box.y + box.height / 2;
+        }
+        return elements.flatMap((chip) =>
+          Array.from(
+            chip.parentElement?.querySelectorAll('.attention__text, .attention__action') ?? [],
+            (item) => Math.abs(center(item) - center(chip)),
+          ),
+        );
+      });
+      expect(offsets.length).toBeGreaterThan(0);
+      expect(Math.max(...offsets)).toBeLessThanOrEqual(0.5);
+    }
     await expect(page).toHaveScreenshot('dashboard.png');
   });
 });

@@ -32,6 +32,23 @@
     }
   } @else {
     <pv-text-field label="Name" name="name" [(ngModel)]="name" />
+    @if (data.key === 'batteries') {
+      <label
+        >Charge interval in days<input name="interval" type="number" min="1" [(ngModel)]="days"
+      /></label>
+    }
+    @if (data.key === 'userfields') {
+      <pv-text-field label="Caption" name="caption" [(ngModel)]="caption" />
+      @if (!data.row) {
+        <label
+          >Entity<select name="entity" [(ngModel)]="entity">
+            <option value="products">Products</option>
+            <option value="chores">Chores</option>
+            <option value="batteries">Batteries</option>
+          </select></label
+        >
+      }
+    }
     @if (data.key === 'unit') {
       <pv-text-field label="Name in plural form" name="plural" [(ngModel)]="plural" />
     }
@@ -50,7 +67,7 @@
     <p class="create__error" role="alert">{{ message }}</p>
   }
   <div class="create__actions">
-    @if (data.row; as row) {
+    @if (!extra(data.key) && data.row; as row) {
       <button
         type="button"
         class="delete"

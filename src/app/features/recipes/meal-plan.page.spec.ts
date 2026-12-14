@@ -54,7 +54,7 @@ describe('Planning meals', () => {
     const add = vi.fn().mockResolvedValue(true);
     const store = {
       sections: () => [
-        { id: -1, name: null },
+        { id: 1, name: 'Breakfast' },
         { id: 3, name: 'Lunch' },
       ],
       list: () => [{ name: 'Peas on toast', id: 1 }],
@@ -72,7 +72,7 @@ describe('Planning meals', () => {
     const fixture = TestBed.createComponent(MealDialog);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('.sections button:last-child')?.click();
+    root.querySelector<HTMLButtonElement>('.sections button:nth-child(2)')?.click();
     root.querySelector<HTMLButtonElement>('.pick')?.click();
     expect(add).toHaveBeenCalledWith('2026-12-14', 3, 1, null, '', 1);
     root.querySelector<HTMLButtonElement>('.choices button')?.click();

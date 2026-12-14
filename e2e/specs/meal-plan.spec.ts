@@ -37,6 +37,20 @@ for (const platform of ['web', 'android'] as const) {
     await page.getByRole('button', { name: 'Undo', exact: true }).last().click();
     await expect.poll(() => undone).toBe(true);
     await page.goto('/meal-plan');
+    const icons = page.locator('.days h2 button svg');
+    await expect(icons).toHaveCount(7);
+    const offsets = await icons.evaluateAll((elements) =>
+      elements.map((icon) => {
+        const button = icon.closest('button')?.getBoundingClientRect();
+        if (!button) throw new Error('Missing day button');
+        const box = icon.getBoundingClientRect();
+        return Math.max(
+          Math.abs(box.x + box.width / 2 - button.x - button.width / 2),
+          Math.abs(box.y + box.height / 2 - button.y - button.height / 2),
+        );
+      }),
+    );
+    expect(Math.max(...offsets)).toBeLessThanOrEqual(0.5);
     await expect(page.getByText('Peas on toast').first()).toBeVisible();
     await expectNoSeriousA11yViolations(page);
     await expect(page).toHaveScreenshot(platform + '-meal-plan.png');

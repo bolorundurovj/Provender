@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/cor
 import { OVERLAY_HANDLE, OVERLAY_DATA } from '../../ui/overlay/overlay-ref';
 import { ButtonComponent } from '../../ui/button/button.component';
 import type { MealPlanStore } from '../../core/recipes/meal-plan.store';
-import { fulfillmentLabel } from './recipes.page';
+import { fulfillmentLabel } from './fulfillment';
 
 @Component({
   selector: 'pv-meal-dialog',
@@ -10,9 +10,9 @@ import { fulfillmentLabel } from './recipes.page';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2>{{ data.label }}</h2>
-    @if (store.sections().length > 1) {
+    @if (choices().length) {
       <div class="sections">
-        @for (s of store.sections(); track s.id) {
+        @for (s of choices(); track s.id) {
           <button
             type="button"
             [attr.aria-pressed]="section() === s.id"
@@ -27,7 +27,9 @@ import { fulfillmentLabel } from './recipes.page';
       <button type="button" class="pick" [disabled]="store.busy()" (click)="save(r.id)">
         {{ r.name }}
         @if (store.statuses().get(r.id); as status) {
-          <small [class.ready]="status.need_fulfilled"
+          <small
+            [class.listed]="!status.need_fulfilled && status.need_fulfilled_with_shopping_list"
+            [class.ready]="status.need_fulfilled"
             >{{ status.need_fulfilled ? '✓' : '⚠' }} {{ label(status) }}</small
           >
         }
@@ -77,7 +79,15 @@ export class MealDialog {
   protected readonly store = this.data.store;
   protected readonly label = fulfillmentLabel;
   private readonly handle = inject(OVERLAY_HANDLE);
-  protected readonly section = signal(this.store.sections()[0]?.id ?? -1);
+
+  protected choices(): { id: number; name: string | null }[] {
+    return this.store.sections().filter((row) => row.name);
+  }
+  protected readonly section = signal(
+    this.choices().find((s) => s.name?.toLowerCase() === 'dinner')?.id ??
+      this.choices()[0]?.id ??
+      -1,
+  );
   protected readonly mode = signal('');
   protected readonly failed = signal(false);
   protected async save(
