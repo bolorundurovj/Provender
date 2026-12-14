@@ -7,7 +7,13 @@ for (const platform of ['web', 'android'] as const) {
       test.skip(platform === 'android' && page.viewportSize()?.width !== 412, 'Phone screen');
       await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
       await mockGrocy(page);
-      for (const name of ['chores', 'tasks', 'batteries', 'objects/chores']) {
+      for (const name of [
+        'chores',
+        'tasks',
+        'batteries',
+        'objects/chores',
+        'objects/task_categories',
+      ]) {
         await page.route('**/api/' + name, (route) =>
           route.fulfill({ json: fixture(name.replace('/', '-')) }),
         );
@@ -42,6 +48,22 @@ for (const platform of ['web', 'android'] as const) {
       await expect(box).toHaveCount(0);
       await page.getByRole('button', { name: 'Undo', exact: true }).last().click();
       await expect(box).toBeVisible();
+    });
+    test('opens the editor to add a task, chore or battery', async ({ page }) => {
+      await page.route('**/api/objects/tasks', async (route) => {
+        if (route.request().method() === 'POST') {
+          await route.fulfill({ json: fixture('object-create') });
+        } else {
+          await route.fallback();
+        }
+      });
+      await page.goto('/tasks');
+      await page.getByRole('button', { name: 'New task' }).click();
+      const dialog = page.getByRole('dialog', { name: 'New task' });
+      await expect(dialog).toBeVisible();
+      await dialog.getByLabel('Name', { exact: true }).fill('Buy stamps');
+      await dialog.getByRole('button', { name: 'Create' }).click();
+      await expect(dialog).toBeHidden();
     });
   });
 }

@@ -1,3 +1,24 @@
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 760px;
+  margin-bottom: var(--pv-space-3);
+
+  button {
+    height: 36px;
+  }
+}
+
+.toolbar.android {
+  max-width: none;
+  padding: var(--pv-space-3) var(--pv-space-4) 0;
+  margin-bottom: 0;
+
+  button {
+    height: 40px;
+  }
+}
+
 section {
   max-width: 760px;
   overflow: auto;
@@ -48,6 +69,13 @@ td:last-child {
   white-space: nowrap;
 }
 
+.actions-cell {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--pv-space-2);
+}
+
 th,
 .row,
 .when {
@@ -66,9 +94,23 @@ tbody tr,
   gap: var(--pv-space-3);
 }
 
-.row > span {
+.row > span,
+.task-check {
   flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.task-check {
+  display: flex;
+  align-items: center;
+  gap: var(--pv-space-3);
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--pv-space-1);
 }
 
 small,
@@ -93,6 +135,7 @@ input {
 }
 
 input {
+  flex: none;
   margin: 0;
   width: 18px;
   height: 18px;
@@ -103,7 +146,13 @@ button {
   height: 30px;
 }
 
-.android {
+.edit-btn {
+  min-width: 34px;
+  padding: 0 var(--pv-space-2);
+  color: var(--pv-color-on-surface-variant);
+}
+
+section.android {
   max-width: none;
   border: 0;
   border-radius: 0;
@@ -113,16 +162,12 @@ button {
   .row {
     min-height: 72px;
     font-weight: 400;
-    gap: var(--pv-space-4);
+    gap: var(--pv-space-3);
     border-bottom: 1px solid var(--pv-color-surface-container-high);
     border-top: 0;
   }
 
   div.row {
-    min-height: 88px;
-  }
-
-  div.battery {
     min-height: 80px;
   }
 
@@ -130,6 +175,11 @@ button {
     height: 40px;
     color: var(--pv-color-primary);
     border-color: var(--pv-color-outline);
+  }
+
+  .edit-btn {
+    border: 0;
+    color: var(--pv-color-on-surface-variant);
   }
 
   .when {

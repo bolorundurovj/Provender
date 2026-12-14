@@ -1,0 +1,177 @@
+<form class="editor" [class.android]="android" (ngSubmit)="submit()">
+  <header class="editor__head">
+    <h2>{{ title }}</h2>
+    <button type="button" class="icon-btn" aria-label="Close" (click)="handle.close()">
+      <pv-icon name="close" />
+    </button>
+  </header>
+
+  <div class="editor__body">
+    <label class="field">
+      <span>Name</span>
+      <input name="name" required autocomplete="off" [(ngModel)]="name" />
+    </label>
+
+    @if (data.kind === 'tasks') {
+      <label class="field">
+        <span>Due date</span>
+        <input type="date" name="dueDate" [(ngModel)]="dueDate" />
+      </label>
+
+      <div class="field">
+        <div class="field__bar">
+          <label for="task-category">Category</label>
+          <button
+            type="button"
+            pvButton="text"
+            class="inline-btn"
+            (click)="creatingCategory.set(!creatingCategory())"
+          >
+            {{ creatingCategory() ? 'Cancel' : '+ New category' }}
+          </button>
+        </div>
+        <select id="task-category" name="categoryId" [(ngModel)]="categoryId">
+          <option [ngValue]="null">None</option>
+          @for (cat of store.taskCategories(); track cat.id) {
+            <option [ngValue]="cat.id">{{ cat.name }}</option>
+          }
+        </select>
+        @if (creatingCategory()) {
+          <div class="inline-create">
+            <label class="visually-hidden" for="new-task-category">New category name</label>
+            <input
+              id="new-task-category"
+              name="newCategoryName"
+              placeholder="Category name"
+              autocomplete="off"
+              [(ngModel)]="newCategoryName"
+            />
+            <button
+              type="button"
+              pvButton="tonal"
+              [disabled]="!newCategoryName().trim() || categoryBusy()"
+              (click)="addCategory()"
+            >
+              Add
+            </button>
+          </div>
+        }
+      </div>
+
+      <label class="field">
+        <span>Assigned to</span>
+        <select name="assignedToUserId" [(ngModel)]="assignedToUserId">
+          <option [ngValue]="null">Unassigned</option>
+          @for (user of store.users(); track user.id) {
+            <option [ngValue]="user.id">{{ user.displayName }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    @if (data.kind === 'chores') {
+      <div class="split">
+        <label class="field">
+          <span>Schedule</span>
+          <select name="periodType" [(ngModel)]="periodType">
+            @for (p of periods; track p.value) {
+              <option [value]="p.value">{{ p.label }}</option>
+            }
+          </select>
+        </label>
+        @if (needsInterval()) {
+          <label class="field">
+            <span>Every</span>
+            <input
+              type="number"
+              name="periodInterval"
+              min="1"
+              step="1"
+              [(ngModel)]="periodInterval"
+            />
+          </label>
+        }
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" name="rollover" [(ngModel)]="rollover" />
+        <span>Rollover overdue execution to today</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" name="trackDateOnly" [(ngModel)]="trackDateOnly" />
+        <span>Track date only (no time)</span>
+      </label>
+
+      <label class="field">
+        <span>Assignment</span>
+        <select name="assignmentType" [(ngModel)]="assignmentType">
+          @for (a of assignments; track a.value) {
+            <option [value]="a.value">{{ a.label }}</option>
+          }
+        </select>
+      </label>
+
+      @if (assignmentType() !== 'no-assignment') {
+        <fieldset class="users">
+          <legend>Assigned users</legend>
+          @if (store.users().length) {
+            @for (user of store.users(); track user.id) {
+              <label class="check-row">
+                <input
+                  type="checkbox"
+                  [checked]="assignmentUserIds().includes(user.id)"
+                  (change)="toggleUser(user.id)"
+                />
+                <span>{{ user.displayName }}</span>
+              </label>
+            }
+          } @else {
+            <small class="hint">User list is unavailable for this account.</small>
+          }
+        </fieldset>
+      }
+    }
+
+    @if (data.kind === 'batteries') {
+      <label class="field">
+        <span>Used in</span>
+        <input name="usedIn" placeholder="e.g. TV remote" autocomplete="off" [(ngModel)]="usedIn" />
+      </label>
+      <label class="field">
+        <span>Charge interval (days)</span>
+        <input
+          type="number"
+          name="chargeIntervalDays"
+          min="0"
+          step="1"
+          [(ngModel)]="chargeIntervalDays"
+        />
+        <small class="hint">Use 0 for manual charging without a fixed schedule.</small>
+      </label>
+    }
+
+    <label class="field">
+      <span>Description</span>
+      <textarea name="description" rows="3" [(ngModel)]="description"></textarea>
+    </label>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </div>
+
+  <footer class="editor__foot">
+    @if (data.row) {
+      <button type="button" pvButton="text" class="danger" [disabled]="busy()" (click)="remove()">
+        Delete
+      </button>
+    }
+    <span class="spacer"></span>
+    <button type="button" pvButton="outlined" [disabled]="busy()" (click)="handle.close()">
+      Cancel
+    </button>
+    <button type="submit" pvButton [disabled]="busy() || !valid()">
+      {{ data.row ? 'Save' : 'Create' }}
+    </button>
+  </footer>
+</form>

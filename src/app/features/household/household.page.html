@@ -1,3 +1,8 @@
+<div class="toolbar" [class.android]="android" [class.wide]="kind === 'chores'">
+  <button type="button" pvButton (click)="openEditor()">
+    <pv-icon name="plus" size="small" />{{ addLabel }}
+  </button>
+</div>
 @if (store.error()[kind]) {
   <p role="alert">Could not load {{ kind }}.</p>
   <button type="button" pvButton (click)="store.load(kind)">Retry</button>
@@ -33,7 +38,15 @@
               <td class="when" [class.late]="row.overdue">{{ row.when }}</td>
               <td>{{ row.last }}</td>
               <td>{{ row.who }}</td>
-              <td>
+              <td class="actions-cell">
+                <button
+                  type="button"
+                  pvButton="text"
+                  [attr.aria-label]="'Edit ' + row.name"
+                  (click)="openEditor(row)"
+                >
+                  Edit
+                </button>
                 <button
                   type="button"
                   pvButton="outlined"
@@ -50,16 +63,28 @@
     } @else {
       @for (row of rows(); track row.id) {
         @if (kind === 'tasks') {
-          <label class="row"
-            ><input
-              type="checkbox"
-              [attr.aria-label]="'Mark as done: ' + row.name"
-              [disabled]="store.busy() || store.loading()[kind]"
-              (click)="$event.preventDefault(); store.track(kind, row)"
-            /><span
-              >{{ row.name }}<small [class.late]="row.overdue">{{ row.meta }}</small></span
-            ></label
-          >
+          <div class="row">
+            <label class="task-check">
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Mark as done: ' + row.name"
+                [disabled]="store.busy() || store.loading()[kind]"
+                (click)="$event.preventDefault(); store.track(kind, row)"
+              />
+              <span
+                >{{ row.name }}<small [class.late]="row.overdue">{{ row.meta }}</small></span
+              >
+            </label>
+            <button
+              type="button"
+              pvButton="text"
+              class="edit-btn"
+              [attr.aria-label]="'Edit ' + row.name"
+              (click)="openEditor(row)"
+            >
+              <pv-icon name="edit" size="small" />
+            </button>
+          </div>
         } @else {
           <div class="row" [class.battery]="kind === 'batteries'">
             <span
@@ -69,14 +94,25 @@
               }
               <small [class.late]="kind === 'batteries' && row.overdue">{{ row.meta }}</small></span
             >
-            <button
-              type="button"
-              pvButton="outlined"
-              [disabled]="store.busy() || store.loading()[kind]"
-              (click)="store.track(kind, row)"
-            >
-              {{ kind === 'chores' ? 'Track' : android ? 'Track charge' : 'Track charge cycle' }}
-            </button>
+            <div class="row-actions">
+              <button
+                type="button"
+                pvButton="text"
+                class="edit-btn"
+                [attr.aria-label]="'Edit ' + row.name"
+                (click)="openEditor(row)"
+              >
+                <pv-icon name="edit" size="small" />
+              </button>
+              <button
+                type="button"
+                pvButton="outlined"
+                [disabled]="store.busy() || store.loading()[kind]"
+                (click)="store.track(kind, row)"
+              >
+                {{ kind === 'chores' ? 'Track' : android ? 'Track charge' : 'Track charge cycle' }}
+              </button>
+            </div>
           </div>
         }
       }
