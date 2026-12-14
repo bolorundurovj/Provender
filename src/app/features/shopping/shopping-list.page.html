@@ -103,8 +103,9 @@
                 >
                   @if (item.productId !== null) {
                     <span class="shopping-row__tile" aria-hidden="true"
-                      ><pv-icon name="stock" size="small"
-                    /></span>
+                      ><pv-product-picture [filename]="pictureName(item.productId)"
+                        ><pv-icon name="stock" size="small" /></pv-product-picture
+                    ></span>
                   }
                   <span class="shopping-row__details">
                     <span class="shopping-row__name">{{ item.productName ?? item.note }}</span>

@@ -88,7 +88,12 @@ export const routes: Routes = [
     canActivate: [requireConnection],
     loadComponent: () => import('./features/household/household.page').then((m) => m.HouseholdPage),
   },
-  placeholder('scan', 'Scan'),
+  {
+    path: 'scan',
+    title: 'Scan',
+    canActivate: [requireConnection],
+    loadComponent: () => import('./features/scan/scan.page').then((m) => m.ScanPage),
+  },
   placeholder('barcode-buddy', 'Barcode Buddy'),
   placeholder('users', 'Users'),
   {

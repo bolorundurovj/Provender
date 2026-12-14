@@ -88,6 +88,19 @@ describe('NativeHttpAdapter', () => {
     expect(plugin.request).not.toHaveBeenCalled();
   });
 
+  it('uses native binary file decoding for product pictures', async () => {
+    plugin.request.mockResolvedValue(nativeResponse('', 204));
+    await adapter.send({
+      ...base,
+      method: 'PUT',
+      body: { type: 'file', mime: 'image/jpeg', value: '/9j/' },
+    });
+    expect(sentOptions()).toMatchObject({
+      dataType: 'file',
+      data: '/9j/',
+      headers: { 'Content-Type': 'image/jpeg' },
+    });
+  });
   it('sends JSON and form bodies with their content types', async () => {
     plugin.request.mockResolvedValue(nativeResponse(''));
     await adapter.send({ ...base, method: 'POST', body: { type: 'json', value: { amount: 1 } } });

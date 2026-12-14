@@ -147,3 +147,11 @@ $statuses: expired, overdue, due-soon, below-min, in-stock;
     background: var(--pv-brand-#{$name});
   }
 }
+
+.camera-background {
+  background: var(--pv-camera-background);
+}
+
+.camera-foreground {
+  background: var(--pv-camera-foreground);
+}

@@ -1,3 +1,4 @@
+import updated from '../../../../test/fixtures/grocy/4.7.1/object-update.json';
 import { TestBed } from '@angular/core/testing';
 import add from '../../../../test/fixtures/grocy/4.7.1/booking-add.json';
 import created from '../../../../test/fixtures/grocy/4.7.1/object-create.json';
@@ -260,5 +261,30 @@ describe('duplicate barcodes', () => {
     expect(body(calls(http, /PUT .*product_barcodes\/12$/)[0])).toEqual({ product_id: 7 });
     expect(calls(http, /POST .*product_barcodes$/)).toHaveLength(0);
     expect(save.knownBarcodes).toEqual(['555']);
+  });
+});
+
+it('retries attaching a scan picture without recreating the product, barcode or file', async () => {
+  const { http, forms } = setup();
+  const data = await loaded(forms);
+  const picture = { filename: 'scan.jpg', mime: 'image/jpeg', base64: '/9j/' };
+  http.route(/PUT .*files\/productpictures\//, () => recordedOutcome(updated));
+  http.route(/PUT .*objects\/products\/7$/, () => ({ kind: 'network' }));
+  const save = forms.save(
+    data,
+    withValues(data, { name: 'Milk', barcodes: ['4008452011004'], purchaseAmount: null, picture }),
+    'Purchase',
+  );
+  expect(await save.workflow.run()).toMatchObject({ status: 'failed', step: 'Save picture' });
+  expect(save.uploadedPicture).toBe(picture.filename);
+  http.route(/PUT .*objects\/products\/7$/, () => recordedOutcome(updated));
+  expect(await save.workflow.run()).toMatchObject({ status: 'done' });
+  expect(calls(http, /POST .*objects\/products$/)).toHaveLength(1);
+  expect(calls(http, /POST .*product_barcodes$/)).toHaveLength(1);
+  const uploads = calls(http, /PUT .*files\/productpictures/);
+  expect(uploads).toHaveLength(1);
+  expect(uploads[0]?.body).toEqual({ type: 'file', value: picture.base64, mime: picture.mime });
+  expect(body(calls(http, /PUT .*objects\/products\/7$/).at(-1))).toEqual({
+    picture_file_name: 'scan.jpg',
   });
 });

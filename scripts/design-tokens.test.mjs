@@ -180,7 +180,9 @@ describe('design tokens', () => {
       return page.includes(name);
     };
     expect([...declared].filter((token) => !shown(token))).toEqual([]);
-    expect(declared.size).toBe(86);
+    expect(declared.has('--pv-camera-background')).toBe(true);
+    expect(declared.has('--pv-camera-foreground')).toBe(true);
+    expect(declared.size).toBe(88);
   });
 
   it('parses colour blocks of the Android and Web boards', () => {

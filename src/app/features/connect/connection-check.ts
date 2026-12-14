@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import { ApiClient } from '../../api/core/api-client';
-import { getSystemInfo } from '../../api/grocy/system';
+import { getSystemInfo, lookupPluginName } from '../../api/grocy/system';
 import { type HttpPort } from '../../platform/http/http-port';
 
 export type CheckProblem = 'unreachable' | 'timeout' | 'not-grocy' | 'rejected' | 'forbidden';
@@ -28,13 +28,7 @@ export function isServerAddress(address: string): boolean {
   }
 }
 
-export function lookupPluginName(pluginClass: string): string | null {
-  const name = pluginClass.trim().replace(/BarcodeLookupPlugin$/, '');
-  if (name === '') {
-    return null;
-  }
-  return name.replace(/([a-z])([A-Z])/g, '$1 $2');
-}
+export { lookupPluginName };
 
 export async function checkConnection(
   http: HttpPort,

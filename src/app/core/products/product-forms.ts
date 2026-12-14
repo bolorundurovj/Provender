@@ -27,6 +27,7 @@ export interface UnitChoice extends FormChoice {
 }
 
 export interface ProductFormData {
+  readonly pictureFileName?: string | null;
   readonly editId: number | null;
   readonly groups: readonly FormChoice[];
   readonly locations: readonly FormChoice[];
@@ -125,6 +126,7 @@ export class ProductForms {
       parentProductId: known(others, seeded.parentProductId) ? seeded.parentProductId : null,
     };
     let values = base;
+    let pictureFileName: string | null = null;
     let existingBarcodes: string[] = [];
     if (editId !== null) {
       const [record, barcodes] = await Promise.all([
@@ -133,6 +135,7 @@ export class ProductForms {
       ]);
       if (!record.ok) return record.error;
       const product = record.value;
+      pictureFileName = product.pictureFileName ?? null;
       existingBarcodes = barcodes.ok
         ? barcodes.value.filter((row) => row.productId === editId).map((row) => row.barcode)
         : [];
@@ -158,6 +161,7 @@ export class ProductForms {
     }
     return {
       editId,
+      pictureFileName,
       groups,
       locations: places,
       units,
@@ -199,6 +203,7 @@ export class ProductForms {
       values,
       {
         editId,
+        uploadedPicture: previous?.uploadedPicture ?? null,
         knownBarcodes: previous ? previous.knownBarcodes : data.existingBarcodes,
         moves,
         purchaseLabel: data.editId === null ? purchaseLabel : null,

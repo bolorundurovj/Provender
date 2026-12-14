@@ -1,3 +1,5 @@
+import { uploadPicture } from '../../api/grocy/pictures';
+import type { ProductPicture } from '../../platform/product-picture';
 import { type ApiResult } from '../../api/core/api-error';
 import { type ApiRequester } from '../../api/core/api-client';
 import { bookingCommand } from '../../api/grocy/bookings';
@@ -11,6 +13,7 @@ import { type TransactionCoordinator } from '../transactions/transaction-coordin
 import { Workflow, type WorkflowStep } from '../transactions/workflow';
 
 export interface ProductFormValues {
+  readonly picture?: ProductPicture | null;
   readonly name: string;
   readonly groupId: number | null;
   readonly locationId: number;
@@ -70,6 +73,7 @@ export interface BarcodeMove {
 }
 
 export interface SavePlan {
+  readonly uploadedPicture?: string | null;
   readonly editId: number | null;
   readonly moves?: readonly BarcodeMove[];
   // Barcodes Grocy already has for this product; only the others are added.
@@ -119,6 +123,29 @@ export class ProductSave {
         return move ? this.moveStep(move) : this.addStep(barcode);
       }),
     ];
+    const picture = values.picture;
+    if (picture) {
+      if (plan.uploadedPicture !== picture.filename)
+        steps.push({
+          name: 'Upload picture',
+          detail: 'PUT /api/files/productpictures/{filename}',
+          run: async () => {
+            const result = await this.api.request(uploadPicture(picture));
+            return result.ok ? { ok: true, value: {} } : result;
+          },
+        });
+      steps.push({
+        name: 'Save picture',
+        detail: 'PUT /api/objects/products/{id}',
+        run: async (context) => {
+          if (context.productId === null) return missingId();
+          const result = await this.api.request(
+            updateObject(products, context.productId, { pictureFileName: picture.filename }),
+          );
+          return result.ok ? { ok: true, value: {} } : result;
+        },
+      });
+    }
     if (plan.purchaseLabel !== null && values.purchaseAmount !== null) {
       steps.push({
         name: plan.purchaseLabel,
@@ -142,6 +169,12 @@ export class ProductSave {
   }
 
   // Barcodes in Grocy after this attempt, so a later save does not send them again.
+  get uploadedPicture(): string | null {
+    return this.workflow.steps().some((s) => s.name === 'Upload picture' && s.status === 'done')
+      ? (this.values.picture?.filename ?? null)
+      : (this.plan.uploadedPicture ?? null);
+  }
+
   get knownBarcodes(): readonly string[] {
     const done = new Set(
       this.workflow

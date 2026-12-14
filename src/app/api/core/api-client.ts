@@ -29,6 +29,7 @@ export interface ApiRequest<T> {
   readonly query?: Readonly<Record<string, QueryValue>>;
   readonly body?: HttpBody;
   readonly signal?: AbortSignal;
+  readonly binary?: boolean;
   readonly timeoutMs?: number;
   readonly onSlow?: () => void;
 }
@@ -85,7 +86,11 @@ export class ApiClient implements ApiRequester {
       const outcome = await this.http.send({
         method: request.method,
         url: buildUrl(target, request.path, request.query),
-        headers: { Accept: 'application/json', [API_KEY_HEADERS[request.service]]: target.apiKey },
+        headers: {
+          Accept: request.binary ? '*/*' : 'application/json',
+          [API_KEY_HEADERS[request.service]]: target.apiKey,
+        },
+        ...(request.binary ? { binary: true } : {}),
         timeoutMs: request.timeoutMs ?? DEFAULT_TIMEOUT_MS,
         ...(request.body ? { body: request.body } : {}),
         ...(request.signal ? { signal: request.signal } : {}),
@@ -113,7 +118,10 @@ export class ApiClient implements ApiRequester {
     response: HttpResponse,
     fail: (detail: ApiErrorDetail) => ApiResult<T>,
   ): ApiResult<T> {
-    const parsed = parseJson(response);
+    const parsed =
+      request.binary && response.status === 200
+        ? { kind: 'json' as const, value: response.body }
+        : parseJson(response);
     if (response.status >= 200 && response.status < 300) {
       if (parsed.kind === 'invalid') {
         return fail({ kind: 'InvalidResponse', detail: parsed.detail });

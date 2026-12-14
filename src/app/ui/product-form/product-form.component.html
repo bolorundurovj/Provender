@@ -21,11 +21,27 @@
 
   <div class="pf__body">
     <div class="pf__name-row pf__wide">
-      @if (android) {
-        <button type="button" class="pf__picture" aria-label="Add a picture" disabled>
-          <pv-icon name="picture" />Picture
-        </button>
-      }
+      <input
+        #file
+        hidden
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        (change)="selectPicture(file)"
+      />
+      <button
+        type="button"
+        class="pf__picture"
+        [attr.aria-label]="picture() ? 'Change picture' : 'Add a picture'"
+        (click)="file.click()"
+      >
+        @if (picture(); as image) {
+          <img alt="" [src]="'data:' + image.mime + ';base64,' + image.base64" />
+        } @else {
+          <pv-product-picture [filename]="data.pictureFileName ?? null"
+            ><pv-icon name="picture" />Picture</pv-product-picture
+          >
+        }
+      </button>
       <pv-text-field
         label="Name *"
         formControlName="name"

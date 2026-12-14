@@ -1,3 +1,4 @@
+import type { ProductPicture } from '../../platform/product-picture';
 import { Injectable, inject } from '@angular/core';
 import { NOTIFIER } from '../../core/notifications/notifier';
 import { ProductDrafts } from '../../core/products/product-drafts';
@@ -26,9 +27,10 @@ export class ProductFormDialogs {
   create(
     trigger: HTMLElement | null = null,
     seed: Partial<ProductFormValues> | null = null,
+    picture: ProductPicture | null = null,
   ): Promise<SavedProduct | null> {
     const draft = this.android || seed !== null ? null : this.drafts.read();
-    return this.open(null, draft ?? seed ?? {}, seed?.barcodes ?? [], trigger);
+    return this.open(null, draft ?? seed ?? {}, seed?.barcodes ?? [], trigger, picture);
   }
 
   edit(productId: number, trigger: HTMLElement | null = null): Promise<SavedProduct | null> {
@@ -36,11 +38,16 @@ export class ProductFormDialogs {
     return this.open(productId, draft ?? {}, [], trigger);
   }
 
+  linkBarcode(productId: number, code: string, trigger: HTMLElement): Promise<SavedProduct | null> {
+    return this.open(productId, this.drafts.read(productId) ?? {}, [code], trigger);
+  }
+
   private async open(
     editId: number | null,
     seed: Partial<ProductFormValues>,
     scanned: readonly string[],
     trigger: HTMLElement | null,
+    picture: ProductPicture | null = null,
   ): Promise<SavedProduct | null> {
     const data = await this.forms.load(editId, seed);
     if (!('values' in data)) {
@@ -49,12 +56,22 @@ export class ProductFormDialogs {
       this.notifier.show({ message: `${name} could not be opened: ${reason}` });
       return null;
     }
+    const form =
+      editId !== null && scanned.length
+        ? {
+            ...data,
+            values: {
+              ...data.values,
+              barcodes: [...new Set([...data.values.barcodes, ...scanned])],
+            },
+          }
+        : data;
     const saved = await this.overlays.open<SavedProduct, ProductFormDialogData>(
       ProductFormComponent,
       {
         kind: this.android ? 'fullscreen' : 'wide-drawer',
         label: editId === null ? 'New product' : 'Edit product',
-        data: { data, scanned, keepDraft: !this.android },
+        data: { data: form, scanned, keepDraft: !this.android, ...(picture ? { picture } : {}) },
         trigger,
       },
     ).closed;

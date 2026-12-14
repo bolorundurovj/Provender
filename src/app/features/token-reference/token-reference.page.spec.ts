@@ -22,8 +22,10 @@ describe('TokenReferencePage', () => {
     const element = await render();
     const chips = [...element.querySelectorAll('.swatch__chip')].map((chip) => chip.className);
     expect(chips).toHaveLength(
-      COLOR_TOKENS.length + BRAND_TOKENS.length + STATUS_TOKENS.length * 3,
+      COLOR_TOKENS.length + BRAND_TOKENS.length + STATUS_TOKENS.length * 3 + 2,
     );
+    expect(chips).toContain('swatch__chip camera-foreground');
+    expect(chips).toContain('swatch__chip camera-background');
     expect(chips).toContain('swatch__chip swatch__chip--primary');
     expect(chips).toContain('swatch__chip swatch__chip--on-due-soon-container');
   });

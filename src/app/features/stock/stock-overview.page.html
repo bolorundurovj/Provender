@@ -116,7 +116,10 @@
                   <tr>
                     <th scope="row">
                       <a class="product" [routerLink]="['/stock', row.item.productId]">
-                        <span class="product__tile"><pv-icon name="stock" size="small" /></span>
+                        <span class="product__tile"
+                          ><pv-product-picture [filename]="row.item.product.pictureFileName"
+                            ><pv-icon name="stock" size="small" /></pv-product-picture
+                        ></span>
                         <span class="product__text">
                           <span class="product__name">{{ row.item.product.name }}</span>
                           <span class="product__group">{{ groupName(row.item) }}</span>

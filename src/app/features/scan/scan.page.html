@@ -1,0 +1,238 @@
+<div class="scanner">
+  <div class="stack">
+    <button
+      type="button"
+      class="camera"
+      (click)="toggle()"
+      [attr.aria-label]="
+        'Camera. ' + (unavailable() ? 'Scan or type a barcode, then press Enter' : hint())
+      "
+      [attr.aria-pressed]="active()"
+      [disabled]="unavailable()"
+    >
+      <video #video muted playsinline></video>
+      <span class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="hint">{{
+        unavailable() ? 'Scan or type a barcode, then press Enter' : hint()
+      }}</span>
+    </button>
+    <form (submit)="$event.preventDefault(); scan(barcode.value); barcode.value = ''">
+      <label for="barcode">USB scanner or keyboard</label>
+      <div class="line">
+        <input
+          #barcode
+          id="barcode"
+          type="text"
+          placeholder="Scan or type a barcode, then press Enter"
+          autocomplete="off"
+          [readOnly]="session.saving() || session.reading()"
+        /><button pvButton type="submit" [disabled]="session.saving() || session.reading()">
+          Submit
+        </button>
+      </div>
+      @if (session.error()) {
+        <span role="alert">{{ session.error() }}</span>
+      }
+    </form>
+    @if (session.pending(); as p) {
+      @let d = p.details;
+      @let location = d.locationName || stock.locations().get(d.product.locationId);
+      @let shop =
+        catalog.shops().get(d.product.shoppingLocationId ?? d.defaultShoppingLocationId ?? 0);
+      <section class="result" [attr.aria-label]="d.product.name">
+        <div class="line">
+          <span class="tile"
+            ><pv-product-picture [filename]="d.product.pictureFileName"
+              ><pv-icon name="stock" /></pv-product-picture
+          ></span>
+          <div>
+            <h2>{{ d.product.name }}</h2>
+            <span
+              >In stock: {{ amount(d.stockAmount, d.quantityUnitStock) }}
+              @if (location) {
+                · {{ location }}
+              }
+            </span>
+          </div>
+        </div>
+        @if (p.stockId) {
+          <small>{{ p.code }}</small>
+        }
+        @if (p.repeated) {
+          <div role="status">Scanned again. The amount was increased instead of booking twice.</div>
+        }
+        @if (session.mode() !== 'info' && session.mode() !== 'inventory') {
+          <div class="line qty">
+            <b>Amount</b
+            ><button
+              type="button"
+              pvButton="outlined"
+              aria-label="Decrease"
+              [disabled]="session.saving() || p.amount === 1"
+              (click)="session.adjust(-1)"
+            >
+              −
+            </button>
+            <strong>{{ amount(p.amount, d.quantityUnitStock) }}</strong><button
+              type="button"
+              pvButton="outlined"
+              aria-label="Increase"
+              [disabled]="session.saving()"
+              (click)="session.adjust(1)"
+            >
+              +
+            </button>
+          </div>
+        }
+        @if (session.mode() === 'purchase') {
+          <div class="line wrap chips">
+            @if (location) {
+              <span>{{ location }}</span>
+            }
+            <span>Due {{ due(p.due) }}</span>
+            @if (d.lastPrice !== null || shop) {
+              <span>
+                @if (d.lastPrice !== null) {
+                  {{ price(d.lastPrice, stock.currency()) }}
+                }
+                @if (shop) {
+                  {{ d.lastPrice !== null ? ' · ' : '' }}{{ shop }}
+                }
+              </span>
+            }
+          </div>
+        }
+        @if (session.mode() === 'info' && d.nextDueDate) {
+          <span>Due {{ due(d.nextDueDate) }}</span>
+        }
+        <div class="line wrap actions">
+          <button
+            type="button"
+            pvButton
+            [disabled]="session.saving() || session.reading()"
+            (click)="confirm()"
+          >
+            {{ action() }}</button><button
+            type="button"
+            pvButton="outlined"
+            [disabled]="session.saving()"
+            (click)="cancel()"
+          >
+            Cancel</button
+          ><a pvButton="text" [routerLink]="['/stock', d.product.id]">Product details</a>
+        </div>
+      </section>
+    }
+    @if (session.unknown(); as code) {
+      <section class="result" aria-label="New barcode">
+        <div>
+          Barcode {{ code }}
+          <h2>Not linked to a product in Grocy</h2>
+        </div>
+        @if (catalog.match(); as match) {
+          @if (match.barcode === code) {
+            <div class="lookup line">
+              @if (catalog.picture(); as picture) {
+                <img
+                  width="62"
+                  height="62"
+                  alt=""
+                  [src]="'data:' + picture.mime + ';base64,' + picture.base64"
+                />
+              }
+              <div>
+                <small
+                  >Found by the Grocy barcode lookup plugin
+                  @if (catalog.source(); as source) {
+                    ({{ source }})
+                  }</small
+                ><b>{{ match.name }}</b>
+              </div>
+            </div>
+          }
+        }
+        <div class="line wrap actions">
+          <button
+            type="button"
+            pvButton
+            [disabled]="catalog.loading()"
+            (click)="create($event.currentTarget)"
+          >
+            Create product</button
+          ><button type="button" pvButton="outlined" (click)="linking.set(true); catalog.select()">
+            Add barcode to an existing product</button
+          ><button type="button" pvButton="text" (click)="cancel()">Skip</button>
+        </div>
+        @if (linking()) {
+          <select #product aria-label="Product" (change)="create(product, +product.value)">
+            <option value="" disabled selected>Product</option>
+            @for (item of catalog.choices(); track item.id) {
+              <option [value]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        }
+      </section>
+    }
+  </div>
+  <div class="stack">
+    <section class="options">
+      <b>Send scans to</b>
+      <div class="dest" role="radiogroup" aria-label="Send scans to">
+        <button type="button" role="radio" aria-checked="true">Grocy</button
+        ><button type="button" role="radio" aria-checked="false" disabled>Barcode Buddy</button>
+      </div>
+      <b>Mode</b>
+      <div class="modes" role="radiogroup" aria-label="Scan mode">
+        @for (m of modes; track m[0]) {
+          <label [class.selected]="session.mode() === m[0]"
+            ><input
+              type="radio"
+              name="mode"
+              [disabled]="session.saving()"
+              [checked]="session.mode() === m[0]"
+              (change)="session.reset(m[0]); focus()"
+            />{{ m[1] }}</label
+          >
+        }
+      </div>
+      <label class="line"
+        ><input
+          type="checkbox"
+          [checked]="session.continuous()"
+          (change)="session.continuous.set(!session.continuous())"
+        /><span
+          ><b>Continuous scanning</b
+          ><small>{{
+            session.continuous()
+              ? 'The camera stays open after each booking'
+              : 'The scanner closes after one booking'
+          }}</small></span
+        ></label
+      >
+    </section>
+    <section class="history">
+      <header>
+        <h2>This session</h2>
+        <small
+          >{{ session.history().length }}
+          {{ session.history().length === 1 ? 'booking' : 'bookings' }}</small
+        >
+      </header>
+      @for (entry of session.history(); track entry) {
+        <div class="line">
+          <span>{{ entry.text }}<small>Grocy</small></span
+          ><button
+            pvButton="text"
+            type="button"
+            [disabled]="session.saving()"
+            (click)="session.undo(entry)"
+          >
+            Undo
+          </button>
+        </div>
+      } @empty {
+        <p>Scanned products appear here. Each booking can be undone.</p>
+      }
+    </section>
+  </div>
+</div>

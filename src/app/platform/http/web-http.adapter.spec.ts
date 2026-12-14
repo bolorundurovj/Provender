@@ -28,6 +28,25 @@ describe('WebHttpAdapter', () => {
     vi.useRealTimers();
   });
 
+  it('reads saved product pictures without corrupting binary bytes', async () => {
+    const result = adapter.send({ ...base, binary: true });
+    const call = controller.expectOne(base.url);
+    expect(call.request.responseType).toBe('arraybuffer');
+    call.flush(new Uint8Array([255, 216, 255, 224]).buffer);
+    expect(await result).toMatchObject({ kind: 'response', response: { body: '/9j/4A==' } });
+  });
+  it('sends raw file bytes to Grocy', async () => {
+    const pending = adapter.send({
+      ...base,
+      method: 'PUT',
+      body: { type: 'file', mime: 'image/jpeg', value: '/9j/' },
+    });
+    const request = controller.expectOne(base.url);
+    expect(request.request.headers.get('Content-Type')).toBe('image/jpeg');
+    expect(request.request.body).toEqual(new Uint8Array([255, 216, 255]).buffer);
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    expect((await pending).kind).toBe('response');
+  });
   it('returns status, content type and text body of a success', async () => {
     const pending = adapter.send(base);
     const request = controller.expectOne('/api/system/info');

@@ -1,3 +1,4 @@
+import { ProductPictureComponent } from '../../ui/product-picture/product-picture.component';
 import { MealPlanStore } from '../../core/recipes/meal-plan.store';
 import { TodayComponent } from './today.component';
 import { ChoresDueComponent } from './chores-due.component';
@@ -38,6 +39,7 @@ const CARD_ICONS: Readonly<Record<StatusKind, IconName>> = {
 @Component({
   selector: 'pv-dashboard-page',
   imports: [
+    ProductPictureComponent,
     TodayComponent,
     ChoresDueComponent,
     AndroidDashboardComponent,

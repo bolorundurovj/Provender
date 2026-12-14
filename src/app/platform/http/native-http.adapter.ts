@@ -67,9 +67,10 @@ export class NativeHttpAdapter implements HttpPort {
       url: request.url,
       method: request.method,
       headers: { ...request.headers, ...contentTypeHeader(request) },
-      responseType: 'text',
+      responseType: request.binary ? 'arraybuffer' : 'text',
       connectTimeout: request.timeoutMs,
       readTimeout: request.timeoutMs,
+      ...(request.body?.type === 'file' ? { dataType: 'file' } : {}),
       ...(request.body ? { data: request.body.value } : {}),
     };
     return new Promise((resolve) => {
@@ -113,6 +114,7 @@ export class NativeHttpAdapter implements HttpPort {
 }
 
 function contentTypeHeader(request: HttpRequest): Record<string, string> {
+  if (request.body?.type === 'file') return { 'Content-Type': request.body.mime };
   if (request.body?.type === 'json') {
     return { 'Content-Type': 'application/json' };
   }

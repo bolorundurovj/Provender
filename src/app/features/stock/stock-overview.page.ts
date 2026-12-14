@@ -1,3 +1,4 @@
+import { ProductPictureComponent } from '../../ui/product-picture/product-picture.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -32,6 +33,7 @@ import { DEFAULT_SORT, type SortColumn, nextSort, sortRows, statusChips } from '
 @Component({
   selector: 'pv-stock-overview-page',
   imports: [
+    ProductPictureComponent,
     FailedBookingComponent,
     AndroidStockComponent,
     ButtonComponent,

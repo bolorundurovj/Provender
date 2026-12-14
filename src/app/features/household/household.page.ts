@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, computed } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HouseholdStore } from '../../core/household/household.store';
 import { UI_PLATFORM } from '../../platform/platform';
@@ -17,7 +17,11 @@ export class HouseholdPage {
   private readonly path = inject(ActivatedRoute).snapshot.routeConfig?.path;
   protected readonly kind =
     this.path === 'chores' || this.path === 'tasks' ? this.path : 'batteries';
-  protected readonly rows = this.store[this.kind];
+  private readonly scanned = Number(inject(ActivatedRoute).snapshot.queryParams['scan']);
+  protected readonly rows = computed(() => {
+    const all = this.store[this.kind]();
+    return this.scanned ? all.filter((row) => row.id === this.scanned) : all;
+  });
   constructor() {
     void this.store.load(this.kind);
   }

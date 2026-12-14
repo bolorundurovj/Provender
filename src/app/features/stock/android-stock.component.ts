@@ -1,3 +1,4 @@
+import { ProductPictureComponent } from '../../ui/product-picture/product-picture.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -31,7 +32,14 @@ import { sortByStatus, statusChips } from './stock-sort';
 
 @Component({
   selector: 'pv-android-stock',
-  imports: [FailedBookingComponent, ChipComponent, IconComponent, RouterLink, StatusChipComponent],
+  imports: [
+    ProductPictureComponent,
+    FailedBookingComponent,
+    ChipComponent,
+    IconComponent,
+    RouterLink,
+    StatusChipComponent,
+  ],
   templateUrl: './android-stock.component.html',
   styleUrl: './android-stock.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

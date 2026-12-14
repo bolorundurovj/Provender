@@ -1,3 +1,5 @@
+import { ProductPictureComponent } from '../product-picture/product-picture.component';
+import { readPicture, type ProductPicture } from '../../platform/product-picture';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -35,6 +37,7 @@ import {
 } from './saving-dialog.component';
 
 export interface ProductFormDialogData {
+  readonly picture?: ProductPicture;
   readonly data: ProductFormData;
   // Barcodes that came from a scan, labelled "From the scan".
   readonly scanned: readonly string[];
@@ -81,6 +84,7 @@ function orNull(id: number | null): number | null {
 @Component({
   selector: 'pv-product-form',
   imports: [
+    ProductPictureComponent,
     ButtonComponent,
     ChipComponent,
     IconComponent,
@@ -110,6 +114,15 @@ export class ProductFormComponent {
   private readonly now = inject(CLOCK);
 
   protected readonly data = this.dialog.data;
+  protected readonly picture = signal<ProductPicture | null>(this.dialog.picture ?? null);
+  protected async selectPicture(field: HTMLInputElement): Promise<void> {
+    const file = field.files?.[0];
+    if (!file) return;
+    field.value = '';
+    const image = await readPicture(file);
+    if (image) this.picture.set(image);
+    else this.notifier.show({ message: 'Choose a JPEG, PNG or WebP picture up to 20 MB.' });
+  }
   protected readonly creating = this.data.editId === null;
   protected readonly title = this.creating ? 'New product' : 'Edit product';
   protected readonly keepDraft = this.dialog.keepDraft;
@@ -299,7 +312,7 @@ export class ProductFormComponent {
     if (this.saving() || this.nameMissing()) return;
     await this.addBarcode();
     if (this.duplicate()) return;
-    const values = this.values();
+    const values = { ...this.values(), picture: this.picture() };
     const save = this.forms.save(
       this.data,
       values,

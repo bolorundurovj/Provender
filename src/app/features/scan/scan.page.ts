@@ -1,0 +1,151 @@
+import { ProductPictureComponent } from '../../ui/product-picture/product-picture.component';
+import {
+  type AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  type ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { CLOCK } from '../../core/clock/clock';
+import { formatAmount, formatDueDate, formatMoney } from '../../core/stock/format';
+import { StockStore } from '../../core/stock/stock.store';
+import { NEVER_DUE_DATE } from '../../api/grocy/stock.models';
+import { WEB_CAMERA } from '../../platform/scanner/web-camera';
+import { ButtonComponent } from '../../ui/button/button.component';
+import { IconComponent } from '../../ui/icon/icon.component';
+import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
+import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
+import { ScanCatalog } from './scan-catalog';
+import { modes, ScanSession } from './scan-session';
+
+@Component({
+  selector: 'pv-scan',
+  imports: [ProductPictureComponent, RouterLink, ButtonComponent, IconComponent],
+  providers: [ScanSession, ScanCatalog],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './scan.page.html',
+  styleUrl: './scan.page.scss',
+})
+export class ScanPage implements AfterViewInit {
+  protected readonly session = inject(ScanSession);
+  protected readonly catalog = inject(ScanCatalog);
+  protected readonly stock = inject(StockStore);
+  private readonly clock = inject(CLOCK);
+  private readonly forms = inject(ProductFormDialogs);
+  private readonly dialogs = inject(TransactionDialogs);
+  private readonly camera = inject(WEB_CAMERA);
+  private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('barcode');
+  private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
+  private stop: (() => void) | undefined;
+  protected readonly active = signal(false);
+  protected readonly unavailable = signal(false);
+  protected readonly linking = signal(false);
+  protected readonly modes = modes;
+  protected readonly hint = computed(() => modes.find((m) => m[0] === this.session.mode())?.[2]);
+  protected readonly amount = formatAmount;
+  protected readonly price = formatMoney;
+  protected readonly action = computed(() => {
+    const p = this.session.pending();
+    if (!p) return '';
+    const mode = this.session.mode();
+    if (mode === 'info') return 'Done';
+    if (mode === 'inventory') return 'Enter the stock amount';
+    return (
+      {
+        purchase: 'Purchase ',
+        consume: 'Consume ',
+        spoiled: 'Consume (spoiled) ',
+        open: 'Mark as opened: ',
+        list: 'Add to shopping list: ',
+      }[mode] + formatAmount(p.amount, p.details.quantityUnitStock)
+    );
+  });
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.stop?.());
+    void this.catalog.load();
+  }
+  ngAfterViewInit(): void {
+    this.focus();
+  }
+  protected focus(): void {
+    this.field().nativeElement.focus({ preventScroll: true });
+  }
+  protected due(value: string): string {
+    return value === NEVER_DUE_DATE ? 'Never overdue' : formatDueDate(value, this.clock());
+  }
+  protected toggle(): void {
+    if (this.active()) {
+      this.stop?.();
+      this.active.set(false);
+      return;
+    }
+    this.active.set(true);
+    this.stop = this.camera(
+      this.video().nativeElement,
+      (code) => {
+        if (!this.session.unknown()) void this.scan(code);
+      },
+      () => {
+        this.unavailable.set(true);
+        this.active.set(false);
+        this.focus();
+      },
+    );
+  }
+  protected async scan(code: string): Promise<void> {
+    this.linking.set(false);
+    this.focus();
+    await this.session.scan(code);
+    const unknown = this.session.unknown();
+    if (unknown) void this.catalog.lookup(unknown);
+  }
+  protected cancel(): void {
+    this.session.reset();
+    this.focus();
+  }
+  private complete(): void {
+    if (this.active() && !this.session.continuous()) this.toggle();
+    this.cancel();
+  }
+  protected async confirm(): Promise<void> {
+    const p = this.session.pending();
+    if (!p) return;
+    const mode = this.session.mode();
+    if (mode === 'info') {
+      this.cancel();
+      return;
+    }
+    if (mode === 'inventory') {
+      if (this.active()) this.toggle();
+      if (await this.dialogs.inventory(p.details.product.id)) this.complete();
+    } else if (await this.session.confirm()) this.complete();
+  }
+  protected async create(trigger: EventTarget | null, productId?: number): Promise<void> {
+    if (!(trigger instanceof HTMLElement)) return;
+    const code = this.session.unknown();
+    const match = this.catalog.match();
+    const saved = productId
+      ? await this.forms.linkBarcode(productId, code, trigger)
+      : await this.forms.create(
+          trigger,
+          {
+            barcodes: [code],
+            ...(match?.barcode === code
+              ? {
+                  name: match.name,
+                  locationId: match.locationId ?? 0,
+                  unitId: match.quantityUnitStockId ?? 0,
+                  purchaseUnitId: match.quantityUnitPurchaseId,
+                }
+              : {}),
+          },
+          this.catalog.picture(),
+        );
+    if (saved) this.complete();
+  }
+}

@@ -39,3 +39,11 @@ export const systemConfigSchema = v.pipe(
 export function getSystemConfig(): ApiRequest<GrocyConfig> {
   return { service: 'grocy', method: 'GET', path: 'system/config', schema: systemConfigSchema };
 }
+
+export function lookupPluginName(pluginClass: string): string | null {
+  const name = pluginClass.trim().replace(/BarcodeLookupPlugin$/, '');
+  if (name === '') {
+    return null;
+  }
+  return name.replace(/([a-z])([A-Z])/g, '$1 $2');
+}

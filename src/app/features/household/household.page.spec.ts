@@ -12,7 +12,10 @@ describe('Household page', () => {
       TestBed.configureTestingModule({
         providers: [
           { provide: UI_PLATFORM, useValue: 'web' },
-          { provide: ActivatedRoute, useValue: { snapshot: { routeConfig: { path } } } },
+          {
+            provide: ActivatedRoute,
+            useValue: { snapshot: { queryParams: {}, routeConfig: { path } } },
+          },
           { provide: HouseholdStore, useValue: { load, error: () => ({ [path]: true }) } },
         ],
       });

@@ -52,7 +52,10 @@
     <div class="product__column">
       <section class="card summary" aria-label="Amount in stock">
         <div class="summary__head">
-          <span class="summary__tile"><pv-icon name="stock" size="large" /></span>
+          <span class="summary__tile"
+            ><pv-product-picture [filename]="details.product.pictureFileName"
+              ><pv-icon name="stock" size="large" /></pv-product-picture
+          ></span>
           <div class="summary__text">
             <span class="summary__amount">{{ amount(details) }}</span>
             <span class="summary__opened">{{ opened(details) }}</span>

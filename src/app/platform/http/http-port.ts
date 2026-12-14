@@ -1,6 +1,7 @@
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 export type HttpBody =
+  | { readonly type: 'file'; readonly value: string; readonly mime: string }
   | { readonly type: 'json'; readonly value: unknown }
   | { readonly type: 'form'; readonly value: Readonly<Record<string, string>> };
 
@@ -9,6 +10,7 @@ export interface HttpRequest {
   readonly url: string;
   readonly headers: Readonly<Record<string, string>>;
   readonly body?: HttpBody;
+  readonly binary?: boolean;
   readonly timeoutMs: number;
   readonly signal?: AbortSignal;
 }

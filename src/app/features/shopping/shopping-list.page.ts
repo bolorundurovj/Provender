@@ -1,3 +1,4 @@
+import { ProductPictureComponent } from '../../ui/product-picture/product-picture.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { DEFAULT_SHOPPING_LIST } from '../../api/grocy/shopping-list';
@@ -19,7 +20,13 @@ import { type ShoppingListRow, ShoppingListStore } from './shopping-list.store';
 
 @Component({
   selector: 'pv-shopping-list-page',
-  imports: [ButtonComponent, ChipComponent, IconComponent, NgTemplateOutlet],
+  imports: [
+    ProductPictureComponent,
+    ButtonComponent,
+    ChipComponent,
+    IconComponent,
+    NgTemplateOutlet,
+  ],
   templateUrl: './shopping-list.page.html',
   styleUrls: [
     './shopping-list.page.scss',
@@ -98,6 +105,9 @@ export class ShoppingListPage implements OnDestroy {
     await this.store.addProduct(productId, Math.max(1, deficit));
   }
 
+  protected pictureName(id: number): string | null {
+    return this.stock.items().find((row) => row.productId === id)?.product.pictureFileName ?? null;
+  }
   protected inStock(productId: number): string {
     const item = this.stock.items().find((row) => row.productId === productId);
     const product = item?.product ?? this.store.products().find((row) => row.id === productId);

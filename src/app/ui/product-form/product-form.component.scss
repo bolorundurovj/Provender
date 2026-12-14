@@ -371,3 +371,34 @@
     }
   }
 }
+
+.pf__picture {
+  overflow: hidden;
+  padding: 0;
+}
+
+.pf__picture img {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pf--web .pf__picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  background: var(--pv-color-surface-container);
+  color: var(--pv-color-on-surface-variant);
+  border: 1px dashed var(--pv-color-outline);
+  border-radius: var(--pv-radius-small);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pf--web .pf__picture:has(img) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}

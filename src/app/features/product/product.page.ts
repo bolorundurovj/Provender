@@ -1,3 +1,4 @@
+import { ProductPictureComponent } from '../../ui/product-picture/product-picture.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -37,7 +38,14 @@ import { ProductStore } from './product.store';
 
 @Component({
   selector: 'pv-product-page',
-  imports: [ButtonComponent, ChipComponent, IconComponent, RouterLink, StatusChipComponent],
+  imports: [
+    ProductPictureComponent,
+    ButtonComponent,
+    ChipComponent,
+    IconComponent,
+    RouterLink,
+    StatusChipComponent,
+  ],
   templateUrl: './product.page.html',
   styleUrl: './product.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

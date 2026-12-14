@@ -209,6 +209,7 @@ export const productBarcodes: EntityDefinition<ProductBarcode, ProductBarcodeInp
 };
 
 export interface ProductRecord {
+  readonly pictureFileName?: string | null;
   readonly id: number;
   readonly name: string;
   readonly description: string | null;
@@ -228,6 +229,7 @@ export interface ProductRecord {
 }
 
 export interface ProductInput {
+  readonly pictureFileName?: string;
   readonly name: string;
   readonly description?: string;
   readonly productGroupId?: number;
@@ -250,6 +252,7 @@ export const products: EntityDefinition<ProductRecord, ProductInput> = {
     v.object({
       id,
       name: v.string(),
+      picture_file_name: v.optional(nullableText),
       description: nullableText,
       product_group_id: nullableId,
       location_id: id,
@@ -266,6 +269,7 @@ export const products: EntityDefinition<ProductRecord, ProductInput> = {
       active: flag,
     }),
     v.transform((row): ProductRecord => ({
+      ...(row.picture_file_name ? { pictureFileName: row.picture_file_name } : {}),
       id: row.id,
       name: row.name,
       description: row.description,
@@ -303,6 +307,7 @@ export const products: EntityDefinition<ProductRecord, ProductInput> = {
       default_best_before_days_after_open: input.defaultDueDaysAfterOpen,
       default_best_before_days_after_freezing: input.defaultDueDaysAfterFreezing,
       quick_consume_amount: input.quickConsumeAmount,
+      picture_file_name: input.pictureFileName,
       parent_product_id: input.parentProductId,
     };
   },

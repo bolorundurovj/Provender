@@ -180,6 +180,7 @@ describe('DashboardPage', () => {
   it('offers New product in the page header, which opens the product form', () => {
     const create = vi.spyOn(TestBed.inject(ProductFormDialogs), 'create').mockResolvedValue(null);
     const actions = renderPageActions();
+    expect(actions.root.querySelector('a')?.getAttribute('href')).toBe('/scan');
     const button = actions.root.querySelector<HTMLButtonElement>('button');
     expect(button?.textContent.trim()).toBe('New product');
     button?.click();

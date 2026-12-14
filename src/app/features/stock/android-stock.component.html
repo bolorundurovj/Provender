@@ -81,7 +81,10 @@
       } @else {
         <div class="row">
           <a class="row__main" [routerLink]="['/stock', row.item.productId]">
-            <span class="row__tile"><pv-icon name="stock" /></span>
+            <span class="row__tile"
+              ><pv-product-picture [filename]="row.item.product.pictureFileName"
+                ><pv-icon name="stock" /></pv-product-picture
+            ></span>
             <span class="row__text">
               <span class="row__name">{{ row.item.product.name }}</span>
               <span class="row__meta">{{ amount(row.item) }} · {{ location(row.item) }}</span>
