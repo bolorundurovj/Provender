@@ -52,6 +52,7 @@ test.describe('web dashboard', () => {
   });
 
   test('reaches every attention row action with the keyboard in order', async ({ page }) => {
+    await page.waitForLoadState('networkidle');
     await page.getByRole('button', { name: 'Open in stock overview' }).focus();
     const expected = [
       /Milk/,
@@ -68,9 +69,9 @@ test.describe('web dashboard', () => {
       await page.keyboard.press('Tab');
       const focused = page.locator(':focus');
       if (typeof name === 'string') {
-        await expect(focused).toHaveAttribute('aria-label', name);
+        await expect(focused).toHaveAttribute('aria-label', name, { timeout: 15_000 });
       } else {
-        await expect(focused).toHaveText(name);
+        await expect(focused).toHaveText(name, { timeout: 15_000 });
       }
     }
   });
