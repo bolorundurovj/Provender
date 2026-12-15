@@ -1,3 +1,4 @@
+import { UI_PLATFORM } from '../../platform/platform';
 import { HouseholdStore } from '../../core/household/household.store';
 import { Injectable, computed, effect, inject, untracked } from '@angular/core';
 import { ShoppingCount } from '../../core/shopping/shopping-count';
@@ -21,18 +22,26 @@ export class NavigationBadges {
     };
   });
 
+  readonly android = computed(() => {
+    const badges = this.values();
+    return { '/stock': badges['/stock'], '/more': { count: badges['/chores'].count, alert: true } };
+  });
+
   constructor() {
+    const android = inject(UI_PLATFORM) === 'android';
     effect(() => {
       if (this.shell.connected()) {
         untracked(() => {
           void this.stock.refresh();
           void this.household.load('chores');
           void this.household.load('tasks');
+          if (android) void this.household.load('batteries');
         });
       } else {
         this.household.reset();
       }
     });
+    if (android) return;
     effect(() => {
       this.shopping.changed();
       if (this.shell.connected()) {

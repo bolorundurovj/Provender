@@ -1,3 +1,4 @@
+import { NavigationBadges } from './shells/web/navigation-badges';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { UI_PLATFORM } from './platform/platform';
@@ -11,5 +12,6 @@ import { WebShellComponent } from './shells/web/web-shell.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
+  protected readonly badges = inject(NavigationBadges).android;
   protected readonly platform = inject(UI_PLATFORM);
 }

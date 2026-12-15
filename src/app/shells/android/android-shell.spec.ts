@@ -1,3 +1,7 @@
+import { NOTIFIER } from '../../core/notifications/notifier';
+import { HouseholdStore } from '../../core/household/household.store';
+import { StockStore } from '../../core/stock/stock.store';
+import { AccountSession } from '../../core/account/account-session';
 import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -47,6 +51,7 @@ describe('AndroidShellComponent', () => {
     minimize = vi.fn(() => Promise.resolve());
     TestBed.configureTestingModule({
       providers: [
+        { provide: NOTIFIER, useValue: { show: vi.fn() } },
         {
           provide: SYSTEM_BACK,
           useValue: {
@@ -140,7 +145,9 @@ describe('AndroidShellComponent', () => {
   it('lists the More sections and keeps More current on their pages with a back button', async () => {
     await router.navigateByUrl('/more');
     await settle();
-    expect([...element.querySelectorAll('.more__heading')].map((h) => h.textContent.trim())).toEqual(
+    expect(
+      [...element.querySelectorAll('.more__heading')].map((h) => h.textContent.trim()),
+    ).toEqual(
       ANDROID_MORE.map((section) =>
         section.heading === 'Administration' ? 'Account' : section.heading,
       ),
@@ -157,6 +164,34 @@ describe('AndroidShellComponent', () => {
     const back = vi.spyOn(TestBed.inject(Location), 'back');
     element.querySelector<HTMLButtonElement>('.app-bar [aria-label="Back"]')?.click();
     expect(back).toHaveBeenCalledOnce();
+  });
+
+  it('uses live household, location and admin counts on More', async () => {
+    const household = TestBed.inject(HouseholdStore);
+    const account = TestBed.inject(AccountSession);
+    vi.spyOn(account, 'refreshUserCount').mockResolvedValue(undefined);
+    account.admin.set(true);
+    account.userCount.set(3);
+    const row = { id: 1, name: 'Test', when: '', due: '2000-01-01', overdue: true, meta: '' };
+    household.chores.set([row]);
+    household.tasks.set([row]);
+    household.batteries.set([row, { ...row, id: 2, due: null }]);
+    vi.spyOn(TestBed.inject(StockStore), 'locations').mockReturnValue(new Map([[1, 'Kitchen']]));
+    await router.navigateByUrl('/more');
+    await settle();
+    for (const label of [
+      '1 location',
+      '1 due today or overdue',
+      '1 open',
+      '1 due for charging',
+      '3 users and their permissions',
+    ])
+      expect(element.textContent).toContain(label);
+    expect(element.querySelector('.more__badge')?.textContent).toBe('1');
+    household.chores.set([]);
+    await settle();
+    expect(element.querySelector('.more__badge')).toBeNull();
+    expect(element.textContent).toContain('0 due today or overdue');
   });
 
   it('announces badge counts with the tab name', async () => {

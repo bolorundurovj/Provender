@@ -90,6 +90,14 @@ function schedule(type: string, count: number): string {
     : type.replaceAll('_', ' ');
 }
 
+export function taskSummary(
+  category: string | undefined,
+  due: string,
+  assignee: string | undefined,
+): string {
+  return [category, due, assignee].filter(Boolean).join(' \u00b7 ');
+}
+
 function timing(time: string | null, now: Date): Pick<HouseholdRow, 'due' | 'when' | 'overdue'> {
   const due = time?.slice(0, 10) ?? null;
   const today = localIsoDate(now);
@@ -123,6 +131,11 @@ export class HouseholdStore {
   readonly busy = signal(false);
   readonly due = computed(() =>
     this.chores().filter((row) => row.due !== null && row.due <= localIsoDate(this.now())),
+  );
+  readonly charging = computed(
+    () =>
+      this.batteries().filter((row) => row.due !== null && row.due <= localIsoDate(this.now()))
+        .length,
   );
   private epoch = 0;
 
@@ -285,13 +298,11 @@ export class HouseholdStore {
                 categoryId: t.category_id ?? null,
                 assignedToUserId: t.assigned_to_user_id ?? null,
                 ...date,
-                meta: [
+                meta: taskSummary(
                   t.category?.name,
                   date.due ? date.when : 'No due date',
                   t.assigned_to_user?.display_name ?? t.assigned_to_user?.username,
-                ]
-                  .filter(Boolean)
-                  .join(' · '),
+                ),
               };
             })
         : null;

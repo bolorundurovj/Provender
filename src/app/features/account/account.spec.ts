@@ -81,6 +81,21 @@ function setup() {
   return { http, show, confirm, open, close, session, users, account };
 }
 describe('Account and users', () => {
+  it('counts users for admins only and discards results after sign out', async () => {
+    const { http, session } = setup();
+    http.respond(recordedOutcome(list), recordedOutcome(forbidden), recordedOutcome(list));
+    await session.refreshUserCount();
+    expect(session.userCount()).toBe(1);
+    await session.refreshUserCount();
+    expect(session.userCount()).toBeNull();
+    const pending = session.refreshUserCount();
+    session.clear();
+    await pending;
+    await session.refreshUserCount();
+    expect(session.userCount()).toBeNull();
+    expect(http.requests).toHaveLength(3);
+  });
+
   it('allows only confirmed administrators and clears stale access', async () => {
     const { http, session } = setup();
     http.respond(current, admin, current, recordedOutcome(forbidden));

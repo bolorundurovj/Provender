@@ -26,7 +26,7 @@ import { CONNECTION_SOURCE } from '../connection/connection-config';
 import { CLOCK } from '../clock/clock';
 import { StockStore } from '../stock/stock.store';
 import { NOTIFIER, type Notification } from '../notifications/notifier';
-import { HouseholdStore } from './household.store';
+import { HouseholdStore, taskSummary } from './household.store';
 
 function setup() {
   const http = new FakeHttpPort();
@@ -50,6 +50,10 @@ function setup() {
 }
 
 describe('Household', () => {
+  it('puts a task category before the date and assignee, omitting missing values', () => {
+    expect(taskSummary('Home', 'Due today', 'Sam')).toBe('Home \u00b7 Due today \u00b7 Sam');
+    expect(taskSummary(undefined, 'No due date', undefined)).toBe('No due date');
+  });
   for (const [kind, list, after, action, undo] of [
     ['chores', [f0, f1], [f5, f1], f4, f6],
     ['tasks', [f2], [f8], f7, f9],

@@ -39,7 +39,7 @@ export class MealPlanPage {
     return new Date(day + 'T12:00').toLocaleDateString('en-GB', {
       weekday: this.android ? 'long' : 'short',
       day: 'numeric',
-      month: 'short',
+      month: this.android ? 'long' : 'short',
     });
   }
   protected add(day: string): void {

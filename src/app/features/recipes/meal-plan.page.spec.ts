@@ -19,7 +19,10 @@ describe('Planning meals', () => {
       totals: () => [],
       error: () => false,
       busy: () => false,
-      onDay: () => [],
+      onDay: (day: string) => (day === '2026-12-14' ? [{ id: 1, done: true }] : []),
+      section: () => 'Dinner',
+      name: () => 'Peas on toast',
+      today: '2026-12-14',
       days,
       offset,
     };
@@ -38,6 +41,8 @@ describe('Planning meals', () => {
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelectorAll('section')).toHaveLength(7);
+    expect(root.querySelector('article small')?.textContent).toBe('Dinner');
+    expect(root.querySelector('h2')?.textContent).toContain('Monday 14 December \u00b7 Today');
     root.querySelector<HTMLButtonElement>('[aria-label="Next week"]')?.click();
     fixture.detectChanges();
     expect(offset()).toBe(1);
@@ -46,7 +51,7 @@ describe('Planning meals', () => {
       MealDialog,
       expect.objectContaining({
         kind: 'sheet',
-        data: { day: '2026-12-21', label: 'Add to Monday 21 Dec', store },
+        data: { day: '2026-12-21', label: 'Add to Monday 21 December', store },
       }),
     );
   });

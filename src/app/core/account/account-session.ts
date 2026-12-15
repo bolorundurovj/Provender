@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { Router, type CanActivateFn } from '@angular/router';
 import { Api } from '../../api/core/api.service';
-import { permissions, profile, type Person } from '../../api/grocy/accounts';
+import { permissions, profile, users, type Person } from '../../api/grocy/accounts';
 import { CredentialStore } from '../credentials/credential-store';
 
 export function initialsOf(name: string): string {
@@ -15,6 +15,13 @@ export class AccountSession {
   private readonly api = inject(Api);
   private readonly credentials = inject(CredentialStore);
   readonly user = signal<Person | null>(null);
+  readonly userCount = signal<number | null>(null);
+  async refreshUserCount(): Promise<void> {
+    if (!this.admin()) return;
+    const generation = this.generation;
+    const result = await this.api.request(users());
+    if (generation === this.generation) this.userCount.set(result.ok ? result.value.length : null);
+  }
   readonly admin = signal(false);
   readonly base = computed(
     () => this.credentials.connection()?.grocy.baseUrl.replace(/\/+$/, '') ?? '',
@@ -23,6 +30,7 @@ export class AccountSession {
   private generation = 0;
   clear(): void {
     this.generation++;
+    this.userCount.set(null);
     this.user.set(null);
     this.admin.set(false);
     this.loading.set(false);

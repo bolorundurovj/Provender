@@ -59,3 +59,19 @@
   color: var(--pv-color-on-surface-variant);
   font-size: var(--pv-type-supporting-size);
 }
+
+.more__badge {
+  border-radius: var(--pv-radius-full);
+  min-width: var(--pv-space-6);
+  padding-inline: var(--pv-space-1);
+  text-align: center;
+  line-height: var(--pv-space-6);
+  background: var(--pv-color-expired);
+  color: var(--pv-color-surface-container-lowest);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.more__item > pv-icon {
+  color: var(--pv-color-on-surface-variant);
+}
