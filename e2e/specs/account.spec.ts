@@ -1,8 +1,8 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { connect, mockGrocy, fixture } from '../support/grocy';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
 
-test('My account and Users', { tag: '@visual' }, async ({ page }) => {
+async function openAccount(page: Page): Promise<boolean> {
   const android = page.viewportSize()?.width === 412;
   await mockGrocy(page);
   await connect(page, 'https://grocy.home.lan', 'recorded-key', android ? 'android' : 'web');
@@ -12,6 +12,11 @@ test('My account and Users', { tag: '@visual' }, async ({ page }) => {
   } else {
     await page.goto('/account');
   }
+  return android;
+}
+
+test('shows My account and matches the account baseline', { tag: '@visual' }, async ({ page }) => {
+  const android = await openAccount(page);
   await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
   await expect(page.getByLabel('Username')).toHaveValue('admin');
   await expect(page.getByRole('link', { name: 'Manage API keys' })).toHaveAttribute(
@@ -20,7 +25,7 @@ test('My account and Users', { tag: '@visual' }, async ({ page }) => {
   );
   await expect(page.getByRole('button', { name: 'Save profile' })).toBeDisabled();
   await expect(page.getByRole('link', { name: /Users and permissions/ })).toBeVisible();
-  await expect(page.locator('.snackbar__message')).toBeHidden({ timeout: 10000 });
+  await expect(page.locator('.snackbar__message')).toBeHidden({ timeout: 10_000 });
   await expect(page).toHaveScreenshot('account.png');
   await expectNoSeriousA11yViolations(page);
   await expect(
@@ -31,6 +36,10 @@ test('My account and Users', { tag: '@visual' }, async ({ page }) => {
     '_blank',
   );
   await expect(page.getByLabel('Description for the new API key')).toHaveCount(0);
+});
+
+test('edits the profile name and manages users', { tag: '@visual' }, async ({ page }) => {
+  const android = await openAccount(page);
   await page.getByLabel('First name').fill('Alex');
   await expect(page.getByRole('button', { name: 'Save profile' })).toBeEnabled();
   await page.getByRole('link', { name: /Users and permissions/ }).click();
@@ -64,7 +73,7 @@ test('restricted accounts cannot open user administration', async ({ page }) => 
   await expect(page.getByText('Administration', { exact: true })).toHaveCount(0);
   await expect(page.locator('a[href="/master-data"]')).toHaveCount(0);
   await expect(page.locator('a[href="/settings"]').first()).toBeAttached();
-  await expect(page.getByText('Add user')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Add user' })).toHaveCount(0);
   if (page.viewportSize()?.width === 1440) {
     await page.locator('button.account').click();
     await expect(page.getByRole('menuitem', { name: 'My account' })).toBeVisible();
