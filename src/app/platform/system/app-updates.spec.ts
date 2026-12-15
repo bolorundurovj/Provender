@@ -244,6 +244,49 @@ describe('UpdateService', () => {
     expect(deployedVersion).not.toHaveBeenCalled();
   });
 
+  it('formats the last-checked date in the status text', async () => {
+    const { service } = webSetup('1.0.0');
+    await vi.waitFor(() => {
+      expect(service.current()).toBe('1.0.0');
+    });
+    service.latest.set({ version: '1.0.0', notes: [], prerelease: false });
+    service.lastChecked.set(new Date(Date.now() - 86_400_000));
+    expect(service.statusText()).toContain('yesterday');
+    service.lastChecked.set(new Date(2026, 0, 2, 8, 30));
+    expect(service.statusText()).toContain('Jan');
+  });
+
+  it('ignores invalid and draft releases', async () => {
+    const deployedVersion = vi.fn<() => Promise<string | null>>().mockResolvedValue(null);
+    const releases = vi
+      .fn<(includePrerelease: boolean) => Promise<readonly unknown[]>>()
+      .mockResolvedValue([null, { tag_name: 'bad' }, { draft: true, tag_name: 'v9.9.9' }]);
+    const releaseByTag = vi.fn<(tag: string) => Promise<unknown>>().mockResolvedValue(null);
+    const { service } = setup(true, { deployedVersion, releases, releaseByTag });
+    await vi.waitFor(() => {
+      expect(service.current()).toBe('1.0.0');
+    });
+    await service.checkNow();
+    expect(service.latest()).toBeNull();
+    expect(service.available()).toBeNull();
+  });
+
+  it('checks immediately when automatic checks are re-enabled', async () => {
+    const { service, deployedVersion } = webSetup(
+      '1.1.0',
+      webRelease,
+      new Map([['provender.updates.auto', 'false']]),
+    );
+    await vi.waitFor(() => {
+      expect(service.current()).toBe('1.0.0');
+    });
+    service.setAutomatic(true);
+    await vi.waitFor(() => {
+      expect(service.available()?.version).toBe('1.1.0');
+    });
+    expect(deployedVersion).toHaveBeenCalled();
+  });
+
   it('does nothing on download when no update is available', () => {
     const { service } = webSetup('1.0.0');
     const open = vi.spyOn(window, 'open').mockReturnValue(window);
@@ -269,6 +312,12 @@ describe('default update fetcher', () => {
       new Response(JSON.stringify({ tag_name: 'v1.2.3' }), { status: 200 }),
     );
     await expect(fetcher.releases(false)).resolves.toEqual([{ tag_name: 'v1.2.3' }]);
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify([{ tag_name: 'v1.2.3' }]), { status: 200 }),
+    );
+    await expect(fetcher.releases(true)).resolves.toEqual([{ tag_name: 'v1.2.3' }]);
+    fetchMock.mockResolvedValueOnce(new Response('[]', { status: 200 }));
+    await expect(fetcher.deployedVersion()).resolves.toBeNull();
     fetchMock.mockRejectedValueOnce(new Error('offline'));
     await expect(fetcher.releaseByTag('v1.2.3')).resolves.toBeNull();
     await expect(defaultUpdateFetcher(null).deployedVersion()).resolves.toBeNull();
