@@ -48,7 +48,7 @@ test.beforeEach(async ({ page }) => {
 
 test(
   'keyboard scanner, one confirmation and session undo',
-  { tag: '@visual' },
+  { tag: ['@visual', '@slow'] },
   async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
     await mockGrocy(page);

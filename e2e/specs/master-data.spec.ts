@@ -21,7 +21,7 @@ for (const platform of ['web', 'android'] as const) {
       await page.goto('/master-data');
       await expect(page.getByRole('button', { name: 'Products 6' })).toBeVisible();
     });
-    test('uses Add across every Master data list', async ({ page }) => {
+    test('uses Add across every Master data list', { tag: '@slow' }, async ({ page }) => {
       test.setTimeout(60_000);
       const links = page.locator('nav[aria-label="Master data"] button');
       await expect(links).toHaveCount(10);

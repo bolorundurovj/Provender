@@ -80,6 +80,9 @@ jobs:
       - run: npm run e2e:visual
         env:
           CI: 'true'
+      - run: npm run e2e:slow
+        env:
+          CI: 'true'
       - uses: actions/upload-artifact@v7
         if: always()
         with:

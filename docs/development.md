@@ -17,27 +17,28 @@ npm 11 blocks dependency install scripts unless listed under `allowScripts` in `
 
 ## Scripts
 
-| Script                          | Purpose                                                                             |
-| ------------------------------- | ----------------------------------------------------------------------------------- |
-| `start`                         | Dev server                                                                          |
-| `build`                         | Production web build to `dist/provender/browser`                                    |
-| `lint`, `lint:fix`              | ESLint (TypeScript and templates) and Stylelint                                     |
-| `format`, `format:check`        | Prettier                                                                            |
-| `typecheck`                     | `tsc` for app, specs and E2E                                                        |
-| `test`                          | Unit and component tests once                                                       |
-| `test:watch`                    | Same, watching                                                                      |
-| `test:coverage`                 | Tests with the 85% coverage gate; reports in `coverage/provender`                   |
-| `coverage:changed`              | 85% gate on lines changed since `origin/master` (override with `COVERAGE_BASE`)     |
-| `test:tools`                    | Tests for repository tooling in `scripts/`                                          |
-| `e2e`                           | Playwright end-to-end and accessibility tests, without visual comparison            |
-| `e2e:visual`                    | All Playwright tests including visual comparison                                    |
-| `e2e:update-baselines`          | Regenerates visual baselines in the Linux Playwright image (Docker)                 |
-| `testenv:up`, `testenv:down`    | Start or remove the disposable Grocy and Barcode Buddy (`docker/test/compose.yaml`) |
-| `testenv:seed`, `testenv:reset` | Seed test data; recreate and seed (about 20 s)                                      |
-| `check:branch`                  | Validates the current branch name                                                   |
-| `android:sync`                  | Web build and `cap sync android`                                                    |
-| `android:build:debug`           | Debug APK in `android/app/build/outputs/apk/debug`                                  |
-| `android:open`                  | Opens the Android project in Android Studio                                         |
+| Script                          | Purpose                                                                                   |
+| ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `start`                         | Dev server                                                                                |
+| `build`                         | Production web build to `dist/provender/browser`                                          |
+| `lint`, `lint:fix`              | ESLint (TypeScript and templates) and Stylelint                                           |
+| `format`, `format:check`        | Prettier                                                                                  |
+| `typecheck`                     | `tsc` for app, specs and E2E                                                              |
+| `test`                          | Unit and component tests once                                                             |
+| `test:watch`                    | Same, watching                                                                            |
+| `test:coverage`                 | Tests with the 85% coverage gate; reports in `coverage/provender`                         |
+| `coverage:changed`              | 85% gate on lines changed since `origin/master` (override with `COVERAGE_BASE`)           |
+| `test:tools`                    | Tests for repository tooling in `scripts/`                                                |
+| `e2e`                           | Playwright end-to-end and accessibility tests, without visual comparison or `@slow` tests |
+| `e2e:slow`                      | The long-running `@slow` tests excluded from the default local runs                       |
+| `e2e:visual`                    | All Playwright tests including visual comparison                                          |
+| `e2e:update-baselines`          | Regenerates visual baselines in the Linux Playwright image (Docker)                       |
+| `testenv:up`, `testenv:down`    | Start or remove the disposable Grocy and Barcode Buddy (`docker/test/compose.yaml`)       |
+| `testenv:seed`, `testenv:reset` | Seed test data; recreate and seed (about 20 s)                                            |
+| `check:branch`                  | Validates the current branch name                                                         |
+| `android:sync`                  | Web build and `cap sync android`                                                          |
+| `android:build:debug`           | Debug APK in `android/app/build/outputs/apk/debug`                                        |
+| `android:open`                  | Opens the Android project in Android Studio                                               |
 
 ## One command
 
