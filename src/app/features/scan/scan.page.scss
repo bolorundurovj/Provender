@@ -35,17 +35,26 @@ form,
 }
 
 video {
+  background: var(--pv-camera-background);
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
 }
 
 .hint {
   position: absolute;
   inset: auto 16px 16px;
   opacity: 0.88;
+}
+
+.camera[aria-pressed='true'] .hint {
+  opacity: 1;
+  padding: var(--pv-space-1) var(--pv-space-2);
+  border-radius: var(--pv-radius-small);
+  background: color-mix(in srgb, var(--pv-camera-background) 80%, transparent);
 }
 
 .frame {
@@ -66,6 +75,10 @@ i {
   border: solid currentcolor;
   border-width: 4px 0 0 4px;
   border-radius: 12px 0 0;
+}
+
+.camera[aria-pressed='true'] i {
+  filter: drop-shadow(0 0 2px var(--pv-camera-background));
 }
 
 i:nth-child(even) {
