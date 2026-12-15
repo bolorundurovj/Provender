@@ -1,6 +1,7 @@
 {
   "name": "provender",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Android and web client for Grocy",
   "private": true,
   "packageManager": "npm@11.17.0",
