@@ -1,4 +1,8 @@
 <ng-template #headActions>
+  <a routerLink="/journal" pvButton="outlined"
+    ><pv-icon name="journal" size="small" />Stock journal</a
+  >
+  <a routerLink="/scan" pvButton="outlined"><pv-icon name="scan" size="small" />Scan</a>
   <button type="button" pvButton (click)="newProduct($event)">
     <pv-icon name="plus" size="small" />New product
   </button>

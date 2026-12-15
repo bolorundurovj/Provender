@@ -17,6 +17,11 @@ test.describe('stock journal (web)', () => {
   });
 
   test('shows bookings in a table and filters by type', async ({ page }) => {
+    const width = await page.getByRole('table').evaluate((table) => ({
+      table: table.clientWidth,
+      container: table.parentElement?.clientWidth ?? 0,
+    }));
+    expect(width.table).toBeGreaterThanOrEqual(width.container - 1);
     await expect(page.getByRole('table').getByRole('rowheader')).toHaveCount(5);
     await expect(page.getByRole('button', { name: /^Undo / })).toHaveCount(1);
     await page

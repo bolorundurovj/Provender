@@ -11,6 +11,19 @@ test.describe('web stock overview', () => {
     await expect(page.getByRole('table')).toBeVisible();
   });
 
+  test('offers journal and scanner shortcuts alongside product creation', async ({ page }) => {
+    const actions = page.locator('.page-header__actions');
+    await expect(actions.getByRole('button', { name: 'New product' })).toBeVisible();
+    await expect(
+      page.getByRole('group', { name: 'Status' }).getByRole('button', { name: /All/ }),
+    ).toBeVisible();
+    await actions.getByRole('link', { name: 'Stock journal' }).click();
+    await expect(page).toHaveURL(/\/journal$/);
+    await page.goBack();
+    await actions.getByRole('link', { name: 'Scan' }).click();
+    await expect(page).toHaveURL(/\/scan$/);
+  });
+
   test('is a semantic table whose sortable columns announce their sort state', async ({ page }) => {
     const table = page.getByRole('table');
     await expect(table.getByRole('columnheader')).toHaveText([
