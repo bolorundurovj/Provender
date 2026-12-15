@@ -41,7 +41,7 @@ npm 11 blocks dependency install scripts unless listed under `allowScripts` in `
 
 ## One command
 
-- `npm run check` or `make check`: format, lint, typecheck, tooling tests, unit tests with the coverage gate, production build. Stops at the first failure. The pre-push hook runs it.
+- `npm run check` or `make check`: format, lint, typecheck, tooling tests, unit tests with the coverage gate, production build. Stops at the first failure. The pre-push hook runs the slimmer `npm run check:push` instead: branch name, lint, typecheck and unit tests.
 - `npm run check:all` or `make check-all`: `check` plus E2E, accessibility and visual tests and the Android debug build.
 
 ## Make

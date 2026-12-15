@@ -21,6 +21,7 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.tools.json",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:tools && npm run test:coverage && npm run build",
     "check:all": "npm run check && node scripts/check-browser.mjs && npm run android:build:debug",
+    "check:push": "node scripts/branch-name.mjs && npm run lint && npm run typecheck && npm run test",
     "lint": "ng lint && npm run lint:styles",
     "lint:fix": "ng lint --fix && stylelint \"src/**/*.scss\" --fix",
     "lint:styles": "stylelint \"src/**/*.scss\" --allow-empty-input",

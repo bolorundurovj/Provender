@@ -77,7 +77,7 @@ Resuming: read this file, the task and its comments, `git log` on the branch, th
 
 ## Quality gates
 
-Run `npm run check` (or `make check`) before every commit; the pre-push hook runs it too. It covers format, lint, types, tooling tests, unit tests with the 85% coverage gate (statements, branches, functions, lines) and the production build. Before review also run `npm run check:all` (or `make check-all`), which adds E2E, accessibility and visual tests and the Android debug build, plus `npm run coverage:changed` (85% of changed lines) and contract and integration tests when API code is touched.
+Run `npm run check` (or `make check`) before every commit; the pre-push hook runs the slimmer `npm run check:push` (branch name, lint, typecheck, unit tests) to keep pushes fast, while CI runs the full gates. It covers format, lint, types, tooling tests, unit tests with the 85% coverage gate (statements, branches, functions, lines) and the production build. Before review also run `npm run check:all` (or `make check-all`), which adds E2E, accessibility and visual tests and the Android debug build, plus `npm run coverage:changed` (85% of changed lines) and contract and integration tests when API code is touched.
 
 Never lower thresholds, exclude files to pass, add ignore comments to hide failures, delete meaningful tests or update a visual baseline to hide a regression. A rule exception must be narrow and carry a comment with its reason. A temporary waiver needs owner approval on the task and a follow-up task.
 

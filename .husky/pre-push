@@ -1,2 +1,1 @@
-node scripts/branch-name.mjs
-npm run check
+npm run check:push
