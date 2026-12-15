@@ -1,6 +1,6 @@
 import lint from '@commitlint/lint';
 import load from '@commitlint/load';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { isValidBranchName } from './branch-name.mjs';
 
 describe('branch names', () => {
@@ -10,6 +10,7 @@ describe('branch names', () => {
     'test/e2e-smoke-PROVE-8',
     'fix/crash-on-launch-NO-PROVE',
     'master',
+    'release-please--branches--master--components--provender',
     'dependabot/npm_and_yarn/vitest-5.1.3',
   ])('accepts %s', (name) => {
     expect(isValidBranchName(name)).toBe(true);
@@ -26,6 +27,7 @@ describe('branch names', () => {
     'feat/new-thing-NO-PROVE',
     'fix/NO-PROVE',
     'main',
+    'release-please--branches--master-extra',
   ])('rejects %s', (name) => {
     expect(isValidBranchName(name)).toBe(false);
   });
@@ -58,6 +60,18 @@ describe('commit messages', () => {
     'ci(deps): bump actions/checkout from 5 to 6',
   ])('accepts "%s"', async (message) => {
     expect((await check(message)).valid).toBe(true);
+  });
+
+  it('allows only the Release Please version title on its own branch without a task footer', async () => {
+    try {
+      vi.stubEnv('GITHUB_HEAD_REF', 'release-please--branches--master--components--provender');
+      expect((await check('chore(release): release 0.1.0')).valid).toBe(true);
+      expect((await check('chore(release): release something')).valid).toBe(false);
+      vi.stubEnv('GITHUB_HEAD_REF', 'feat/example-PROVE-1');
+      expect((await check('chore(release): release 0.1.0')).valid).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it.each([

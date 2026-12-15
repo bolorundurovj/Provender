@@ -22,6 +22,8 @@ const hotfixPattern = /^fix\/[a-z0-9]+(-[a-z0-9]+)*-NO-PROVE$/;
 export function isValidBranchName(name) {
   return (
     LONG_LIVED_BRANCHES.includes(name) ||
+    // Release Please manages one root package on master.
+    name === 'release-please--branches--master--components--provender' ||
     BOT_BRANCH_PREFIXES.some((prefix) => name.startsWith(prefix)) ||
     pattern.test(name) ||
     hotfixPattern.test(name)

@@ -2,6 +2,8 @@ const TASK_FOOTER = /^Refs: PROVE-\d+(, PROVE-\d+)*$/m;
 const HOTFIX_FOOTER = /^Refs: NO-PROVE$/m;
 const TASK_KEY = /\b(NO-)?PROVE(-\d+)?\b/;
 
+// Release Please uses the generated PR title as its single-line commit.
+const RELEASE_TITLE = /^chore\(release\): release \d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?$/;
 const DEPENDENCY_BOT = /^(build|ci)\(deps(-dev)?\): bump /;
 
 export default {
@@ -11,7 +13,11 @@ export default {
     {
       rules: {
         'footer-task-key': ({ raw, type }) => [
-          TASK_FOOTER.test(raw ?? '') || (type === 'fix' && HOTFIX_FOOTER.test(raw ?? '')),
+          (process.env.GITHUB_HEAD_REF ===
+            'release-please--branches--master--components--provender' &&
+            RELEASE_TITLE.test((raw ?? '').trim())) ||
+            TASK_FOOTER.test(raw ?? '') ||
+            (type === 'fix' && HOTFIX_FOOTER.test(raw ?? '')),
           'end with the task key on its own line, for example "Refs: PROVE-12" (hotfixes of type fix may use "Refs: NO-PROVE")',
         ],
         'subject-no-task-key': ({ subject }) => [

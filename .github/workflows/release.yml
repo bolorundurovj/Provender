@@ -3,20 +3,68 @@ name: Release
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
+    branches: [master]
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.repository }}
+  group: release-${{ github.event_name }}-${{ github.sha }}
   cancel-in-progress: false
 
 env:
   HUSKY: '0'
 
 jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+      revision: ${{ steps.release.outputs.sha }}
+      release_id: ${{ steps.release.outputs.id }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        if: github.event_name == 'push'
+        id: release
+        with:
+          target-branch: master
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # Format only generated files, using tooling installed from the trusted master revision.
+      - uses: actions/checkout@v7
+        if: steps.release.outputs.prs_created == 'true'
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+      - uses: actions/setup-node@v7
+        if: steps.release.outputs.prs_created == 'true'
+        with:
+          node-version-file: .nvmrc
+      - name: Format the generated release PR
+        if: steps.release.outputs.prs_created == 'true'
+        run: |
+          branch=release-please--branches--master--components--provender
+          npm ci --ignore-scripts
+          git fetch origin "refs/heads/$branch"
+          git switch --detach FETCH_HEAD
+          node_modules/.bin/prettier --write CHANGELOG.md .release-please-manifest.json
+          git add CHANGELOG.md .release-please-manifest.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'chore(release): format generated release files' -m 'Refs: PROVE-78'
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+
   version:
+    needs: release-please
+    if: github.event_name == 'workflow_dispatch' || needs.release-please.outputs.created == 'true'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.meta.outputs.version }}
@@ -31,10 +79,14 @@ jobs:
         with:
           node-version-file: .nvmrc
       - id: meta
+        env:
+          RELEASE_TAG: ${{ needs.release-please.outputs.tag }}
+          RELEASE_SHA: ${{ needs.release-please.outputs.revision }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            git merge-base --is-ancestor HEAD origin/master
-            node scripts/release-version.mjs "$GITHUB_REF_NAME"
+            test "$RELEASE_SHA" = "$GITHUB_SHA"
+            node scripts/release-version.mjs "$RELEASE_TAG"
+            jq -er '.["."]' .release-please-manifest.json | grep -Fx "${RELEASE_TAG#v}"
           fi
           node scripts/release-version.mjs | jq -r '"version=\(.version)","stable=\(.stable)"' >> "$GITHUB_OUTPUT"
           echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/provender" >> "$GITHUB_OUTPUT"
@@ -111,14 +163,15 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: [version, checks, apk, image]
+    if: github.event_name == 'push' && needs.release-please.outputs.created == 'true'
+    needs: [release-please, version, checks, apk, image]
     environment: release
     runs-on: ubuntu-latest
     permissions:
       contents: write
       packages: write
     env:
+      RELEASE_ID: ${{ needs.release-please.outputs.release_id }}
       IMAGE: ${{ needs.version.outputs.image }}
       VERSION: ${{ needs.version.outputs.version }}
       STABLE: ${{ needs.version.outputs.stable }}
@@ -129,9 +182,12 @@ jobs:
           merge-multiple: true
       - name: Check release approval and install publication tools
         env:
+          GH_TOKEN: ${{ github.token }}
           APPROVED_TAG: ${{ vars.APPROVED_TAG }}
         run: |
-          test "$APPROVED_TAG" = "$GITHUB_REF_NAME"
+          test "$APPROVED_TAG" = "v$VERSION"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '[.draft, .tag_name, .target_commitish] | @tsv' > draft.tsv
+          printf 'true\tv%s\t%s\n' "$VERSION" "$GITHUB_SHA" | diff - draft.tsv
           sudo apt-get update
           sudo apt-get install -y skopeo
           find "$ANDROID_HOME/build-tools" -name apksigner -printf '%h\n' | sort -V | tail -1 >> "$GITHUB_PATH"
@@ -167,12 +223,12 @@ jobs:
             skopeo --override-arch "$arch" copy "docker://$ref" "dir:$arch"
             skopeo inspect "dir:$arch" | jq -er '.Architecture' | grep -Fx "$arch"
           done
-          printf '\nWeb image: %s\n' "$ref" >> notes.md
-          options=()
+          gh api "repos/$GH_REPO/releases/$RELEASE_ID" --jq '.body' > release.md
+          printf '\nWeb image: %s\n' "$ref" >> release.md
+          gh release upload "v$VERSION" "Provender-$VERSION.apk" SHA256SUMS certificate-sha256.txt notes.md --clobber
+          prerelease=true
           if [[ "$STABLE" == true ]]; then
+            prerelease=false
             skopeo copy --all "docker://$ref" "docker://$IMAGE:latest"
-          else
-            options+=(--prerelease)
           fi
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Provender $VERSION" \
-            --notes-file notes.md "${options[@]}" "Provender-$VERSION.apk" SHA256SUMS certificate-sha256.txt
+          gh release edit "v$VERSION" --target "$GITHUB_SHA" --notes-file release.md --draft=false --prerelease="$prerelease"
