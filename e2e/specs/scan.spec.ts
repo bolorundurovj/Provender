@@ -118,6 +118,10 @@ test(
       page.getByText('Found by the Grocy barcode lookup plugin (Open Food Facts)'),
     ).toBeVisible();
     await expect(page.locator('.lookup img')).toHaveAttribute('src', /^data:image\/png;base64,/);
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('.lookup img').evaluate(async (img: HTMLImageElement) => {
+      await img.decode().catch(() => undefined);
+    });
     await expect(page).toHaveScreenshot('unknown.png');
     await page.route('**/api/objects/product_barcodes*', (route) =>
       route.fulfill({ json: fixture('objects-product-barcodes') }),

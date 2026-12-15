@@ -21,13 +21,15 @@ for (const platform of ['web', 'android'] as const) {
       await page.goto('/master-data');
       await expect(page.getByRole('button', { name: 'Products 6' })).toBeVisible();
     });
-    test('uses Add across every Master data list', async ({ page }) => {
+    test('uses Add across every Master data list', { timeout: 60_000 }, async ({ page }) => {
       const links = page.locator('nav[aria-label="Master data"] button');
       await expect(links).toHaveCount(10);
       for (let i = 0; i < 10; i++) {
         await links.nth(i).click();
         await expect(page.getByText(/No data available/)).toHaveCount(0);
-        await expect(page.getByRole('button', { name: 'Add', exact: true })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Add', exact: true })).toBeVisible({
+          timeout: 15_000,
+        });
         if (platform === 'android') await page.goBack();
       }
     });

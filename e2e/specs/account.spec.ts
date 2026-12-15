@@ -45,6 +45,7 @@ test('edits the profile name and manages users', { tag: '@visual' }, async ({ pa
   await page.getByRole('link', { name: /Users and permissions/ }).click();
   await expect(page.getByText('All permissions', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Delete/ })).toHaveCount(0);
+  await expect(page.locator('.snackbar__message')).toBeHidden({ timeout: 10_000 });
   await expect(page).toHaveScreenshot('users.png');
   await expectNoSeriousA11yViolations(page);
   await page.getByRole('button', { name: 'Add user' }).click();
