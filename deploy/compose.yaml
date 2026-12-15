@@ -1,0 +1,8 @@
+services:
+  provender:
+    image: ${PROVENDER_IMAGE:?Set PROVENDER_IMAGE to the approved image}
+    ports:
+      - '127.0.0.1:8080:8080'
+    environment:
+      GROCY_URL: ${GROCY_URL:?Set the Grocy base URL without a trailing slash}
+    restart: unless-stopped

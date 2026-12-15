@@ -7,14 +7,19 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+def appVersion = new groovy.json.JsonSlurper().parseText(providers.exec {
+    workingDir rootDir.parentFile
+    commandLine 'node', 'scripts/release-version.mjs'
+}.standardOutput.asText.get())
+
 android {
     namespace = "app.provender"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "app.provender"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersion.code
+        versionName appVersion.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

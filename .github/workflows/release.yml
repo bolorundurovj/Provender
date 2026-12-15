@@ -1,0 +1,178 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+env:
+  HUSKY: '0'
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      image: ${{ steps.meta.outputs.image }}
+      stable: ${{ steps.meta.outputs.stable }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - id: meta
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            git merge-base --is-ancestor HEAD origin/master
+            node scripts/release-version.mjs "$GITHUB_REF_NAME"
+          fi
+          node scripts/release-version.mjs | jq -r '"version=\(.version)","stable=\(.stable)"' >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/provender" >> "$GITHUB_OUTPUT"
+          previous=$(git describe --tags --match 'v[0-9]*' --abbrev=0 HEAD^ 2>/dev/null || true)
+          npm run --silent changelog -- ${previous:+"$previous..HEAD"} > notes.md
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: notes.md
+
+  checks:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  apk:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm run android:build:release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-apk
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+
+  image:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+      - name: Build both architectures and test the image
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y skopeo
+          docker buildx create --use
+          docker buildx build --platform linux/amd64,linux/arm64 --provenance=false \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --output type=oci,dest=image.tar .
+          for arch in amd64 arm64; do
+            skopeo --override-arch "$arch" copy oci-archive:image.tar "docker-archive:$arch.tar:provender:test"
+            docker run --rm -v trivy-cache:/root/.cache/trivy -v "$PWD/$arch.tar:/image.tar:ro" aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 image \
+              --input /image.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 1
+          done
+          docker load -i amd64.tar
+          bash deploy/smoke.sh provender:test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-oci
+          path: image.tar
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [version, checks, apk, image]
+    environment: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      IMAGE: ${{ needs.version.outputs.image }}
+      VERSION: ${{ needs.version.outputs.version }}
+      STABLE: ${{ needs.version.outputs.stable }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: '{web-oci,release-notes,unsigned-apk}'
+          merge-multiple: true
+      - name: Check release approval and install publication tools
+        env:
+          APPROVED_TAG: ${{ vars.APPROVED_TAG }}
+        run: |
+          test "$APPROVED_TAG" = "$GITHUB_REF_NAME"
+          sudo apt-get update
+          sudo apt-get install -y skopeo
+          find "$ANDROID_HOME/build-tools" -name apksigner -printf '%h\n' | sort -V | tail -1 >> "$GITHUB_PATH"
+      - name: Sign and verify APK
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          EXPECTED: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: |
+          umask 077
+          store="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$store"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$store"
+          apk="Provender-$VERSION.apk"
+          apksigner sign --ks "$store" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD --out "$apk" app-release-unsigned.apk
+          apksigner verify --verbose --print-certs "$apk" > verification.txt
+          fingerprint=$(awk '/^Signer #1 certificate SHA-256 digest:/ {print $NF}' verification.txt)
+          [[ "$fingerprint" =~ ^[a-f0-9]{64}$ && "$fingerprint" == "${EXPECTED,,}" ]]
+          printf '%s\n' "$fingerprint" > certificate-sha256.txt
+          sha256sum "$apk" > SHA256SUMS
+      - name: Publish the tested image and matching GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          printf '%s' "$GH_TOKEN" | skopeo login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          skopeo copy --all --digestfile digest.txt oci-archive:image.tar "docker://$IMAGE:$VERSION"
+          ref="$IMAGE@$(cat digest.txt)"
+          for arch in amd64 arm64; do
+            skopeo --override-arch "$arch" copy "docker://$ref" "dir:$arch"
+            skopeo inspect "dir:$arch" | jq -er '.Architecture' | grep -Fx "$arch"
+          done
+          printf '\nWeb image: %s\n' "$ref" >> notes.md
+          options=()
+          if [[ "$STABLE" == true ]]; then
+            skopeo copy --all "docker://$ref" "docker://$IMAGE:latest"
+          else
+            options+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Provender $VERSION" \
+            --notes-file notes.md "${options[@]}" "Provender-$VERSION.apk" SHA256SUMS certificate-sha256.txt

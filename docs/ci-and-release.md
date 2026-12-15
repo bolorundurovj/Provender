@@ -43,3 +43,7 @@ act push -j security -e push-event.json --env GITLEAKS_ENABLE_UPLOAD_ARTIFACT=fa
 See the [release procedure](release.md) for changelog generation, publishing, upgrades and rollback.
 
 Semantic Versioning; web image and Android APK share one version. Tags `vX.Y.Z` (pre-releases `-alpha.n`, `-beta.n`, `-rc.n`) on `master`. Changelog and release notes are generated from Conventional Commits and list the task keys. No release is published or deployed without owner approval recorded on the release task. Rollback: redeploy the previous web image tag; previous APKs stay on GitHub Releases.
+
+## Release workflow
+
+`.github/workflows/release.yml` reuses CI, builds an optimized unsigned APK and exports an OCI archive for AMD64 and ARM64. Manual dispatch is a dry run. A matching version tag on master also enables the protected signing and publishing job after all checks pass. Configure the release environment and approval variable as described in [the release procedure](release.md).

@@ -1,6 +1,6 @@
 {
   "name": "provender",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Android and web client for Grocy",
   "private": true,
   "packageManager": "npm@11.17.0",
@@ -36,6 +36,7 @@
     "e2e:update-baselines": "node scripts/update-baselines.mjs",
     "android:sync": "npm run build && cap sync android",
     "android:build:debug": "npm run android:sync && node scripts/gradle.mjs assembleDebug",
+    "android:build:release": "npm run android:sync && node scripts/gradle.mjs assembleRelease",
     "android:open": "cap open android",
     "testenv:up": "docker compose -f docker/test/compose.yaml up -d --wait",
     "testenv:down": "docker compose -f docker/test/compose.yaml down -v",
