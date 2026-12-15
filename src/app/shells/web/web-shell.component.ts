@@ -4,10 +4,11 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { PageActions } from '../../core/navigation/page-actions.service';
 import { PageTitle } from '../../core/navigation/page-title.service';
 import { type ThemePreference, ThemeService } from '../../core/theme/theme.service';
+import { UpdateService } from '../../platform/system/app-updates';
 import { SegmentedComponent } from '../../ui/forms/segmented.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { LogoComponent } from '../../ui/logo/logo.component';
@@ -34,6 +35,7 @@ const MENU_ROUTES: Readonly<Record<Exclude<UserMenuChoice, 'sign-out'>, string>>
     IconComponent,
     LogoComponent,
     ReactiveFormsModule,
+    RouterLink,
     SegmentedComponent,
     WebNavComponent,
   ],
@@ -50,6 +52,7 @@ export class WebShellComponent {
   protected readonly pageHeader = inject(PageActions).header;
   protected readonly navigation = WEB_NAVIGATION;
   protected readonly badges = inject(NavigationBadges).values;
+  protected readonly updates = inject(UpdateService);
   protected readonly themes: readonly { value: ThemePreference; label: string }[] = [
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },

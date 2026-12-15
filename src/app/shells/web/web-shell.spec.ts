@@ -24,6 +24,7 @@ import { PageActions } from '../../core/navigation/page-actions.service';
 import { ThemeService } from '../../core/theme/theme.service';
 import { PlaceholderPage } from '../../features/placeholder/placeholder.page';
 import { HTTP_PORT } from '../../platform/http/provide-http';
+import { UpdateService } from '../../platform/system/app-updates';
 import { SECRET_STORE } from '../../platform/secure-storage/secret-store';
 import { WEB_NAVIGATION } from '../navigation';
 import { ShellStore } from '../shell.store';
@@ -144,6 +145,16 @@ describe('WebShellComponent', () => {
     const current = links().filter((link) => link.getAttribute('aria-current') === 'page');
     expect(current.map((link) => link.textContent.trim())).toEqual([item.label]);
     expect(element.querySelector('h1')?.textContent).toBe(item.label);
+  });
+
+  it('shows an update pill linking to Settings when an update is available', async () => {
+    const updates = TestBed.inject(UpdateService);
+    updates.current.set('1.0.0');
+    updates.latest.set({ version: '1.1.0', notes: [], prerelease: false });
+    await settle();
+    const pill = element.querySelector<HTMLAnchorElement>('.update-pill');
+    expect(pill?.textContent).toContain('Update 1.1.0 available');
+    expect(pill?.getAttribute('href')).toBe('/settings');
   });
 
   it('offers a skip link to the main content', () => {

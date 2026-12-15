@@ -32,6 +32,23 @@
 
   <main id="main-content" class="main" tabindex="-1">
     <pv-connection-notice class="connection" />
+    @if (isDashboard() && updates.available(); as update) {
+      @if (updates.showBanner()) {
+        <div class="update-banner" role="status">
+          <span class="update-banner__main">
+            <pv-icon name="download" />
+            <span class="update-banner__text">
+              <span>App update available</span>
+              <small>Version {{ update.version }} · you have {{ updates.current() }}</small>
+            </span>
+          </span>
+          <span class="update-banner__actions">
+            <button type="button" class="update-banner__later" (click)="updates.dismiss()">Later</button>
+            <a class="update-banner__view" routerLink="/settings">View update</a>
+          </span>
+        </div>
+      }
+    }
     <ng-content />
   </main>
 

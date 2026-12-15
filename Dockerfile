@@ -5,6 +5,7 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY angular.json tsconfig.json tsconfig.app.json ./
 COPY public/ public/
 COPY src/ src/
+COPY scripts/write-version.mjs scripts/release-version.mjs ./scripts/
 RUN npm run build
 COPY deploy/default.conf.template deploy/csp.mjs ./
 RUN node csp.mjs

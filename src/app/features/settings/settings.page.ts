@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
 import { UI_PLATFORM } from '../../platform/platform';
 import { APP_VERSION } from '../../platform/system/app-version';
+import { UpdateService } from '../../platform/system/app-updates';
 import { ThemeService } from '../../core/theme/theme.service';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { IconComponent } from '../../ui/icon/icon.component';
@@ -21,6 +22,7 @@ import { SettingsStore } from './settings.store';
 })
 export class SettingsPage {
   protected readonly scanner = inject(ScanPreferences);
+  protected readonly updates = inject(UpdateService);
   protected readonly admin = inject(AccountSession).admin;
   protected readonly home = inject(HomeName);
   protected readonly store = inject(SettingsStore);

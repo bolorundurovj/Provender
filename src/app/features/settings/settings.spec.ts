@@ -12,7 +12,8 @@ import { PREFERENCE_STORE } from '../../platform/storage/preference-store';
 import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
 import { StockStore } from '../../core/stock/stock.store';
 import { CredentialStore } from '../../core/credentials/credential-store';
-import { UI_PLATFORM } from '../../platform/platform';
+import { IS_NATIVE_PLATFORM, UI_PLATFORM } from '../../platform/platform';
+import { UpdateService } from '../../platform/system/app-updates';
 import { SettingsStore } from './settings.store';
 import { SettingsPage } from './settings.page';
 
@@ -25,6 +26,7 @@ function setup() {
       SettingsStore,
       provideRouter([]),
       { provide: UI_PLATFORM, useValue: 'android' },
+      { provide: IS_NATIVE_PLATFORM, useValue: true },
       {
         provide: PREFERENCE_STORE,
         useValue: {
@@ -48,7 +50,7 @@ function setup() {
       },
     ],
   });
-  return { http, refresh, store: TestBed.inject(SettingsStore) };
+  return { http, refresh, prefs, store: TestBed.inject(SettingsStore) };
 }
 describe('Settings', () => {
   it('loads the account and server, then refreshes stock only on successful changes', async () => {
@@ -101,5 +103,35 @@ describe('Settings', () => {
     radios[2]?.click();
     expect(policy.mode()).toBe('allow-all');
     expect(refresh).toHaveBeenCalledTimes(2);
+  });
+  it('renders Android app updates and persists the automatic-check toggle', async () => {
+    const { http, prefs } = setup();
+    http.respond(...[info, user, days].map(recordedOutcome));
+    const updates = TestBed.inject(UpdateService);
+    updates.current.set('1.0.0');
+    updates.latest.set({
+      version: '1.1.0',
+      notes: ['Faster scanning'],
+      downloadUrl: 'https://github.test/Provender-1.1.0.apk',
+      size: '18.4 MB',
+      prerelease: false,
+    });
+    const fixture = TestBed.createComponent(SettingsPage);
+    const el = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('App updates');
+    expect(el.textContent).toContain('Version 1.1.0 is available');
+    expect(el.textContent).toContain('What’s new in 1.1.0');
+    expect(el.textContent).toContain('Faster scanning');
+    expect(el.textContent).toContain('Download size 18.4 MB');
+    expect(el.textContent).toContain('Download');
+    const row = [...el.querySelectorAll<HTMLLabelElement>('.scan-setting')].find((label) =>
+      label.textContent.includes('Check for updates automatically'),
+    );
+    row?.querySelector<HTMLInputElement>('input')?.click();
+    expect(updates.automatic()).toBe(false);
+    expect(prefs.get('provender.updates.auto')).toBe('false');
   });
 });

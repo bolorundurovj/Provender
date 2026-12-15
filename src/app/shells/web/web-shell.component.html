@@ -22,6 +22,11 @@
     </div>
     <pv-web-nav class="sidebar__nav" [groups]="navigation" [badges]="badges()" />
     <div class="footer">
+      @if (updates.showBanner() && updates.available(); as update) {
+        <a class="update-pill" routerLink="/settings">
+          <pv-icon name="download" size="small" /><span>Update {{ update.version }} available</span>
+        </a>
+      }
       <ng-content select="[pvUpdateNotice]" />
       @if (shell.account(); as account) {
         <button

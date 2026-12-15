@@ -115,6 +115,20 @@
   border-top: 1px solid var(--pv-color-outline-variant);
 }
 
+.update-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--pv-space-2);
+  padding: var(--pv-space-2) calc(var(--pv-space-2) + 2px);
+  border-radius: var(--pv-radius-small);
+  background: var(--pv-color-primary-container);
+  color: var(--pv-color-on-primary-container);
+  font-size: var(--pv-type-supporting-size);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
 .account {
   display: flex;
   gap: calc(var(--pv-space-2) + 2px);
@@ -258,6 +272,7 @@
 }
 
 .search__button:focus-visible,
+.update-pill:focus-visible,
 .account:focus-visible,
 .topbar__button:focus-visible {
   outline: 2px solid var(--pv-color-primary);

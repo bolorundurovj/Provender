@@ -14,6 +14,7 @@ import { CONNECT_PATH } from '../../core/connection/require-connection.guard';
 import { PageActions } from '../../core/navigation/page-actions.service';
 import { PageTitle } from '../../core/navigation/page-title.service';
 import { SYSTEM_BACK } from '../../platform/system/system-back';
+import { UpdateService } from '../../platform/system/app-updates';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { OverlayService } from '../../ui/overlay/overlay.service';
 import { ANDROID_MORE, ANDROID_TABS, FAB_PATHS } from '../navigation';
@@ -41,6 +42,7 @@ export class AndroidShellComponent {
   readonly badges = input<Readonly<Record<string, NavBadge>>>({});
 
   protected readonly shell = inject(ShellStore);
+  protected readonly updates = inject(UpdateService);
   protected readonly title = inject(PageTitle).title;
   protected readonly pageActions = inject(PageActions).template;
   protected readonly tabs = ANDROID_TABS;

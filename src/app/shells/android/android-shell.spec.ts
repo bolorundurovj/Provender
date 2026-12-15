@@ -14,6 +14,7 @@ import { PlaceholderPage } from '../../features/placeholder/placeholder.page';
 import { HTTP_PORT } from '../../platform/http/provide-http';
 import { SECRET_STORE } from '../../platform/secure-storage/secret-store';
 import { SYSTEM_BACK } from '../../platform/system/system-back';
+import { UpdateService } from '../../platform/system/app-updates';
 import { OverlayService } from '../../ui/overlay/overlay.service';
 import { ANDROID_MORE } from '../navigation';
 import { type NavBadge } from '../web/web-nav.component';
@@ -124,6 +125,20 @@ describe('AndroidShellComponent', () => {
     expect(element.querySelector('h1.visually-hidden')?.textContent).toBe('Dashboard');
     expect(element.querySelector('.fab')?.textContent).toContain('Scan');
     expect(element.querySelector('.app-bar')).toBeNull();
+  });
+
+  it('shows an update banner on the Dashboard and Later dismisses it', async () => {
+    const updates = TestBed.inject(UpdateService);
+    updates.current.set('1.0.0');
+    updates.latest.set({ version: '1.1.0', notes: [], prerelease: false });
+    await settle();
+    const banner = element.querySelector('.update-banner');
+    expect(banner?.textContent).toContain('App update available');
+    expect(banner?.textContent).toContain('Version 1.1.0 · you have 1.0.0');
+    expect(element.querySelector('.update-banner__view')?.getAttribute('href')).toBe('/settings');
+    element.querySelector<HTMLButtonElement>('.update-banner__later')?.click();
+    await settle();
+    expect(element.querySelector('.update-banner')).toBeNull();
   });
 
   it.each([

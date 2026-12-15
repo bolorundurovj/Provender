@@ -121,6 +121,98 @@
     }
   </section>
   <section>
+    <header>
+      <h2>{{ android ? 'App updates' : 'Updates' }}</h2>
+    </header>
+    <div class="row update-row">
+      @if (android) {
+        <pv-icon name="download" />
+      }
+      <span class="copy"
+        >{{ android ? 'Version ' + updates.current() : 'Provender ' + updates.current()
+        }}<small role="status" [class.update-available]="updates.available()">{{
+          updates.statusText()
+        }}</small></span
+      >
+      @if (updates.checking()) {
+        <span class="spinner" aria-hidden="true"></span>
+      }
+      @if (updates.primaryLabel(); as label) {
+        <button
+          type="button"
+          pvButton
+          [disabled]="updates.checking()"
+          (click)="updates.primaryAction()"
+        >
+          {{ label }}
+        </button>
+      }
+    </div>
+    @if (updates.available(); as update) {
+      <div class="update-notes">
+        <b>What’s new in {{ update.version }}</b>
+        @if (update.notes.length) {
+          <ul>
+            @for (note of update.notes; track note) {
+              <li>{{ note }}</li>
+            }
+          </ul>
+        }
+        <small>{{ updates.notesFooter() }}</small>
+      </div>
+    }
+    @if (android) {
+      <label class="row scan-setting">
+        <span>Check for updates automatically<small>Once a day, on Wi-Fi</small></span>
+        <input
+          type="checkbox"
+          role="switch"
+          [checked]="updates.automatic()"
+          (change)="updates.setAutomatic(!updates.automatic())"
+        />
+      </label>
+      <label class="row scan-setting">
+        <span>Include beta versions<small>Pre-releases may contain bugs</small></span>
+        <input
+          type="checkbox"
+          role="switch"
+          [checked]="updates.prereleases()"
+          (change)="updates.setPrereleases(!updates.prereleases())"
+        />
+      </label>
+      <p class="update-info">
+        Updates come from the project's GitHub releases. If you installed the app from Google Play
+        or F-Droid, that store installs updates instead.
+      </p>
+    } @else {
+      <label class="row update-toggle">
+        <input
+          type="checkbox"
+          [checked]="updates.automatic()"
+          (change)="updates.setAutomatic(!updates.automatic())"
+        /><span
+          ><b>Check for updates automatically</b
+          ><small>When the app opens and every few hours while it is open</small></span
+        >
+      </label>
+      <label class="row update-toggle">
+        <input
+          type="checkbox"
+          [checked]="updates.prereleases()"
+          (change)="updates.setPrereleases(!updates.prereleases())"
+        /><span
+          ><b>Tell me about beta versions</b><small>Pre-releases may contain bugs</small></span
+        >
+      </label>
+      <p class="update-info">
+        The web app runs from the Docker image on your server. A new release on GitHub is installed
+        by updating the image, for example
+        <code>docker compose pull &amp;&amp; docker compose up -d</code>. After that, every open tab
+        offers to reload.
+      </p>
+    }
+  </section>
+  <section>
     <header><h2>Stock</h2></header>
     <div class="row">
       <span class="copy"

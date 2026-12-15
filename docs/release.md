@@ -20,6 +20,12 @@ Run **Release** manually on the intended revision first. Manual runs always stop
 
 The shared version comes from `package.json`. Run `node scripts/release-version.mjs v0.1.0` to validate a tag. Each numeric component is 0 to 99. Android reserves 100 codes each for alpha, beta and rc, followed by stable. The code is `(major * 10000 + minor * 100 + patch) * 1000 + rank + 1`. Stable rank is 300. Version 0.1.0 has code 100301.
 
+## Update checks
+
+The web build writes `version.json` from `package.json`. Open web tabs compare their running bundle version with the server-deployed manifest when the app opens and every few hours while open, and offer **Reload to update** only when the server is already serving the newer version. Release notes come from the matching GitHub release by tag when available.
+
+Android checks GitHub releases for `bolorundurovj/Provender`: stable releases by default, or prereleases when the user enables them in Settings. **Download** opens the signed `Provender-<version>.apk` release asset. Installations from Google Play or F-Droid are updated by those stores instead. Automatic-check, prerelease and banner-dismissal choices are stored on the device.
+
 ### One-time owner setup
 
 1. Configure a repository secret `RELEASE_PLEASE_TOKEN` for a dedicated bot with repository contents, issues and pull requests write access so required PR checks run. The built-in token fallback requires GitHub Actions PR creation permission and may leave required checks waiting. Protect release tags and the GitHub environment named `release`. Limit it to the protected `master` branch and require a reviewer. Allow GitHub Actions to publish packages and releases. If the GHCR package already exists, grant this repository write access.
