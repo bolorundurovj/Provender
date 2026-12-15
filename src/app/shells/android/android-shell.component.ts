@@ -57,7 +57,9 @@ export class AndroidShellComponent {
   );
 
   protected readonly isDashboard = computed(() => this.path() === '/');
-  protected readonly showFab = computed(() => FAB_PATHS.includes(this.path()));
+  protected readonly showFab = computed(
+    () => FAB_PATHS.includes(this.path()) || this.path().startsWith('/locations/'),
+  );
   protected readonly canGoBack = computed(() => !NO_BACK_PATHS.has(this.path()));
   protected readonly avatar = computed(() => this.shell.initials().charAt(0) || 'P');
 
@@ -71,9 +73,8 @@ export class AndroidShellComponent {
   protected isTabActive(path: string): boolean {
     const current = this.path();
     if (current === '/meal-plan' || current.startsWith('/recipes/')) return path === '/recipes';
-    if (path === '/more') {
-      return current === '/more' || MORE_PATHS.has(current);
-    }
+    if (path === '/more')
+      return current === '/more' || MORE_PATHS.has(current) || current.startsWith('/locations/');
     return current === path;
   }
 

@@ -12,6 +12,7 @@ describe('LocationsPage', () => {
     it('opens a freezer and refreshes after creation on ' + platform, async () => {
       const refresh = vi.fn().mockResolvedValue(undefined);
       const select = vi.fn();
+      const navigateByUrl = vi.fn();
       const navigate = vi.fn();
       const create = vi
         .fn()
@@ -31,7 +32,7 @@ describe('LocationsPage', () => {
               rows: () => [],
             },
           },
-          { provide: Router, useValue: { navigateByUrl: navigate } },
+          { provide: Router, useValue: { navigateByUrl, navigate } },
           { provide: CreateAdapters, useValue: { for: () => ({}) } },
           { provide: CreateInPlace, useValue: { create } },
         ],
@@ -60,8 +61,15 @@ describe('LocationsPage', () => {
         expect(el.textContent).toContain('Nothing due');
       });
       el.querySelector<HTMLButtonElement>('.place')?.click();
-      expect(select).toHaveBeenCalledWith(expect.objectContaining({ locationId: 3 }));
-      expect(navigate).toHaveBeenCalledWith('/stock');
+      if (platform === 'android') {
+        expect(navigate).toHaveBeenCalledWith(['/locations', 3]);
+        expect(navigateByUrl).not.toHaveBeenCalled();
+        expect(select).not.toHaveBeenCalled();
+      } else {
+        expect(select).toHaveBeenCalledWith(expect.objectContaining({ locationId: 3 }));
+        expect(navigateByUrl).toHaveBeenCalledWith('/stock');
+        expect(navigate).not.toHaveBeenCalled();
+      }
     });
   }
 });

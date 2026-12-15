@@ -33,8 +33,17 @@ for (const platform of ['web', 'android'] as const) {
       await expect(page.getByRole('dialog', { name: 'New location' })).toBeVisible();
       await page.getByRole('button', { name: 'Cancel' }).click();
       await page.getByRole('button', { name: /Fridge 3 products/ }).click();
-      await expect(page).toHaveURL(/\/stock$/);
-      if (platform === 'web') await expect(page.locator('#stock-location')).toHaveValue('2');
+      if (platform === 'android') {
+        await expect(page).toHaveURL(/\/locations\/2$/);
+        await expect(page.locator('.app-bar__title')).toHaveText('Fridge');
+        await expect(page.locator('nav[aria-label="Main"] a[aria-current="page"]')).toContainText(
+          'More',
+        );
+        await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
+      } else {
+        await expect(page).toHaveURL(/\/stock$/);
+        await expect(page.locator('#stock-location')).toHaveValue('2');
+      }
       await expect(page.getByText('Greek yoghurt', { exact: true }).first()).toBeVisible();
       await expect(page.getByText('Bread', { exact: true })).toHaveCount(0);
     });

@@ -69,6 +69,7 @@ describe('AndroidShellComponent', () => {
           page('recipes', 'Recipes'),
           { path: 'more', title: 'More', component: MorePage },
           page('locations', 'Locations'),
+          page('locations/:locationId', 'Fridge'),
           page('settings', 'Settings'),
           page('scan', 'Scan'),
           page('connect', 'Grocy server'),
@@ -164,6 +165,15 @@ describe('AndroidShellComponent', () => {
     const back = vi.spyOn(TestBed.inject(Location), 'back');
     element.querySelector<HTMLButtonElement>('.app-bar [aria-label="Back"]')?.click();
     expect(back).toHaveBeenCalledOnce();
+  });
+
+  it('keeps More current with a back button and Scan on a location stock page', async () => {
+    await router.navigateByUrl('/locations/2');
+    await settle();
+    expect(current()).toEqual(['More']);
+    expect(element.querySelector('.app-bar__title')?.textContent).toBe('Fridge');
+    expect(element.querySelector('.app-bar [aria-label="Back"]')).toBeTruthy();
+    expect(element.querySelector('.fab')?.textContent).toContain('Scan');
   });
 
   it('uses live household, location and admin counts on More', async () => {

@@ -3,6 +3,7 @@ import { recipeTitle } from './features/recipes/recipe-title';
 import { isDevMode } from '@angular/core';
 import { type ActivatedRouteSnapshot, type Routes } from '@angular/router';
 import { requireConnection } from './core/connection/require-connection.guard';
+import { locationTitle } from './features/stock/location-title';
 import { productTitle } from './features/product/product-title';
 
 export const routes: Routes = [
@@ -56,6 +57,13 @@ export const routes: Routes = [
     title: 'Locations',
     canActivate: [requireConnection],
     loadComponent: () => import('./features/locations/locations.page').then((m) => m.LocationsPage),
+  },
+  {
+    path: 'locations/:locationId',
+    title: locationTitle,
+    canActivate: [requireConnection],
+    loadComponent: () =>
+      import('./features/stock/location-stock.page').then((m) => m.LocationStockPage),
   },
   {
     path: 'journal',

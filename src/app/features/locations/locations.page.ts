@@ -41,6 +41,10 @@ export class LocationsPage {
     void this.store.load();
   }
   protected open(id: number, ids: ReadonlySet<number>): void {
+    if (this.android) {
+      void this.router.navigate(['/locations', id]);
+      return;
+    }
     this.store.select(id, ids);
     void this.router.navigateByUrl('/stock');
   }
