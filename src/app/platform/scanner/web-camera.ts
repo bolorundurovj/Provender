@@ -3,23 +3,56 @@ import { InjectionToken } from '@angular/core';
 interface Detector {
   detect(video: HTMLVideoElement): Promise<{ rawValue: string }[]> | { rawValue: string }[];
 }
+export interface CameraDevice {
+  deviceId: string;
+  label: string;
+}
+export interface CameraOptions {
+  cameraId?: string;
+  fallback?: () => Promise<Detector>;
+  opened?: () => void;
+}
 type Camera = (
   video: HTMLVideoElement,
   receive: (code: string) => void,
   ended: () => void,
+  options?: CameraOptions,
 ) => () => void;
+type CameraList = () => Promise<CameraDevice[]>;
 
 export const WEB_CAMERA = new InjectionToken<Camera>('WebCamera', {
   providedIn: 'root',
   factory: () => startCamera,
 });
 
+export const CAMERA_LIST = new InjectionToken<CameraList>('CameraList', {
+  providedIn: 'root',
+  factory: () => listCameras,
+});
+
+export async function listCameras(): Promise<CameraDevice[]> {
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    return devices
+      .filter((device) => device.kind === 'videoinput')
+      .map((device, index) => {
+        // Labels stay empty until the first camera access is granted.
+        return { deviceId: device.deviceId, label: device.label || 'Camera ' + String(index + 1) };
+      });
+  } catch {
+    return [];
+  }
+}
+
 export function startCamera(
   video: HTMLVideoElement,
   receive: (code: string) => void,
   ended: () => void,
-  fallback: () => Promise<Detector> = async () =>
-    (await import('./zxing-detector')).createDetector(),
+  {
+    cameraId = '',
+    fallback = async () => (await import('./zxing-detector')).createDetector(),
+    opened,
+  }: CameraOptions = {},
 ): () => void {
   const DetectorClass = (
     window as Window & {
@@ -42,17 +75,21 @@ export function startCamera(
   }
   async function openStream(): Promise<MediaStream> {
     const media = navigator.mediaDevices;
-    try {
-      return await media.getUserMedia({
-        video: { facingMode: { ideal: 'environment' } },
-        audio: false,
-      });
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'NotAllowedError') {
-        throw error;
+    const attempts: MediaStreamConstraints[] = [
+      ...(cameraId ? [{ video: { deviceId: { exact: cameraId } } }] : []),
+      { video: { facingMode: { ideal: 'environment' } } },
+      { video: true },
+    ];
+    let failure: unknown;
+    for (const attempt of attempts) {
+      try {
+        return await media.getUserMedia({ ...attempt, audio: false });
+      } catch (error) {
+        failure = error;
+        if (error instanceof DOMException && error.name === 'NotAllowedError') throw error;
       }
-      return await media.getUserMedia({ video: true, audio: false });
     }
+    throw failure;
   }
   async function start(): Promise<void> {
     stream = await openStream();
@@ -66,6 +103,7 @@ export function startCamera(
     video.setAttribute('playsinline', '');
     video.srcObject = stream;
     await video.play();
+    opened?.();
 
     let detector: Detector | undefined;
     if (DetectorClass) {

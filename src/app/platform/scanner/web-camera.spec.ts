@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { startCamera } from './web-camera';
+import { listCameras, startCamera } from './web-camera';
 
 describe('Web camera', () => {
   afterEach(() => {
@@ -50,7 +50,7 @@ describe('Web camera', () => {
     const video = document.createElement('video');
     video.play = vi.fn().mockResolvedValue(undefined);
     const fallback = vi.fn().mockResolvedValue({ detect: () => [{ rawValue: 'grcy:p:3' }] });
-    const close = startCamera(video, receive, ended, fallback);
+    const close = startCamera(video, receive, ended, { fallback });
     try {
       await vi.waitFor(() => {
         expect(receive).toHaveBeenCalledWith('grcy:p:3');
@@ -137,4 +137,63 @@ describe('Web camera', () => {
     });
     expect(getUserMedia).toHaveBeenCalledTimes(1);
   });
+  it('opens the chosen camera, reports the preview and falls back when it is gone', async () => {
+    const stop = vi.fn();
+    const stream = { getTracks: () => [{ stop }] };
+    const getUserMedia = vi
+      .fn()
+      .mockRejectedValueOnce(new DOMException('Unplugged', 'OverconstrainedError'))
+      .mockResolvedValueOnce(stream);
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    vi.stubGlobal(
+      'BarcodeDetector',
+      class {
+        detect = vi.fn().mockResolvedValue([]);
+      },
+    );
+    const video = document.createElement('video');
+    video.play = vi.fn().mockResolvedValue(undefined);
+    const opened = vi.fn();
+    const close = startCamera(video, vi.fn(), vi.fn(), { cameraId: 'camera-2', opened });
+    try {
+      await vi.waitFor(() => {
+        expect(opened).toHaveBeenCalledOnce();
+      });
+      expect(getUserMedia.mock.calls).toEqual([
+        [{ video: { deviceId: { exact: 'camera-2' } }, audio: false }],
+        [{ video: { facingMode: { ideal: 'environment' } }, audio: false }],
+      ]);
+      expect(video.srcObject).toBe(stream);
+    } finally {
+      close();
+    }
+  });
+  it('lists video inputs and numbers the ones the browser has not labelled', async () => {
+    vi.stubGlobal('navigator', {
+      mediaDevices: {
+        enumerateDevices: vi.fn().mockResolvedValue([
+          { kind: 'audioinput', deviceId: 'mic', label: 'Microphone' },
+          { kind: 'videoinput', deviceId: 'front', label: '' },
+          { kind: 'videoinput', deviceId: 'back', label: 'camera2 0, facing back' },
+        ]),
+      },
+    });
+    await expect(listCameras()).resolves.toEqual([
+      { deviceId: 'front', label: 'Camera 1' },
+      { deviceId: 'back', label: 'camera2 0, facing back' },
+    ]);
+  });
+  it.each(['unavailable', 'missing', 'rejected'] as const)(
+    'lists no cameras when enumeration is %s',
+    async (mode) => {
+      const mediaDevices =
+        mode === 'unavailable'
+          ? undefined
+          : mode === 'missing'
+            ? {}
+            : { enumerateDevices: vi.fn().mockRejectedValue(new Error('denied')) };
+      vi.stubGlobal('navigator', { mediaDevices });
+      await expect(listCameras()).resolves.toEqual([]);
+    },
+  );
 });

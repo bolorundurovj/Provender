@@ -1,7 +1,51 @@
 import { BarcodeFormat, DataMatrixWriter } from '@zxing/library';
-import { test, expect } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { connect, fixture, mockGrocy } from '../support/grocy';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
+
+async function stubCameras(page: Page, labels: string[]): Promise<void> {
+  await page.addInitScript((all) => {
+    const devices: MediaDeviceInfo[] = all.map((label, index) => {
+      const info = {
+        deviceId: `camera-${String(index)}`,
+        groupId: '',
+        kind: 'videoinput' as const,
+        label,
+      };
+      return { ...info, toJSON: () => info };
+    });
+    navigator.mediaDevices.enumerateDevices = () => Promise.resolve(devices);
+  }, labels);
+}
+
+async function fakeCamera(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 160;
+    canvas.height = 120;
+    const stream = canvas.captureStream(5);
+    navigator.mediaDevices.getUserMedia = (constraints) => {
+      const scope = window as Window & { cameraRequests?: MediaStreamConstraints[] };
+      scope.cameraRequests = [
+        ...(scope.cameraRequests ?? []),
+        ...(constraints ? [constraints] : []),
+      ];
+      return Promise.resolve(stream);
+    };
+  });
+}
+
+function cameraRequests(page: Page): Promise<MediaStreamConstraints[]> {
+  return page.evaluate(
+    () => (window as Window & { cameraRequests?: MediaStreamConstraints[] }).cameraRequests ?? [],
+  );
+}
+
+// The scan page shows its camera picker only when the device has several cameras.
+test.beforeEach(async ({ page }) => {
+  await stubCameras(page, ['Camera 1']);
+});
+
 test(
   'keyboard scanner, one confirmation and session undo',
   { tag: '@visual' },
@@ -211,3 +255,42 @@ test(
     await expect(camera).toHaveAttribute('aria-pressed', 'false');
   },
 );
+
+test('camera picker opens the chosen camera by device id and remembers it', async ({ page }) => {
+  await stubCameras(page, ['camera2 0, facing back', 'camera2 2, facing back']);
+  await mockGrocy(page);
+  await connect(page, 'https://grocy.home.lan', 'recorded-key');
+  await page.goto('/scan');
+  await fakeCamera(page);
+  const picker = page.getByRole('combobox', { name: 'Camera', exact: true });
+  await expect(picker.locator('option')).toHaveText([
+    'Automatic',
+    'camera2 0, facing back',
+    'camera2 2, facing back',
+  ]);
+  await expectNoSeriousA11yViolations(page);
+  const camera = page.getByRole('button', { name: /^Camera/ });
+  await camera.click();
+  await expect(camera).toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .poll(() => cameraRequests(page))
+    .toEqual([{ video: { facingMode: { ideal: 'environment' } }, audio: false }]);
+
+  await picker.selectOption({ label: 'camera2 2, facing back' });
+  await expect
+    .poll(() => cameraRequests(page))
+    .toEqual([
+      { video: { facingMode: { ideal: 'environment' } }, audio: false },
+      { video: { deviceId: { exact: 'camera-1' } }, audio: false },
+    ]);
+  await expect(camera).toHaveAttribute('aria-pressed', 'true');
+
+  await page.reload();
+  await fakeCamera(page);
+  await expect(picker).toHaveValue('camera-1');
+  await camera.click();
+  await expect(camera).toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .poll(() => cameraRequests(page))
+    .toEqual([{ video: { deviceId: { exact: 'camera-1' } }, audio: false }]);
+});

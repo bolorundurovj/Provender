@@ -20,7 +20,8 @@ import { formatAmount, formatDueDate, formatMoney } from '../../core/stock/forma
 import { StockStore } from '../../core/stock/stock.store';
 import { NEVER_DUE_DATE } from '../../api/grocy/stock.models';
 import { UI_PLATFORM } from '../../platform/platform';
-import { WEB_CAMERA } from '../../platform/scanner/web-camera';
+import { type CameraDevice, CAMERA_LIST, WEB_CAMERA } from '../../platform/scanner/web-camera';
+import { ScanPreferences } from '../../platform/scanner/scan-preferences';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
@@ -45,6 +46,8 @@ export class ScanPage implements AfterViewInit {
   private readonly forms = inject(ProductFormDialogs);
   private readonly dialogs = inject(TransactionDialogs);
   private readonly camera = inject(WEB_CAMERA);
+  private readonly cameraList = inject(CAMERA_LIST);
+  private readonly preferences = inject(ScanPreferences);
   protected readonly android = inject(UI_PLATFORM) === 'android';
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('barcode');
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
@@ -52,6 +55,7 @@ export class ScanPage implements AfterViewInit {
   protected readonly active = signal(false);
   protected readonly unavailable = signal(false);
   protected readonly linking = signal(false);
+  protected readonly cameras = signal<readonly CameraDevice[]>([]);
   protected readonly modes = modes;
   protected readonly hint = computed(() => modes.find((m) => m[0] === this.session.mode())?.[2]);
   protected readonly lookupSummary = computed(() => {
@@ -90,6 +94,7 @@ export class ScanPage implements AfterViewInit {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.stop?.());
     void this.catalog.load();
+    void this.refreshCameras();
   }
   ngAfterViewInit(): void {
     if (this.android) this.toggle();
@@ -115,11 +120,26 @@ export class ScanPage implements AfterViewInit {
     }
     this.unavailable.set(false);
     this.active.set(true);
+    this.startCamera();
+  }
+  protected selectCamera(deviceId: string): void {
+    this.preferences.setCamera(deviceId);
+    if (!this.active()) return;
+    this.stop?.();
+    this.startCamera();
+  }
+  private async refreshCameras(): Promise<void> {
+    const cameras = await this.cameraList();
+    this.cameras.set(cameras);
+    if (cameras.length && !cameras.some((c) => c.deviceId === this.preferences.camera()))
+      this.preferences.setCamera('');
+  }
+  private startCamera(): void {
     this.stop = this.camera(
       this.video().nativeElement,
       (code) => {
         if (!this.session.unknown() && !this.session.reading() && !this.session.saving()) {
-          if (this.android) this.session.preferences.feedback();
+          if (this.android) this.preferences.feedback();
           void this.scan(code);
         }
       },
@@ -128,6 +148,7 @@ export class ScanPage implements AfterViewInit {
         this.active.set(false);
         this.focus();
       },
+      { cameraId: this.preferences.camera(), opened: () => void this.refreshCameras() },
     );
   }
   protected async scan(code: string): Promise<void> {

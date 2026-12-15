@@ -18,23 +18,33 @@ import { ShoppingListActions } from '../../core/shopping/shopping-list-actions';
 import { StockStore } from '../../core/stock/stock.store';
 import { HTTP_PORT } from '../../platform/http/provide-http';
 import { UI_PLATFORM, type UiPlatform } from '../../platform/platform';
-import { WEB_CAMERA } from '../../platform/scanner/web-camera';
+import { type CameraDevice, CAMERA_LIST, WEB_CAMERA } from '../../platform/scanner/web-camera';
 import { PREFERENCE_STORE } from '../../platform/storage/preference-store';
 import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
 import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
 import { ScanSession } from './scan-session';
 import { ScanPage } from './scan.page';
 
-function setup(platform: UiPlatform = 'web') {
+function setup(
+  platform: UiPlatform = 'web',
+  saved: Record<string, string> = {},
+  devices: CameraDevice[] = [],
+) {
   const http = new FakeHttpPort().respond(recordedOutcome(shops));
   const create = vi.fn().mockResolvedValue(null),
     linkBarcode = vi.fn().mockResolvedValue({ productId: 1 });
   const inventory = vi.fn().mockResolvedValue(true);
   const stop = vi.fn();
-  const prefs = new Map<string, string>();
+  const prefs = new Map<string, string>(Object.entries(saved));
+  const list = vi.fn<() => Promise<CameraDevice[]>>().mockResolvedValue(devices);
   const camera = vi
     .fn<
-      (video: HTMLVideoElement, receive: (code: string) => void, failed: () => void) => () => void
+      (
+        video: HTMLVideoElement,
+        receive: (code: string) => void,
+        failed: () => void,
+        options?: { cameraId?: string; opened?: () => void },
+      ) => () => void
     >()
     .mockReturnValue(stop);
   TestBed.configureTestingModule({
@@ -66,6 +76,7 @@ function setup(platform: UiPlatform = 'web') {
       { provide: TransactionDialogs, useValue: { inventory } },
       { provide: ProductFormDialogs, useValue: { create, linkBarcode } },
       { provide: WEB_CAMERA, useValue: camera },
+      { provide: CAMERA_LIST, useValue: list },
       {
         provide: CONNECTION_SOURCE,
         useValue: {
@@ -97,6 +108,8 @@ function setup(platform: UiPlatform = 'web') {
     camera,
     stop,
     inventory,
+    list,
+    prefs,
   };
 }
 
@@ -222,5 +235,77 @@ describe('Scan page', () => {
     const { camera, root } = setup('android');
     expect(camera).toHaveBeenCalledTimes(1);
     expect(document.activeElement).not.toBe(root.querySelector('#barcode'));
+  });
+  it('offers a camera picker only when several cameras exist and restarts the preview with the chosen one', async () => {
+    const { fixture, root, click, camera, stop, list, prefs } = setup();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelector('.camera-picker')).toBeNull();
+
+    const back = { deviceId: 'back', label: 'Camera 1' },
+      wide = { deviceId: 'wide', label: 'camera2 2, facing back' };
+    list.mockResolvedValueOnce([back, wide]);
+    camera.mockImplementationOnce((_video, _receive, _failed, options) => {
+      options?.opened?.();
+      return stop;
+    });
+    click('.camera');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(camera.mock.calls[0]?.[3]).toMatchObject({ cameraId: '' });
+    expect(camera.mock.calls[0]?.[3]?.opened).toBeTypeOf('function');
+    const picker = root.querySelector<HTMLSelectElement>('.camera-picker');
+    if (!picker) throw new Error('Missing camera picker');
+    expect([...picker.options].map((o) => [o.value, o.text])).toEqual([
+      ['', 'Automatic'],
+      ['back', 'Camera 1'],
+      ['wide', 'camera2 2, facing back'],
+    ]);
+    expect(picker.value).toBe('');
+
+    picker.value = 'wide';
+    picker.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(prefs.get('provender.scan.camera')).toBe('wide');
+    expect(stop).toHaveBeenCalledOnce();
+    expect(camera.mock.calls[1]?.[3]).toMatchObject({ cameraId: 'wide' });
+    expect(root.querySelector<HTMLButtonElement>('.camera')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+  });
+  it('keeps a saved camera for the next scan and drops it once that camera is gone', async () => {
+    const { fixture, root, click, camera, stop, list, prefs } = setup(
+      'web',
+      { 'provender.scan.camera': 'wide' },
+      [
+        { deviceId: 'wide', label: 'Ultra-wide' },
+        { deviceId: 'back', label: 'Back' },
+      ],
+    );
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(list).toHaveBeenCalledOnce();
+    const picker = root.querySelector<HTMLSelectElement>('.camera-picker');
+    expect(picker?.value).toBe('wide');
+    expect(picker?.selectedOptions[0]?.text).toBe('Ultra-wide');
+
+    list.mockResolvedValueOnce([{ deviceId: 'back', label: 'Back' }]);
+    camera.mockImplementationOnce((_video, _receive, _failed, options) => {
+      options?.opened?.();
+      return stop;
+    });
+    click('.camera');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(camera.mock.calls[0]?.[3]).toMatchObject({ cameraId: 'wide' });
+    expect(root.querySelector('.camera-picker')).toBeNull();
+    expect(prefs.get('provender.scan.camera')).toBe('');
+  });
+  it('shows no picker for a single camera', async () => {
+    const { fixture, root } = setup('web', {}, [{ deviceId: 'back', label: 'Back' }]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelector('.camera-picker')).toBeNull();
   });
 });

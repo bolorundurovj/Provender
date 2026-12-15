@@ -18,11 +18,16 @@ describe('Scan preferences', () => {
     const first = prefs();
     expect(first.continuous()).toBe(true);
     expect(first.vibrate()).toBe(true);
+    expect(first.camera()).toBe('');
     first.setContinuous(false);
     first.setVibrate(false);
+    first.setCamera('camera-2');
     TestBed.resetTestingModule();
     const again = prefs();
     expect(again.continuous()).toBe(false);
+    expect(again.camera()).toBe('camera-2');
+    again.setCamera('');
+    expect(data.get('provender.scan.camera')).toBe('');
     const vibrate = vi.fn();
     vi.stubGlobal('navigator', { vibrate });
     try {

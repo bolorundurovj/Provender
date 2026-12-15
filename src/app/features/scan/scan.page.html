@@ -1,16 +1,33 @@
 <div class="scanner">
   <div class="stack">
-    <button
-      type="button"
-      class="camera"
-      (click)="toggle()"
-      [attr.aria-label]="'Camera. ' + cameraMessage()"
-      [attr.aria-pressed]="active()"
-    >
-      <video #video muted playsinline></video>
-      <span class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <span class="hint">{{ cameraMessage() }}</span>
-    </button>
+    <div class="camera-panel">
+      <button
+        type="button"
+        class="camera"
+        (click)="toggle()"
+        [attr.aria-label]="'Camera. ' + cameraMessage()"
+        [attr.aria-pressed]="active()"
+      >
+        <video #video muted playsinline></video>
+        <span class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="hint">{{ cameraMessage() }}</span>
+      </button>
+      @if (cameras().length > 1) {
+        <select
+          #picker
+          class="camera-picker"
+          aria-label="Camera"
+          (change)="selectCamera(picker.value)"
+        >
+          <option value="" [selected]="!preferences.camera()">Automatic</option>
+          @for (camera of cameras(); track camera.deviceId) {
+            <option [value]="camera.deviceId" [selected]="camera.deviceId === preferences.camera()">
+              {{ camera.label }}
+            </option>
+          }
+        </select>
+      }
+    </div>
     <form (submit)="$event.preventDefault(); scan(barcode.value); barcode.value = ''">
       <label for="barcode">USB scanner or keyboard</label>
       <div class="line">

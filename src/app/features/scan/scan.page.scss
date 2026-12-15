@@ -57,6 +57,26 @@ video {
   background: color-mix(in srgb, var(--pv-camera-background) 80%, transparent);
 }
 
+.camera-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.camera-picker {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  max-width: calc(100% - 16px);
+  height: 36px;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--pv-camera-foreground);
+  background: color-mix(in srgb, var(--pv-camera-background) 80%, transparent);
+  border-color: transparent;
+}
+
 .frame {
   position: absolute;
   left: 50%;
