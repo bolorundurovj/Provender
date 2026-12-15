@@ -102,6 +102,7 @@ function timing(time: string | null, now: Date): Pick<HouseholdRow, 'due' | 'whe
   const due = time?.slice(0, 10) ?? null;
   const today = localIsoDate(now);
   const overdue = due !== null && due < today;
+  const days = due ? (Date.parse(today) - Date.parse(due)) / 86400000 : 0;
   return {
     due,
     overdue,
@@ -109,7 +110,11 @@ function timing(time: string | null, now: Date): Pick<HouseholdRow, 'due' | 'whe
       ? 'Not scheduled'
       : due === today
         ? 'Due today'
-        : (overdue ? 'Overdue since ' : 'Due ') + formatDueDate(due, now),
+        : overdue
+          ? 'Overdue by ' + String(days) + (days === 1 ? ' day' : ' days')
+          : days === -1
+            ? 'Due tomorrow'
+            : 'Due ' + formatDueDate(due, now),
   };
 }
 
@@ -300,7 +305,7 @@ export class HouseholdStore {
                 ...date,
                 meta: taskSummary(
                   t.category?.name,
-                  date.due ? date.when : 'No due date',
+                  date.due ? 'due ' + formatDueDate(date.due, now) : 'no due date',
                   t.assigned_to_user?.display_name ?? t.assigned_to_user?.username,
                 ),
               };
@@ -324,7 +329,9 @@ export class HouseholdStore {
             meta: [
               usedIn,
               interval ? 'Charge cycle every ' + String(interval) + ' days' : null,
-              date.due && !date.overdue ? 'next ' + formatDueDate(date.due, now) : date.when,
+              date.due
+                ? (date.overdue ? 'overdue since ' : 'next ') + formatDueDate(date.due, now)
+                : date.when,
             ]
               .filter(Boolean)
               .join(' · '),

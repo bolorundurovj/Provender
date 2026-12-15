@@ -1,5 +1,16 @@
+import { PageActions } from '../../core/navigation/page-actions.service';
 import { ProductPictureComponent } from '../../ui/product-picture/product-picture.component';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  DestroyRef,
+  effect,
+  viewChild,
+  type TemplateRef,
+} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { DEFAULT_SHOPPING_LIST } from '../../api/grocy/shopping-list';
 import type { OnDestroy } from '@angular/core';
@@ -45,7 +56,11 @@ export class ShoppingListPage implements OnDestroy {
   protected readonly defaultListId = DEFAULT_SHOPPING_LIST;
   protected readonly android = inject(UI_PLATFORM) === 'android';
   protected readonly query = signal('');
-  protected readonly showListMenu = signal(false);
+  private readonly header = viewChild.required<TemplateRef<unknown>>('header');
+  protected readonly menu = signal<'lists' | 'actions' | null>(null);
+  protected toggleMenu(panel: 'lists' | 'actions'): void {
+    this.menu.update((current) => (current === panel ? null : panel));
+  }
   protected readonly stockRows = this.stock.items;
   protected readonly suggestions = computed(() => {
     const query = this.query().trim().toLocaleLowerCase();
@@ -67,6 +82,12 @@ export class ShoppingListPage implements OnDestroy {
   );
 
   constructor() {
+    const pageActions = inject(PageActions);
+    const destroy = inject(DestroyRef);
+    if (this.android)
+      effect(() => {
+        pageActions.show(this.header(), destroy);
+      });
     void this.stock.refresh();
     void this.store.loadLists().then(() => {
       const first = this.store.lists()[0];

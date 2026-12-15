@@ -36,7 +36,7 @@
 
 .switch__supporting {
   color: var(--pv-color-on-surface-variant);
-  font-size: var(--pv-type-supporting-size);
+  font-size: var(--pv-switch-description-size, var(--pv-type-supporting-size));
 }
 
 .switch__track {

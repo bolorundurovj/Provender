@@ -1,3 +1,4 @@
+import { ScanPreferences } from '../../platform/scanner/scan-preferences';
 import { Router } from '@angular/router';
 import { Injectable, inject, signal } from '@angular/core';
 import { Api } from '../../api/core/api.service';
@@ -50,7 +51,8 @@ export class ScanSession {
   private readonly list = inject(ShoppingListActions);
   private readonly now = inject(CLOCK);
   readonly mode = signal<Mode>('purchase');
-  readonly continuous = signal(true);
+  readonly preferences = inject(ScanPreferences);
+  readonly continuous = this.preferences.continuous;
   readonly pending = signal<ScanResult | null>(null);
   readonly unknown = signal('');
   readonly error = signal('');

@@ -1,11 +1,15 @@
 <ng-template #actions
   ><button
     type="button"
-    pvButton
+    aria-label="Add user"
+    [pvButton]="android ? 'text' : 'filled'"
     [disabled]="!store.options().length || store.saving()"
     (click)="edit(null, $event)"
   >
-    <pv-icon name="plus" size="small" />Add user
+    <pv-icon name="plus" size="small" />
+    @if (!android) {
+      Add user
+    }
   </button></ng-template
 >
 @if (store.error()) {

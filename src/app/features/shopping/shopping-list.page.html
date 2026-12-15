@@ -1,22 +1,65 @@
+<ng-template #header>
+  <button
+    type="button"
+    class="shopping__switch"
+    aria-label="Switch shopping list"
+    [attr.aria-expanded]="menu() === 'lists'"
+    (click)="toggleMenu('lists')"
+  >
+    <pv-icon name="filter" />
+  </button>
+  <button
+    type="button"
+    class="shopping__switch"
+    aria-label="Shopping list options"
+    [attr.aria-expanded]="menu() === 'actions'"
+    (click)="toggleMenu('actions')"
+  >
+    <pv-icon name="more" />
+  </button>
+</ng-template>
 <div class="shopping" [class.shopping--android]="android">
-  <main class="shopping__main">
-    <header class="shopping__heading">
-      @if (android) {
-        <button
-          type="button"
-          pvButton="outlined"
-          class="shopping__switch"
-          aria-label="Shopping list options"
-          [attr.aria-expanded]="showListMenu()"
-          (click)="showListMenu.set(!showListMenu())"
-        >
-          <pv-icon name="more" size="small" />
-        </button>
+  @if (android && menu()) {
+    <aside class="shopping__mobile-menu" aria-label="Shopping list actions">
+      @if (menu() === 'lists') {
+        <div class="shopping__sidebar-head">
+          <h2>Shopping lists</h2>
+          <button type="button" pvButton="text" (click)="openNewList($event)">New list</button>
+        </div>
+        <ul class="shopping__list-picker">
+          @for (list of store.lists(); track list.id) {
+            <li>
+              <button
+                type="button"
+                [class.shopping__list-choice--selected]="store.currentListId() === list.id"
+                [attr.aria-current]="store.currentListId() === list.id ? 'page' : null"
+                (click)="store.openList(list.id); menu.set(null)"
+              >
+                <span>{{ list.name }}</span>
+                <span class="shopping__count">{{ store.counts().get(list.id) ?? 0 }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <ng-container *ngTemplateOutlet="listActions" />
       }
-    </header>
+    </aside>
+  }
 
+  <main class="shopping__main" (focusin)="menu.set(null)">
     <form class="shopping__add" (submit)="submitQuery($event)">
       <div class="shopping__add-field">
+        @if (android) {
+          <button
+            type="submit"
+            class="shopping__switch"
+            aria-label="Add"
+            [disabled]="!query().trim()"
+          >
+            <pv-icon name="plus" />
+          </button>
+        }
         <label for="shopping-query" class="visually-hidden">Add a product or a note</label>
         <input
           id="shopping-query"
@@ -29,7 +72,9 @@
           (input)="setQuery($event)"
         />
       </div>
-      <button type="submit" pvButton [disabled]="android && query().trim() === ''">Add</button>
+      @if (!android) {
+        <button type="submit" pvButton>Add</button>
+      }
     </form>
 
     @if (suggestions().length > 0) {
@@ -153,31 +198,6 @@
       }
     }
   </main>
-
-  @if (android && showListMenu()) {
-    <aside class="shopping__mobile-menu" aria-label="Shopping list actions">
-      <div class="shopping__sidebar-head">
-        <h2>Shopping lists</h2>
-        <button type="button" pvButton="text" (click)="openNewList($event)">New list</button>
-      </div>
-      <ul class="shopping__list-picker">
-        @for (list of store.lists(); track list.id) {
-          <li>
-            <button
-              type="button"
-              [class.shopping__list-choice--selected]="store.currentListId() === list.id"
-              [attr.aria-current]="store.currentListId() === list.id ? 'page' : null"
-              (click)="store.openList(list.id); showListMenu.set(false)"
-            >
-              <span>{{ list.name }}</span>
-              <span class="shopping__count">{{ store.counts().get(list.id) ?? 0 }}</span>
-            </button>
-          </li>
-        }
-      </ul>
-      <ng-container *ngTemplateOutlet="listActions" />
-    </aside>
-  }
 
   @if (!android) {
     <aside class="shopping__sidebar" aria-label="Shopping list management">

@@ -20,7 +20,6 @@
   background: var(--pv-color-surface-container-low);
 }
 
-.shopping__heading,
 .shopping__sidebar-head,
 .shopping__group-head {
   display: flex;
@@ -29,12 +28,20 @@
   gap: var(--pv-space-3);
 }
 
-.shopping__heading {
-  margin-bottom: var(--pv-space-3);
+.shopping__switch {
+  display: inline-grid;
+  place-items: center;
+  width: var(--pv-touch-target);
+  height: var(--pv-touch-target);
+  border: 0;
+  background: none;
+  color: inherit;
+  border-radius: var(--pv-radius-full);
+  cursor: pointer;
 }
 
-.shopping:not(.shopping--android) .shopping__heading {
-  display: none;
+.shopping__switch[aria-expanded='true'] {
+  background: var(--pv-color-surface-container-highest);
 }
 
 h2 {
@@ -232,7 +239,24 @@ h2 {
 
 .shopping--android .shopping__main {
   grid-column: auto;
-  padding: var(--pv-space-3);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.shopping--android .shopping__add {
+  margin-inline: var(--pv-space-4);
+}
+
+.shopping--android .shopping__group h2 {
+  padding-inline: var(--pv-space-4);
+}
+
+.shopping--android .shopping-row {
+  min-height: calc(var(--pv-space-8) * 2);
+  border-top: 0;
+  border-bottom: 1px solid var(--pv-color-outline-variant);
 }
 
 .shopping--android .shopping__sidebar-head {

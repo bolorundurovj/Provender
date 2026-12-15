@@ -11,6 +11,7 @@ import { FormValue } from './form-value';
       <mat-slide-toggle
         class="switch switch--material"
         labelPosition="before"
+        [fullWidth]="!!supporting()"
         [checked]="value()"
         [disabled]="disabled()"
         (change)="set($event.checked)"

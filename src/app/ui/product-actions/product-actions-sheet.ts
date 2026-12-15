@@ -16,7 +16,7 @@ import { TransactionDialogs } from '../transaction/transaction-dialogs.service';
 
 const ICONS: Readonly<Record<ProductActionKind, IconName>> = {
   consumeOne: 'minus',
-  consumeAll: 'consume',
+  consumeAll: 'filter',
   openOne: 'open',
   purchase: 'plus',
   consume: 'minus',

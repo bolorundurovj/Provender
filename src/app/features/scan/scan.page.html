@@ -231,7 +231,7 @@
         ><input
           type="checkbox"
           [checked]="session.continuous()"
-          (change)="session.continuous.set(!session.continuous())"
+          (change)="session.preferences.setContinuous(!session.continuous())"
         /><span
           ><b>Continuous scanning</b
           ><small>{{

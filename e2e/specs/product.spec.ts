@@ -76,6 +76,13 @@ test.describe('Android product page', () => {
     await expect(page.getByText('2 Pots', { exact: true }).first()).toBeVisible();
   });
 
+  test('opens the product actions sheet from the app bar', async ({ page }) => {
+    await page.getByRole('button', { name: 'More actions', exact: true }).click();
+    await expect(
+      page.getByRole('dialog').getByRole('button', { name: /Consume all/ }),
+    ).toBeVisible();
+  });
+
   test('has a back arrow that returns to the stock overview', async ({ page }) => {
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Stock overview' })).toBeVisible();

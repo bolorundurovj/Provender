@@ -8,6 +8,16 @@
     >
       <pv-icon name="edit" />
     </button>
+    @if (item()) {
+      <button
+        type="button"
+        class="bar-action"
+        aria-label="More actions"
+        (click)="moreActions($event)"
+      >
+        <pv-icon name="more" />
+      </button>
+    }
   } @else {
     <button type="button" pvButton="outlined" (click)="editProduct($event)">
       <pv-icon name="edit" size="small" />Edit product

@@ -6,27 +6,35 @@ import { FormValue } from './form-value';
 @Component({
   selector: 'pv-stepper',
   imports: [IconComponent],
-  template: `<span class="field__box stepper" role="group" [attr.aria-label]="label()">
-    <button
-      type="button"
-      class="stepper__button"
-      [attr.aria-label]="'Decrease ' + label()"
-      [disabled]="disabled() || value() <= min()"
-      (click)="change(-step())"
-    >
-      <pv-icon name="minus" />
-    </button>
-    <output class="stepper__value" aria-live="polite">{{ display() }}</output>
-    <button
-      type="button"
-      class="stepper__button"
-      [attr.aria-label]="'Increase ' + label()"
-      [disabled]="disabled() || value() >= max()"
-      (click)="change(step())"
-    >
-      <pv-icon name="plus" />
-    </button>
-  </span>`,
+  template: `@if (separateUnit()) {
+      <span class="field__label">{{ label() }}</span>
+    }
+    <div class="stepper-row">
+      <span class="field__box stepper" role="group" [attr.aria-label]="label()">
+        <button
+          type="button"
+          class="stepper__button"
+          [attr.aria-label]="'Decrease ' + label()"
+          [disabled]="disabled() || value() <= min()"
+          (click)="change(-step())"
+        >
+          <pv-icon name="minus" />
+        </button>
+        <output class="stepper__value" aria-live="polite">{{ display() }}</output>
+        <button
+          type="button"
+          class="stepper__button"
+          [attr.aria-label]="'Increase ' + label()"
+          [disabled]="disabled() || value() >= max()"
+          (click)="change(step())"
+        >
+          <pv-icon name="plus" />
+        </button>
+      </span>
+      @if (separateUnit() && unit()) {
+        <span class="field__box stepper-unit">{{ unit() }}</span>
+      }
+    </div>`,
   styleUrl: './stepper.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -37,12 +45,13 @@ import { FormValue } from './form-value';
 export class StepperComponent extends FormValue<number> {
   readonly label = input.required<string>();
   readonly unit = input<string | null>(null);
+  readonly separateUnit = input(false);
   readonly min = input(0);
   readonly max = input(Number.MAX_SAFE_INTEGER);
   readonly step = input(1);
   protected readonly display = computed(() => {
     const unit = this.unit();
-    return unit ? `${String(this.value())} ${unit}` : String(this.value());
+    return unit && !this.separateUnit() ? `${String(this.value())} ${unit}` : String(this.value());
   });
 
   protected initialValue(): number {

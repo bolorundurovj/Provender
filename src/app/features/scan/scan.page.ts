@@ -118,7 +118,10 @@ export class ScanPage implements AfterViewInit {
     this.stop = this.camera(
       this.video().nativeElement,
       (code) => {
-        if (!this.session.unknown()) void this.scan(code);
+        if (!this.session.unknown() && !this.session.reading() && !this.session.saving()) {
+          if (this.android) this.session.preferences.feedback();
+          void this.scan(code);
+        }
       },
       () => {
         this.unavailable.set(true);

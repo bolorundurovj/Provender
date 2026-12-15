@@ -13,6 +13,18 @@ for (const platform of ['web', 'android'] as const) {
       await page.goto('/settings');
       await expect(page.getByText(/Connected · Grocy/)).toBeVisible();
     });
+    test('shares continuous scanning with Scan after reloading', async ({ page }) => {
+      const continuous = page.getByRole('switch', { name: /Continuous scanning/ });
+      await continuous.uncheck();
+      if (platform === 'android')
+        await page.getByRole('switch', { name: /Vibrate on scan/ }).uncheck();
+      await page.reload();
+      await expect(continuous).not.toBeChecked();
+      if (platform === 'android')
+        await expect(page.getByRole('switch', { name: /Vibrate on scan/ })).not.toBeChecked();
+      await page.goto('/scan');
+      await expect(page.getByRole('checkbox', { name: /Continuous scanning/ })).not.toBeChecked();
+    });
     test('uses shared theme preference and updates the day count after a confirmed write', async ({
       page,
     }) => {

@@ -237,3 +237,47 @@ output {
 .android .http-policy {
   border-top: 0;
 }
+
+.scan-setting {
+  justify-content: space-between;
+
+  span {
+    flex: 1;
+  }
+
+  small {
+    display: block;
+  }
+
+  input {
+    appearance: none;
+    width: calc(var(--pv-space-8) + var(--pv-space-4) + var(--pv-space-1));
+    height: var(--pv-space-8);
+    border: 2px solid var(--pv-color-outline);
+    border-radius: var(--pv-radius-full);
+    background: var(--pv-color-surface-container-highest);
+    cursor: pointer;
+  }
+
+  input::before {
+    content: '';
+    display: block;
+    background: var(--pv-color-on-surface-variant);
+    width: var(--pv-space-4);
+    height: var(--pv-space-4);
+    margin: 6px;
+    border-radius: var(--pv-radius-full);
+  }
+
+  input:checked {
+    background: var(--pv-color-primary);
+    border-color: var(--pv-color-primary);
+  }
+
+  input:checked::before {
+    background: var(--pv-color-on-primary);
+    width: var(--pv-space-6);
+    height: var(--pv-space-6);
+    margin: 2px 2px 2px auto;
+  }
+}

@@ -1,3 +1,5 @@
+import { ScanPreferences } from '../../platform/scanner/scan-preferences';
+import { AccountSession } from '../../core/account/account-session';
 import { HomeName } from '../../core/connection/home-name';
 import { ChangeDetectionStrategy, Component, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -18,6 +20,8 @@ import { SettingsStore } from './settings.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsPage {
+  protected readonly scanner = inject(ScanPreferences);
+  protected readonly admin = inject(AccountSession).admin;
   protected readonly home = inject(HomeName);
   protected readonly store = inject(SettingsStore);
   protected readonly theme = inject(ThemeService);

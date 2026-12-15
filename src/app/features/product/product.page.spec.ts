@@ -1,3 +1,5 @@
+import { OverlayHandle } from '../../ui/overlay/overlay-ref';
+import { ProductActionsSheet } from '../../ui/product-actions/product-actions-sheet';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -129,6 +131,12 @@ describe('ProductPage', () => {
     await open('/stock/3', 'android');
     const actions = renderPageActions();
     expect(actions.root.querySelector('button')?.getAttribute('aria-label')).toBe('Edit product');
+    const sheet = vi
+      .spyOn(TestBed.inject(ProductActionsSheet), 'open')
+      .mockReturnValue(new OverlayHandle(1, 'sheet', vi.fn()));
+    const more = actions.root.querySelector<HTMLButtonElement>('[aria-label="More actions"]');
+    more?.click();
+    expect(sheet).toHaveBeenCalledWith(expect.anything(), more);
     actions.destroy();
   });
 

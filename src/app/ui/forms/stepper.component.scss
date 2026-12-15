@@ -79,3 +79,19 @@
     font-weight: 600;
   }
 }
+
+.stepper-row {
+  display: flex;
+  gap: var(--pv-space-2);
+}
+
+.stepper-row .stepper {
+  min-width: 0;
+  flex: 1;
+}
+
+.stepper-row .stepper-unit {
+  width: auto;
+  max-width: 40%;
+  overflow-wrap: anywhere;
+}

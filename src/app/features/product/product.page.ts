@@ -1,3 +1,5 @@
+import { ProductActions } from '../../core/stock/product-actions';
+import { ProductActionsSheet } from '../../ui/product-actions/product-actions-sheet';
 import { ProductPictureComponent } from '../../ui/product-picture/product-picture.component';
 import {
   ChangeDetectionStrategy,
@@ -57,6 +59,16 @@ export class ProductPage {
   protected readonly list = inject(ShoppingListActions);
   private readonly dialogs = inject(TransactionDialogs);
   private readonly productForms = inject(ProductFormDialogs);
+  private readonly sheet = inject(ProductActionsSheet);
+  private readonly productActions = inject(ProductActions);
+  protected moreActions(event: Event): void {
+    const item = this.item();
+    if (item)
+      this.sheet.open(
+        this.productActions.model(item),
+        event.currentTarget instanceof HTMLElement ? event.currentTarget : null,
+      );
+  }
   private readonly headActions = viewChild.required<TemplateRef<unknown>>('headActions');
   private readonly webHeader = viewChild.required<TemplateRef<unknown>>('webHeader');
   protected readonly android = inject(UI_PLATFORM) === 'android';

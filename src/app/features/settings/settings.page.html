@@ -4,7 +4,10 @@
       <a class="account" routerLink="/account"
         ><span class="avatar">{{ initials() }}</span
         ><span class="copy"
-          >{{ user.displayName }}<small>{{ user.username }} · Manage account</small></span
+          >{{ user.displayName
+          }}<small
+            >{{ user.username }}{{ admin() ? ' \u00b7 Administrator' : '' }} · Manage account</small
+          ></span
         ><pv-icon name="chevron"
       /></a>
     }
@@ -91,6 +94,31 @@
         >
       }
     </div>
+  </section>
+  <section>
+    <header>
+      <h2>{{ android ? 'Scanner' : 'Scanner and notifications' }}</h2>
+    </header>
+    <label class="row scan-setting">
+      <span>Continuous scanning<small>Keep the camera open after each booking</small></span>
+      <input
+        type="checkbox"
+        role="switch"
+        [checked]="scanner.continuous()"
+        (change)="scanner.setContinuous(!scanner.continuous())"
+      />
+    </label>
+    @if (android) {
+      <label class="row scan-setting">
+        <span>Vibrate on scan<small>Short vibration when a barcode is read</small></span>
+        <input
+          type="checkbox"
+          role="switch"
+          [checked]="scanner.vibrate()"
+          (change)="scanner.setVibrate(!scanner.vibrate())"
+        />
+      </label>
+    }
   </section>
   <section>
     <header><h2>Stock</h2></header>

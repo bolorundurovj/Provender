@@ -28,6 +28,7 @@
 
     <div class="tx__field">
       <pv-stepper
+        [separateUnit]="android"
         label="Amount"
         formControlName="amount"
         [min]="1"
@@ -66,8 +67,14 @@
       </div>
 
       <div class="tx__switch">
-        <pv-switch label="Spoiled" formControlName="spoiled" />
-        <span class="tx__hint">Records the amount as wasted in the stock journal</span>
+        <pv-switch
+          label="Spoiled"
+          [supporting]="android ? 'Records the amount as wasted in the stock journal' : null"
+          formControlName="spoiled"
+        />
+        @if (!android) {
+          <span class="tx__hint">Records the amount as wasted in the stock journal</span>
+        }
       </div>
     }
 

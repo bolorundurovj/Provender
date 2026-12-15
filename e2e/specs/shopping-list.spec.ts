@@ -184,9 +184,12 @@ test.describe('shopping list', () => {
   test('matches the a-shop-lists and a-shop-more states', { tag: '@visual' }, async ({ page }) => {
     test.skip(page.viewportSize()?.width !== 412, 'Android shopping is checked at phone size');
     await openShoppingList(page, 'android');
-    await page.getByRole('button', { name: 'Shopping list options' }).click();
+    await page.getByRole('button', { name: 'Switch shopping list' }).click();
     await expect(page.getByRole('complementary', { name: 'Shopping list actions' })).toBeVisible();
     await expect(page).toHaveScreenshot('android-shopping-lists.png', { animations: 'disabled' });
+    await page.getByRole('button', { name: 'Shopping list options' }).click();
+    await expect(page.getByRole('button', { name: 'Clear list' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Weekly shop' })).toBeHidden();
   });
 
   test('offers to add done products to stock and keeps done notes removable', async ({ page }) => {
@@ -210,7 +213,7 @@ test.describe('shopping list', () => {
   test('opens the Android list and action menu', async ({ page }) => {
     test.skip(page.viewportSize()?.width !== 412, 'Android shopping is checked at phone size');
     await openShoppingList(page, 'android');
-    await page.getByRole('button', { name: 'Shopping list options' }).click();
+    await page.getByRole('button', { name: 'Switch shopping list' }).click();
     await expect(page.getByRole('complementary', { name: 'Shopping list actions' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Weekly shop' })).toBeVisible();
   });
