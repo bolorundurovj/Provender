@@ -135,7 +135,10 @@ test.describe('duplicate barcodes against the test Grocy', { tag: '@testenv' }, 
     await page.getByRole('button', { name: 'New product' }).click();
     const drawer = page.getByRole('dialog', { name: 'New product' });
     await drawer.getByLabel('Name *').fill(name);
-    await drawer.getByRole('switch', { name: /Purchase now/ }).click();
+    await drawer
+      .getByRole('checkbox', { name: /Purchase now/ })
+      .or(drawer.getByRole('switch', { name: /Purchase now/ }))
+      .click();
     const barcode = drawer.getByLabel('Barcodes');
     await barcode.fill(code);
     await barcode.press('Enter');
