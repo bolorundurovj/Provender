@@ -17,6 +17,7 @@ module.exports = defineConfig([
     'playwright-report/**',
     'test-results/**',
     '.angular/**',
+    'site/**',
   ]),
   {
     files: ['**/*.ts'],

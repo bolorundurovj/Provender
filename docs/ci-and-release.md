@@ -47,3 +47,9 @@ Semantic Versioning; web image and Android APK share one version. Tags `vX.Y.Z` 
 ## Release workflow
 
 `.github/workflows/release.yml` reuses CI, builds an optimized unsigned APK and exports an OCI archive for AMD64 and ARM64. Manual dispatch defaults to a dry run. An explicit `resume_tag` resumes a matching draft on master. Release Please opens version PRs from master. Merging a release PR creates a draft and enables the protected signing and publishing job after all checks pass. Configure the release environment and approval variable as described in [the release procedure](release.md).
+
+## Project website (`.github/workflows/pages.yml`)
+
+The static landing page lives in `site/` (plain HTML, CSS and assets, no build step). Pushes to `master` that touch `site/` or `.github/workflows/pages.yml`, or a manual `workflow_dispatch` run, deploy `site/` to GitHub Pages.
+
+One-time repository setting: in GitHub under **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.

@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Provender: A faster Android and web client for Grocy</title>
+    <meta
+      name="description"
+      content="Provender is an Android and web client for your existing Grocy server. Purchase, consume, mark as opened, scan barcodes and manage your shopping list in a tap or two."
+    />
+    <meta name="theme-color" content="#005ac1" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Provender: A faster way to use Grocy" />
+    <meta
+      property="og:description"
+      content="Android and self-hosted web client for your Grocy server. Actions next to every product, continuous barcode scanning, inline creation and undo."
+    />
+    <meta property="og:image" content="./assets/social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./assets/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon-180.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top">
+          <img class="brand-icon" src="./assets/favicon.svg" alt="" width="30" height="30" />
+          <span>provender</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#features">Features</a>
+          <a href="#android">Android</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#barcode-lookup">Barcode lookup</a>
+          <a class="button button-primary button-sm" href="#get-the-app">Get the app</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="container hero-grid">
+          <div>
+            <span class="eyebrow">For your Grocy server</span>
+            <h1>A faster way to use Grocy</h1>
+            <p class="hero-lead">
+              Provender is an Android and web client for the Grocy server you already run. Purchase,
+              consume, mark as opened and manage your shopping list in a tap or two, scan barcodes
+              with your camera or USB scanner, and keep Grocy as the source of truth.
+            </p>
+            <div class="hero-actions">
+              <a
+                class="button button-primary"
+                href="https://github.com/bolorundurovj/Provender/releases"
+              >
+                Download for Android
+              </a>
+              <a class="button button-secondary" href="#get-the-app">Run the web app</a>
+            </div>
+            <p class="hero-note">
+              Connects to your existing Grocy server over its REST API. Nothing changes on the
+              server.
+            </p>
+          </div>
+
+          <figure class="hero-media">
+            <picture>
+              <source srcset="./assets/showcase-dark.jpg" media="(prefers-color-scheme: dark)" />
+              <img
+                src="./assets/showcase-light.jpg"
+                alt="Provender web and Android dashboards side by side showing expired, overdue, due soon and below minimum stock summaries alongside quick consume actions"
+                width="1600"
+                height="875"
+              />
+            </picture>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="features" aria-labelledby="features-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="features-heading">Everything Grocy does, in fewer steps</h2>
+            <p>
+              The data and rules stay Grocy’s. Provender puts booking actions where each product
+              already appears.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+              </span>
+              <h3>Actions where the product is</h3>
+              <p>
+                Purchase, Consume, Mark as opened, Consume (spoiled), Transfer, Inventory and Add to
+                shopping list on every product row, card, search result and scan sheet.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                  <path d="M7 12h10" />
+                </svg>
+              </span>
+              <h3>Continuous barcode scanning</h3>
+              <p>
+                Scan known products with your phone camera, a USB or keyboard scanner, or manual
+                entry. Product defaults prefill automatically so the camera stays open for the next
+                item.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                  <path d="M11 8v6" />
+                  <path d="M8 11h6" />
+                </svg>
+              </span>
+              <h3>New barcodes in one flow</h3>
+              <p>
+                Look up an unrecognised barcode, create the product with imported details or link it
+                to an existing product, and book the purchase without leaving the scanner.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M12 9v6" />
+                  <path d="M9 12h6" />
+                </svg>
+              </span>
+              <h3>Create what is missing in place</h3>
+              <p>
+                Missing a location, store, product group or quantity unit? Create it inline inside
+                the form you are filling in. The new item is selected and your form values stay
+                intact.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M9 14L4 9l5-5" />
+                  <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+                </svg>
+              </span>
+              <h3>Undo instead of confirmation</h3>
+              <p>
+                Stock bookings execute immediately and show as done once Grocy confirms them. Undo
+                from the snackbar right away, or reverse a booking later from the stock journal.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none" />
+                </svg>
+              </span>
+              <h3>Light, dark and system themes</h3>
+              <p>
+                Consistent light, dark and system themes across Android and web, preserving Grocy’s
+                status terms and colours for Expired, Overdue, Due soon and Below min. stock.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="9" cy="20" r="1.5" />
+                  <circle cx="17" cy="20" r="1.5" />
+                  <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H7" />
+                </svg>
+              </span>
+              <h3>Shopping list to stock</h3>
+              <p>
+                Add below-minimum products in one tap, tick items off as you shop, and purchase all
+                completed items into stock together with their default location, due date and last
+                price.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path d="M8 3v4" />
+                  <path d="M16 3v4" />
+                  <path d="M3 10h18" />
+                </svg>
+              </span>
+              <h3>Recipes, meal plan and household</h3>
+              <p>
+                Check recipe fulfilment against current stock, consume meal-plan ingredients, and
+                manage chores, tasks, batteries, locations, users and master data in one place.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 6v12" />
+                  <path d="M8 6v12" />
+                  <path d="M12 6v12" />
+                  <path d="M16 6v12" />
+                  <path d="M20 6v12" />
+                </svg>
+              </span>
+              <h3>Barcode Buddy integration</h3>
+              <p>
+                Optionally connect a Barcode Buddy server alongside Grocy to switch scan modes and
+                assign New or Unknown barcodes without leaving Provender.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="android-band" id="android" aria-labelledby="android-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="android-heading">Built for Android</h2>
+            <p>
+              A dedicated Material 3 mobile layout with bottom navigation, a quick-access Scan
+              shortcut, camera selection on multi-camera phones and touch-friendly booking sheets.
+            </p>
+          </div>
+
+          <div class="phone-grid">
+            <figure class="phone-figure">
+              <figcaption>See what needs attention</figcaption>
+              <div class="phone-shot">
+                <img
+                  src="./assets/screens/dashboard.png"
+                  alt="Provender Android dashboard showing expired, overdue, due soon and below minimum stock cards, shopping list count and today's meal plan"
+                  width="640"
+                  height="1372"
+                  loading="lazy"
+                />
+              </div>
+            </figure>
+
+            <figure class="phone-figure">
+              <figcaption>Scan to purchase</figcaption>
+              <div class="phone-shot">
+                <img
+                  src="./assets/screens/scan-purchase.png"
+                  alt="Provender Android barcode scanner with a quick purchase sheet for Milk showing default location, due date and last price"
+                  width="640"
+                  height="1372"
+                  loading="lazy"
+                />
+              </div>
+            </figure>
+
+            <figure class="phone-figure">
+              <figcaption>Add done items to stock</figcaption>
+              <div class="phone-shot">
+                <img
+                  src="./assets/screens/shopping-to-stock.png"
+                  alt="Provender Android shopping list with a bottom sheet ready to purchase completed items into stock using each product's defaults"
+                  width="640"
+                  height="1372"
+                  loading="lazy"
+                />
+              </div>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how-it-works" aria-labelledby="how-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="how-heading">Your Grocy server stays in charge</h2>
+            <p>Provender is a standalone client. Nothing is installed on your Grocy server.</p>
+          </div>
+
+          <ol class="steps-grid">
+            <li class="step-item">
+              <span class="step-number">01</span>
+              <h3>Connect</h3>
+              <p>
+                Enter your Grocy server address and personal API key. Provender verifies the
+                connection before you start, and self-hosted web deployments can lock
+                <code>GROCY_URL</code> for the household.
+              </p>
+            </li>
+            <li class="step-item">
+              <span class="step-number">02</span>
+              <h3>Use Android and web together</h3>
+              <p>
+                Manage the same household from Android or any desktop browser: Material 3 bottom
+                navigation on mobile, and a dense sidebar layout with table overview and
+                <code>Ctrl+K</code> search on web.
+              </p>
+            </li>
+            <li class="step-item">
+              <span class="step-number">03</span>
+              <h3>Grocy stays the source of truth</h3>
+              <p>
+                Provender talks to Grocy strictly through its REST API. Bookings only show as
+                complete once Grocy confirms them, and Grocy’s own web interface keeps working.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lookup-section" id="barcode-lookup" aria-labelledby="lookup-heading">
+        <div class="container">
+          <div class="lookup-card">
+            <div class="lookup-copy">
+              <h2 id="lookup-heading">Barcode lookup built in</h2>
+              <p>
+                Scan a barcode Grocy does not recognise and Provender checks Grocy’s own lookup
+                plugin first, then falls back through open product databases in the order you
+                choose.
+              </p>
+              <ul class="lookup-list">
+                <li>
+                  Open Food Facts, Open Products Facts and Open Beauty Facts, plus UPCitemdb on
+                  Android
+                </li>
+                <li>
+                  Imports product name and picture, keeping the lookup source in Grocy’s barcode
+                  note
+                </li>
+                <li>
+                  Works with your phone camera (including lens selection), USB or keyboard scanners,
+                  manual entry and Grocycodes
+                </li>
+              </ul>
+            </div>
+
+            <div class="lookup-media">
+              <div class="lookup-phone">
+                <img
+                  src="./assets/screens/unknown-barcode.png"
+                  alt="Provender barcode scanner showing an unknown barcode matched via Open Food Facts with actions to create a product or attach it to an existing product"
+                  width="640"
+                  height="1372"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta-section" id="get-the-app" aria-labelledby="cta-heading">
+        <div class="container">
+          <div class="cta-box">
+            <img class="cta-icon" src="./assets/provender-icon.svg" alt="" width="60" height="60" />
+            <h2 id="cta-heading">Run Provender with your Grocy server</h2>
+            <p class="cta-lead">
+              Available as a signed Android APK and a self-hosted web container. You need an
+              existing Grocy server and an API key.
+            </p>
+
+            <div class="cta-actions">
+              <a
+                class="button button-primary"
+                href="https://github.com/bolorundurovj/Provender/releases"
+              >
+                Download Android APK
+              </a>
+              <a
+                class="button button-secondary"
+                href="https://github.com/bolorundurovj/Provender/pkgs/container/provender"
+              >
+                View container image on GHCR
+              </a>
+            </div>
+            <p class="cta-meta">
+              Signed APKs with SHA-256 checksums on GitHub Releases. Multi-arch web container images
+              (AMD64 &amp; ARM64) on GHCR.
+            </p>
+
+            <div class="deploy-card">
+              <div class="deploy-header">
+                <h3 class="deploy-title">Self-host the web app with Docker</h3>
+                <a
+                  class="deploy-link"
+                  href="https://github.com/bolorundurovj/Provender/blob/master/docs/deployment.md"
+                >
+                  Deployment guide →
+                </a>
+              </div>
+              <pre
+                class="deploy-code"
+                tabindex="0"
+                aria-label="Docker run command"
+              ><code>docker run -d --name provender \
+  -p 127.0.0.1:8080:8080 \
+  -e GROCY_URL=https://grocy.example.org \
+  ghcr.io/bolorundurovj/provender:latest</code></pre>
+              <p class="deploy-note">
+                Put Provender behind HTTPS for remote access and browser camera scanning. Setting
+                <code>GROCY_URL</code> prefills and locks the server address; each user connects
+                with their own Grocy API key.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="#top">
+            <img class="brand-icon" src="./assets/favicon.svg" alt="" width="22" height="22" />
+            <span>provender</span>
+          </a>
+          <span>
+            Independent client for Grocy, not affiliated with the Grocy project. MIT Licence.
+          </span>
+        </div>
+
+        <nav class="footer-links" aria-label="Project links">
+          <a href="https://github.com/bolorundurovj/Provender">Source code</a>
+          <a href="https://github.com/bolorundurovj/Provender/releases">Releases</a>
+          <a href="https://github.com/bolorundurovj/Provender/pkgs/container/provender">
+            Container image
+          </a>
+          <a href="https://github.com/bolorundurovj/Provender/blob/master/docs/deployment.md">
+            Deployment docs
+          </a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
