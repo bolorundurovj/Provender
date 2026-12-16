@@ -3,6 +3,14 @@ import { expect, it } from 'vitest';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
+it('limits historical Gitleaks exceptions to individual test fixture findings', () => {
+  for (const line of read('.gitleaksignore').split(/\r?\n/)) {
+    if (!line || line.startsWith('#')) continue;
+    expect(line).toMatch(/^[a-f0-9]{40}:src\/app\/[\w./-]+\.spec\.ts:generic-api-key:[1-9]\d*$/);
+  }
+  expect(read('.github/workflows/release.yml')).toContain("':(exclude).gitleaksignore'");
+});
+
 it('allows every Docker COPY script into the restricted build context', () => {
   const rules = read('.dockerignore').split(/\r?\n/);
   expect(rules[0]).toBe('**');

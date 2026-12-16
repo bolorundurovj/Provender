@@ -122,7 +122,7 @@ jobs:
             git merge-base --is-ancestor "$RELEASE_SHA" HEAD
             # Only CI, documentation and the Docker context allowlist may differ.
             git diff --exit-code --name-only "$RELEASE_SHA" HEAD -- . \
-              ':(exclude).github/workflows' ':(exclude)docs' ':(exclude).dockerignore' \
+              ':(exclude).github/workflows' ':(exclude)docs' ':(exclude).dockerignore' ':(exclude).gitleaksignore' \
               ':(exclude)scripts/release-ci.test.mjs' ':(exclude)e2e' ':(exclude)playwright.config.ts' ':(exclude)README.md'
             git switch --detach "$RELEASE_SHA"
           fi

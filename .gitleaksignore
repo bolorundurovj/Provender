@@ -1,0 +1,15 @@
+# Synthetic keys used to test connection, shell, storage and redaction behaviour.
+# Scope each exception to the reviewed commit, test path, rule and line (PROVE-78).
+54718bf44bdf789fd897169e723fa11aee7eabd4:src/app/features/connect/connect.page.spec.ts:generic-api-key:116
+bf6568d4362d0ac01c37138fdf8b92b80720b133:src/app/shells/shell.store.spec.ts:generic-api-key:13
+bf6568d4362d0ac01c37138fdf8b92b80720b133:src/app/shells/web/web-shell.spec.ts:generic-api-key:62
+3f865fd36b80615604ff8cf887c363e2da048495:src/app/features/connect/connect.page.spec.ts:generic-api-key:131
+3f865fd36b80615604ff8cf887c363e2da048495:src/app/features/connect/connect.page.spec.ts:generic-api-key:146
+3f865fd36b80615604ff8cf887c363e2da048495:src/app/features/connect/connect.page.spec.ts:generic-api-key:158
+110dfecb69cb153f0a6ec9c3d13a340857c1a81f:src/app/core/credentials/credential-store.spec.ts:generic-api-key:7
+110dfecb69cb153f0a6ec9c3d13a340857c1a81f:src/app/core/credentials/credential-store.spec.ts:generic-api-key:8
+110dfecb69cb153f0a6ec9c3d13a340857c1a81f:src/app/core/credentials/credential-store.spec.ts:generic-api-key:99
+3f865fd36b80615604ff8cf887c363e2da048495:src/app/features/connect/connection-check.spec.ts:generic-api-key:15
+110dfecb69cb153f0a6ec9c3d13a340857c1a81f:src/app/core/logging/redact.spec.ts:generic-api-key:12
+110dfecb69cb153f0a6ec9c3d13a340857c1a81f:src/app/core/logging/redact.spec.ts:generic-api-key:13
+014f3a311b29ca85389f4fc9a8f7a697148003d7:src/app/api/core/api-client.spec.ts:generic-api-key:28
