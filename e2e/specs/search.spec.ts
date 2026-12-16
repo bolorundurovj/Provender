@@ -49,7 +49,10 @@ test.describe('search palette (web)', () => {
 
   test('closes with Esc and gives focus back, also from other pages', async ({ page }) => {
     await page.goto('/journal');
-    const newest = page.locator('main button').first();
+    await expect(page.getByRole('heading', { level: 1, name: 'Stock journal' })).toBeVisible();
+    await expect(page.getByText('Purchase · 3 Packs of Frozen peas')).toBeVisible();
+    // The first main button can be the connection notice's Retry; use a stable journal control.
+    const newest = page.getByRole('button', { name: 'All', exact: true });
     await newest.focus();
     await page.keyboard.press('Meta+k');
     await expect(palette(page)).toBeVisible();
