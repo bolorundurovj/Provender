@@ -1,3 +1,4 @@
+import { DEPLOYMENT } from '../../platform/deployment';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CredentialStore } from '../../core/credentials/credential-store';
 import { HttpPolicy } from '../../platform/http/http-policy';
@@ -87,6 +88,7 @@ export function checkLines(check: ConnectionCheck, address: string): readonly Ch
 
 @Injectable()
 export class ConnectStore {
+  readonly deployment = inject(DEPLOYMENT);
   private readonly http = inject(HTTP_PORT);
   private readonly credentials = inject(CredentialStore);
   readonly httpPolicy = inject(HttpPolicy);
@@ -96,7 +98,7 @@ export class ConnectStore {
     result: ConnectionCheck;
   } | null>(null);
 
-  readonly address = signal('');
+  readonly address = signal(this.deployment.origin);
   readonly apiKey = signal('');
   readonly testing = signal(false);
   readonly saving = signal(false);
@@ -124,8 +126,19 @@ export class ConnectStore {
       ? checked.result
       : null;
   });
-  readonly lines = computed(() => {
+  readonly lines = computed<readonly CheckLine[]>(() => {
     const result = this.result();
+    if (this.deployment.managed && result && !result.keyAccepted) {
+      if (result.problem === 'not-grocy' || !result.reachable) {
+        return [
+          {
+            text: 'Cannot connect to Grocy. Check the server connection and try again.',
+            state: 'failed',
+            icon: 'close',
+          },
+        ];
+      }
+    }
     return result ? checkLines(result, this.address()) : [];
   });
   readonly canTest = computed(() => {

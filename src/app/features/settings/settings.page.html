@@ -21,7 +21,9 @@
     <header>
       <h2>Grocy server</h2>
       @if (!android) {
-        <a pvButton="outlined" routerLink="/connect">Change</a>
+        <a pvButton="outlined" routerLink="/connect">{{
+          deployment.managed ? 'Change API key' : 'Change'
+        }}</a>
       }
     </header>
     <a class="row server" routerLink="/connect">
@@ -29,7 +31,10 @@
         <pv-icon name="db" />
       }
       <span class="copy"
-        >{{ store.url() }}
+        >{{ deployment.url || store.url() }}
+        @if (deployment.managed) {
+          <small>Managed by server</small>
+        }
         @if (store.version(); as v) {
           <small class="connected"
             ><pv-icon name="check" size="small" />Connected · Grocy {{ v }}</small
@@ -54,23 +59,25 @@
         />
       </label>
     }
-    <div class="http-policy">
-      <p class="group-label">HTTP connections</p>
-      <div role="radiogroup" aria-label="HTTP connections" class="themes">
-        @for (option of httpOptions; track option.id) {
-          <label
-            ><input
-              type="radio"
-              name="httpPolicy"
-              [checked]="option.id === store.httpPolicy.mode()"
-              (change)="store.setHttpPolicy(option.id)"
-            /><span class="option"
-              >{{ option.label }}<small>{{ option.detail }}</small></span
-            ></label
-          >
-        }
+    @if (!deployment.managed || deployment.origin.startsWith('http:')) {
+      <div class="http-policy">
+        <p class="group-label">HTTP connections</p>
+        <div role="radiogroup" aria-label="HTTP connections" class="themes">
+          @for (option of httpOptions; track option.id) {
+            <label
+              ><input
+                type="radio"
+                name="httpPolicy"
+                [checked]="option.id === store.httpPolicy.mode()"
+                (change)="store.setHttpPolicy(option.id)"
+              /><span class="option"
+                >{{ option.label }}<small>{{ option.detail }}</small></span
+              ></label
+            >
+          }
+        </div>
       </div>
-    </div>
+    }
   </section>
   <section>
     <header><h2>Appearance</h2></header>

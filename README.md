@@ -57,7 +57,7 @@ docker compose -f deploy/compose.yaml up -d
 curl -f http://127.0.0.1:8080/healthz
 ```
 
-See [docs/deployment.md](docs/deployment.md) for the full deployment notes, including HTTPS and reverse-proxy guidance.
+Images built from this revision prefill and lock GROCY_URL when configured. Each user supplies a personal Grocy API key. See [docs/deployment.md](docs/deployment.md) for the full deployment notes, including HTTPS and reverse-proxy guidance.
 
 ### Android
 

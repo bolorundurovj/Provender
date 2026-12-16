@@ -4,5 +4,5 @@ services:
     ports:
       - '127.0.0.1:8080:8080'
     environment:
-      GROCY_URL: ${GROCY_URL:?Set the Grocy base URL without a trailing slash}
+      GROCY_URL: ${GROCY_URL:-}
     restart: unless-stopped

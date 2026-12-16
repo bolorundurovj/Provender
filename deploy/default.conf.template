@@ -28,6 +28,11 @@ server {
         proxy_redirect off;
     }
 
+    location = /index.html {
+        root /tmp;
+        expires -1;
+    }
+
     location / {
         try_files $uri $uri/ /index.html;
     }

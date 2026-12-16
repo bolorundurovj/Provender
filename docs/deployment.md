@@ -13,7 +13,7 @@ services:
     ports:
       - '127.0.0.1:8080:8080'
     environment:
-      GROCY_URL: ${GROCY_URL:?Set the Grocy base URL without a trailing slash}
+      GROCY_URL: ${GROCY_URL:-}
     restart: unless-stopped
 ```
 
@@ -121,7 +121,15 @@ Use a lowercase owner name. For local testing, build with `docker build -t prove
 
 The Provender container serves the app on port 8080 as UID 101. The examples bind to loopback. Put the app behind HTTPS for remote access and browser camera support. Restrict access to trusted users because the proxy exposes Grocy's API. Loopback inside a container points to the container itself, so do not use `127.0.0.1` as the upstream when Grocy runs in another container; use the service name instead.
 
-Enter the **Provender origin** on the connection screen to use the same-origin proxy. Only `/api/` goes to the configured upstream. API requests carry the user's Grocy API key. No key belongs in Compose. HTTPS certificate verification is enabled for the upstream. Grocy's account administration pages remain on the original Grocy site. If you enter the Grocy origin directly instead, the server must allow browser requests from Provender.
+### First run and identity
+
+GROCY_URL is the only application setting supplied by the container. Everyone connects using their own Grocy API key. Manage the home name in Settings in each browser.
+
+- With GROCY_URL, the connection form displays the configured URL read-only. Settings allows changing the personal key. The browser sends requests to Provender's same-origin /api/ proxy, which forwards each user's key to Grocy. Recreate the container and refresh the page to change the server. A different upstream requires a fresh connection.
+- Without GROCY_URL, enter both the server address and personal key. Direct cross-origin access requires Grocy to allow the browser origin.
+- The original 0.1.0 image still requires entering the Provender origin manually to use its proxy.
+
+The configured URL is visible to users. Do not include credentials. Choose a URL reachable from both the container and browser if users need direct links to Grocy account pages. Docker-only names work for API requests but cannot be opened by an external browser. Use HTTPS for both connections. Plain HTTP in the browser requires explicit consent. The proxy verifies upstream HTTPS certificates. Android setup is unchanged.
 
 The health check verifies the web server. Check the connection screen separately for upstream availability. After changing the upstream or its DNS address, recreate the container.
 

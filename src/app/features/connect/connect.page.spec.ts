@@ -10,6 +10,7 @@ import { requireConnection } from '../../core/connection/require-connection.guar
 import { CredentialStore } from '../../core/credentials/credential-store';
 import { HTTP_PORT } from '../../platform/http/provide-http';
 import { HttpPolicy } from '../../platform/http/http-policy';
+import { DEPLOYMENT, deployment } from '../../platform/deployment';
 import { SECRET_STORE } from '../../platform/secure-storage/secret-store';
 import { PREFERENCE_STORE } from '../../platform/storage/preference-store';
 import { SnackbarService } from '../../ui/overlay/snackbar.service';
@@ -60,6 +61,58 @@ describe('ConnectPage', () => {
         },
       ],
     });
+  });
+
+  function configure() {
+    const meta = document.createElement('meta');
+    meta.name = 'provender-deployment';
+    Object.assign(meta.dataset, {
+      url: 'http://grocy:9283/base',
+      scope: 'server-a',
+    });
+    document.head.append(meta);
+    const settings = deployment(document);
+    meta.remove();
+    TestBed.overrideProvider(DEPLOYMENT, {
+      useValue: { ...settings, origin: 'https://app.example' },
+    });
+  }
+
+  it('asks only for a personal key and saves the proxy origin for this upstream', async () => {
+    configure();
+    http.respond(recordedOutcome(systemInfo), recordedOutcome(config));
+    const { element, settle } = await render();
+    const address = element.querySelector<HTMLInputElement>('#server-address');
+    expect(address?.readOnly).toBe(true);
+    expect(address?.value).toBe('http://grocy:9283/base');
+    type(element, '#server-address', 'https://other.example');
+    expect(element.querySelector('#allow-http')).toBeNull();
+    type(element, '#api-key', 'sample');
+    button(element, 'Test connection').click();
+    await settle();
+    button(element, 'Save and continue').click();
+    await settle();
+    expect(TestBed.inject(CredentialStore).connection()?.grocy.baseUrl).toBe('https://app.example');
+    expect(stored.has('provender.connection.server-a')).toBe(true);
+  });
+
+  it('requires an accepted personal key even on managed servers', async () => {
+    configure();
+    http.respond({ kind: 'network' }, recordedOutcome(unauthorized));
+    const { element, settle } = await render();
+    const test = button(element, 'Test connection');
+    test.click();
+    await settle();
+    expect(http.requests).toHaveLength(0);
+    type(element, '#api-key', 'sample');
+    test.click();
+    await settle();
+    expect(element.textContent).toContain('Cannot connect to Grocy');
+    test.click();
+    await settle();
+    expect(element.textContent).toContain('API key rejected');
+    expect(button(element, 'Save and continue').disabled).toBe(true);
+    expect(stored.size).toBe(0);
   });
 
   async function render(): Promise<{ element: HTMLElement; settle: () => Promise<void> }> {

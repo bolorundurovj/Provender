@@ -1,3 +1,4 @@
+import { DEPLOYMENT } from '../../platform/deployment';
 import { ScanPreferences } from '../../platform/scanner/scan-preferences';
 import { AccountSession } from '../../core/account/account-session';
 import { HomeName } from '../../core/connection/home-name';
@@ -21,6 +22,7 @@ import { SettingsStore } from './settings.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsPage {
+  readonly deployment = inject(DEPLOYMENT);
   protected readonly scanner = inject(ScanPreferences);
   protected readonly updates = inject(UpdateService);
   protected readonly admin = inject(AccountSession).admin;

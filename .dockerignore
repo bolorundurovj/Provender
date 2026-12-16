@@ -17,3 +17,4 @@ src/testing/
 src/**/*.spec.ts
 !deploy/csp.mjs
 !deploy/nginx.conf
+!deploy/start.sh

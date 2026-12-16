@@ -4,13 +4,20 @@
       <pv-logo class="connect__logo" />
       <h2 class="connect__heading">Connect Provender to Grocy</h2>
       <p class="connect__description">
-        Enter the address of your Grocy server and an API key. Create the key in Grocy under
-        Settings › Manage API keys.
+        @if (store.deployment.managed) {
+          Enter your personal Grocy API key. Create one in Grocy under Settings &rsaquo; Manage API
+          keys.
+        } @else {
+          Enter the address of your Grocy server and an API key. Create the key in Grocy under
+          Settings › Manage API keys.
+        }
       </p>
     </div>
 
     <div class="field">
-      <label class="field__label" for="server-address">Server URL</label>
+      <label class="field__label" for="server-address">{{
+        store.deployment.managed ? 'Server URL (Managed by server)' : 'Server URL'
+      }}</label>
       <input
         id="server-address"
         class="field__input"
@@ -18,14 +25,19 @@
         type="url"
         inputmode="url"
         autocomplete="off"
-        [value]="store.address()"
+        [value]="store.deployment.url || store.address()"
+        [readonly]="store.deployment.managed"
         [attr.aria-invalid]="store.addressError() ? 'true' : null"
         [attr.aria-describedby]="store.addressError() ? 'server-address-error' : null"
         (input)="onAddress($event)"
         (blur)="store.touchedAddress.set(true)"
       />
       @if (store.addressError(); as error) {
-        <span id="server-address-error" class="field__error">{{ error }}</span>
+        <span id="server-address-error" class="field__error">{{
+          store.deployment.managed
+            ? 'Open Provender over HTTPS or enable Allow HTTP connections below.'
+            : error
+        }}</span>
       }
     </div>
 
@@ -47,26 +59,27 @@
       </span>
     </div>
 
-    <label class="connect__toggle" for="allow-http">
-      <input
-        id="allow-http"
-        class="connect__checkbox"
-        type="checkbox"
-        [checked]="store.allowAllHttp()"
-        (change)="onAllowHttp($event)"
-      />
-      <span class="connect__toggle-copy">
-        Allow HTTP connections
-        <small>
-          @if (store.httpPolicy.mode() === 'local-only') {
-            Currently restricted to local networks in Settings. Turn on to allow any IP.
-          } @else {
-            Allow unencrypted HTTP to any address. You can restrict this later in Settings.
-          }
-        </small>
-      </span>
-    </label>
-
+    @if (!store.deployment.managed || store.address().startsWith('http:')) {
+      <label class="connect__toggle" for="allow-http">
+        <input
+          id="allow-http"
+          class="connect__checkbox"
+          type="checkbox"
+          [checked]="store.allowAllHttp()"
+          (change)="onAllowHttp($event)"
+        />
+        <span class="connect__toggle-copy">
+          Allow HTTP connections
+          <small>
+            @if (store.httpPolicy.mode() === 'local-only') {
+              Currently restricted to local networks in Settings. Turn on to allow any IP.
+            } @else {
+              Allow unencrypted HTTP to any address. You can restrict this later in Settings.
+            }
+          </small>
+        </span>
+      </label>
+    }
     <div class="connect__actions">
       <button
         type="button"

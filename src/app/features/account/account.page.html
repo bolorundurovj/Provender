@@ -41,7 +41,7 @@
         <div class="links">
           <a
             pvButton="outlined"
-            [href]="session.base() + '/user/' + user.id"
+            [href]="(deployment.url || session.base()) + '/user/' + user.id"
             target="_blank"
             rel="noopener noreferrer"
             >Change password</a
@@ -68,7 +68,7 @@
         </div>
         <a
           class="manage"
-          [href]="session.base() + '/manageapikeys'"
+          [href]="(deployment.url || session.base()) + '/manageapikeys'"
           target="_blank"
           rel="noopener noreferrer"
           >Manage API keys<pv-icon name="chevron" size="small"

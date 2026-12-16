@@ -1,3 +1,4 @@
+import { DEPLOYMENT } from '../../platform/deployment';
 import { ChangeDetectionStrategy, Component, inject, linkedSignal, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +17,7 @@ import { AccountStore } from './account.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountPage {
+  readonly deployment = inject(DEPLOYMENT);
   protected readonly store = inject(AccountStore);
   protected readonly session = this.store.session;
   protected readonly logout = inject(SignOutService);

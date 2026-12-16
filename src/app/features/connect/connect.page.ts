@@ -23,7 +23,7 @@ export class ConnectPage {
   private readonly snackbar = inject(SnackbarService);
 
   protected onAddress(event: Event): void {
-    if (event.target instanceof HTMLInputElement) {
+    if (!this.store.deployment.managed && event.target instanceof HTMLInputElement) {
       this.store.address.set(event.target.value);
     }
   }
