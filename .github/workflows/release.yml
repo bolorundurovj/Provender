@@ -238,7 +238,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           APPROVED_TAG: ${{ vars.APPROVED_TAG }}
         run: |
-          test "$APPROVED_TAG" = "v$VERSION"
+          test "$APPROVED_TAG" = "v$VERSION" || {
+            echo "::error::Set APPROVED_TAG in the release environment to v$VERSION."
+            exit 1
+          }
           gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '[.draft, .tag_name, .target_commitish] | @tsv' > draft.tsv
           printf 'true\tv%s\t%s\n' "$VERSION" "$REVISION" | diff - draft.tsv
           sudo apt-get update
@@ -253,15 +256,36 @@ jobs:
           EXPECTED: ${{ vars.ANDROID_CERT_SHA256 }}
         run: |
           umask 077
+          for name in KEYSTORE STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing signing input $name. Check the release environment secrets."
+              exit 1
+            fi
+          done
+          if [[ ! "$EXPECTED" =~ ^[a-fA-F0-9]{64}$ ]]; then
+            echo "::error::Set ANDROID_CERT_SHA256 to the certificate fingerprint (64 hex digits without separators)."
+            exit 1
+          fi
           store="$RUNNER_TEMP/release.jks"
           trap 'rm -f "$store"' EXIT
           printf '%s' "$KEYSTORE" | base64 --decode > "$store"
           apk="Provender-$VERSION.apk"
           apksigner sign --ks "$store" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD \
             --key-pass env:KEY_PASSWORD --out "$apk" app-release-unsigned.apk
-          apksigner verify --verbose --print-certs "$apk" > verification.txt
-          fingerprint=$(awk '/^Signer #1 certificate SHA-256 digest:/ {print $NF}' verification.txt)
-          [[ "$fingerprint" =~ ^[a-f0-9]{64}$ && "$fingerprint" == "${EXPECTED,,}" ]]
+          apksigner verify --verbose --print-certs "$apk" > verification.txt || {
+            echo "::error::apksigner could not verify the signed APK."
+            exit 1
+          }
+          # Build Tools 37 labels the signer by signature scheme instead of number.
+          fingerprint=$(awk '/^(Signer #1|V[0-9]+([.][0-9]+)? Signer:) certificate SHA-256 digest:/ {print tolower($NF)}' verification.txt)
+          if ! grep -qx 'Number of signers: 1' verification.txt || [[ ! "$fingerprint" =~ ^[a-f0-9]{64}$ ]]; then
+            echo "::error::Expected exactly one APK signer and one certificate SHA-256 digest. Check apksigner output format."
+            exit 1
+          fi
+          if [[ "$fingerprint" != "${EXPECTED,,}" ]]; then
+            echo "::error::APK signer differs from ANDROID_CERT_SHA256. Check the signing alias and trusted certificate."
+            exit 1
+          fi
           printf '%s\n' "$fingerprint" > certificate-sha256.txt
           sha256sum "$apk" > SHA256SUMS
       - name: Publish the tested image and matching GitHub release

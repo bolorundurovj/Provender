@@ -1,7 +1,49 @@
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+it('checks the signed APK certificate with both Build Tools 36 and 37', () => {
+  const bash =
+    process.platform === 'win32'
+      ? resolve(
+          execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim(),
+          '../../../bin/bash.exe',
+        )
+      : 'bash';
+  const workflow = read('.github/workflows/release.yml');
+  const start = workflow.indexOf('fingerprint=$(awk');
+  const end = workflow.indexOf(' > certificate-sha256.txt', start);
+  expect(start).toBeGreaterThan(0);
+  expect(end).toBeGreaterThan(start);
+  const script = workflow
+    .slice(start, end)
+    .replaceAll('verification.txt', '"$report"')
+    .replaceAll('\r', '');
+  const digest = 'ab'.repeat(32);
+  const run = (lines, count = 1) => {
+    const result = spawnSync(
+      bash,
+      ['-ec', 'report=$(mktemp)\ntrap \'rm -f "$report"\' EXIT\ncat > "$report"\n' + script],
+      {
+        env: { ...process.env, EXPECTED: digest.toUpperCase() },
+        input: 'Number of signers: ' + count + '\n' + lines + '\n',
+        encoding: 'utf8',
+      },
+    );
+    if (result.error) throw result.error;
+    return [result.status, result.stdout.trim()];
+  };
+  const current = 'V3.0 Signer: certificate SHA-256 digest: ' + digest;
+  expect(run('Signer #1 certificate SHA-256 digest: ' + digest)).toEqual([0, digest]);
+  expect(run(current)).toEqual([0, digest]);
+  expect(run(current.replace('certificate', 'public key'))[0]).toBe(1);
+  expect(run(current.replace(digest, 'cd'.repeat(32)))[0]).toBe(1);
+  expect(run(current, 2)[0]).toBe(1);
+  expect(run(current + '\n' + current)[0]).toBe(1);
+});
 
 it('limits historical Gitleaks exceptions to individual test fixture findings', () => {
   for (const line of read('.gitleaksignore').split(/\r?\n/)) {
