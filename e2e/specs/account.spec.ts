@@ -5,12 +5,10 @@ import { expectNoSeriousA11yViolations } from '../support/a11y';
 async function openAccount(page: Page): Promise<boolean> {
   const android = page.viewportSize()?.width === 412;
   await mockGrocy(page);
-  await openMocked(page, '/', android ? 'android' : 'web');
+  await openMocked(page, android ? '/' : '/account', android ? 'android' : 'web');
   if (android) {
     await page.getByRole('link', { name: 'Settings and household' }).click();
     await page.getByRole('link', { name: /Manage account/ }).click();
-  } else {
-    await page.goto('/account');
   }
   return android;
 }

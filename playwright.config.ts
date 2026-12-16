@@ -50,7 +50,11 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: `npx ng serve --port ${String(port)}`,
+          // Build once without HMR or source maps. Development mode keeps Android preview and dev galleries.
+          command:
+            process.env['E2E_STATIC'] === '1' && process.env['E2E_TESTENV'] !== '1'
+              ? `npx ng build --configuration development --source-map=false --output-path=dist/e2e && npx --no-install vite preview --outDir dist/e2e/browser --port ${String(port)} --strictPort`
+              : `npx ng serve --port ${String(port)}`,
           url: baseURL,
           reuseExistingServer: !process.env['CI'],
           timeout: 180_000,

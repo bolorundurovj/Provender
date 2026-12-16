@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openMocked, fixture, mockGrocy } from '../support/grocy';
+import { connect, fixture, mockGrocy } from '../support/grocy';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
 for (const platform of ['web', 'android'] as const) {
   test(platform + ' weekly plan and cooking with undo', { tag: '@visual' }, async ({ page }) => {
@@ -29,7 +29,8 @@ for (const platform of ['web', 'android'] as const) {
       undone = true;
       return r.fulfill({ status: 204 });
     });
-    await openMocked(page, '/', platform);
+    // Tablet screenshots include the confirmation from the initial connection.
+    await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
     const today = page.locator('pv-today section');
     await expect(today).toBeVisible();
     await expect(today).toHaveScreenshot(platform + '-today.png');

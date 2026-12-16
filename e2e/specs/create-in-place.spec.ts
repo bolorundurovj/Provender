@@ -17,11 +17,11 @@ async function openGallery(page: Page, platform: 'web' | 'android'): Promise<voi
 
 for (const platform of ['web', 'android'] as const) {
   test.describe(`create in place (${platform})`, () => {
+    test.skip(
+      ({ viewport }) => platform === 'android' && viewport?.width !== 412,
+      'The Android variant is checked at phone size',
+    );
     test.beforeEach(async ({ page }) => {
-      test.skip(
-        platform === 'android' && page.viewportSize()?.width !== 412,
-        'The Android variant is checked at phone size',
-      );
       await openGallery(page, platform);
     });
 

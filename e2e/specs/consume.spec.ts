@@ -35,8 +35,11 @@ test.describe('consume (web)', () => {
 });
 
 test.describe('consume (android)', () => {
+  test.skip(
+    ({ viewport }) => viewport?.width !== 412,
+    'The Android dialog is checked at phone size',
+  );
   test.beforeEach(async ({ page }) => {
-    test.skip(page.viewportSize()?.width !== 412, 'The Android dialog is checked at phone size');
     await openConsume(page, 'android');
   });
 

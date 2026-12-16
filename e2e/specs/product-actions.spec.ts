@@ -7,25 +7,23 @@ async function openStock(page: Page, platform: 'web' | 'android'): Promise<void>
   await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
   await mockGrocy(page);
   await page.route('**/api/stock/shoppinglist/*', (route) => route.fulfill({ status: 204 }));
-  await openMocked(page, '/', platform);
+  await openMocked(page, platform === 'android' ? '/' : '/stock', platform);
   if (platform === 'android') {
     await page
       .getByRole('navigation', { name: 'Main' })
       .getByRole('link', { name: 'Stock' })
       .click();
-  } else {
-    await page.goto('/stock');
   }
   await expect(page.getByRole('button', { name: 'More actions for Greek yoghurt' })).toBeVisible();
 }
 
 for (const platform of ['web', 'android'] as const) {
   test.describe(`product actions (${platform})`, () => {
+    test.skip(
+      ({ viewport }) => platform === 'android' && viewport?.width !== 412,
+      'The Android sheet is checked at phone size',
+    );
     test.beforeEach(async ({ page }) => {
-      test.skip(
-        platform === 'android' && page.viewportSize()?.width !== 412,
-        'The Android sheet is checked at phone size',
-      );
       await openStock(page, platform);
     });
 

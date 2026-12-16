@@ -81,11 +81,11 @@ test.describe('web stock overview', () => {
 });
 
 test.describe('Android stock overview', () => {
+  test.skip(
+    ({ viewport }) => viewport?.width !== 412,
+    'The Android stock overview is checked at phone size',
+  );
   test.beforeEach(async ({ page }) => {
-    test.skip(
-      page.viewportSize()?.width !== 412,
-      'The Android stock overview is checked at phone size',
-    );
     await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
     await mockGrocy(page);
     await openMocked(page, '/', 'android');

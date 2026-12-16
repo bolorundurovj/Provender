@@ -80,8 +80,11 @@ test.describe('search palette (web)', () => {
 });
 
 test.describe('search (android)', () => {
+  test.skip(
+    ({ viewport }) => viewport?.width !== 412,
+    'The Android search is checked at phone size',
+  );
   test.beforeEach(async ({ page }) => {
-    test.skip(page.viewportSize()?.width !== 412, 'The Android search is checked at phone size');
     await start(page, 'android');
     await page.getByRole('link', { name: 'Search Provender' }).click();
     await expect(page).toHaveURL(/\/search$/);

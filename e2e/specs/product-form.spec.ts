@@ -129,8 +129,8 @@ test.describe('product form (web)', () => {
 });
 
 test.describe('product form (android)', () => {
+  test.skip(({ viewport }) => viewport?.width !== 412, 'The Android form is checked at phone size');
   test.beforeEach(async ({ page }) => {
-    test.skip(page.viewportSize()?.width !== 412, 'The Android form is checked at phone size');
     await mockProductForm(page);
     await openMocked(page, '/stock/3', 'android');
     await page.getByRole('button', { name: 'Edit product' }).click();

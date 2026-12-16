@@ -3,11 +3,11 @@ import { openMocked, mockGrocy } from '../support/grocy';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
 for (const platform of ['web', 'android'] as const) {
   test.describe(platform + ' settings', () => {
+    test.skip(
+      ({ viewport }) => platform === 'android' && viewport?.width !== 412,
+      'Android phone layout',
+    );
     test.beforeEach(async ({ page }) => {
-      test.skip(
-        platform === 'android' && page.viewportSize()?.width !== 412,
-        'Android phone layout',
-      );
       await mockGrocy(page);
       await openMocked(page, '/settings', platform);
       await expect(page.getByText(/Connected · Grocy/)).toBeVisible();

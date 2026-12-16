@@ -39,8 +39,8 @@ test.describe('booking conflict (S3)', () => {
 });
 
 test.describe('failed booking row (S3, android)', () => {
+  test.skip(({ viewport }) => viewport?.width !== 412, 'The Android list is checked at phone size');
   test.beforeEach(async ({ page }) => {
-    test.skip(page.viewportSize()?.width !== 412, 'The Android list is checked at phone size');
     await open(page, 'android', '/stock');
     await page.route('**/api/stock/products/3/consume', (route) =>
       route.fulfill({ status: 400, json: { error_message: 'Refused' } }),

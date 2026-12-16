@@ -49,8 +49,11 @@ test.describe('transfer and inventory (web)', () => {
 });
 
 test.describe('transfer and inventory (android)', () => {
+  test.skip(
+    ({ viewport }) => viewport?.width !== 412,
+    'The Android dialogs are checked at phone size',
+  );
   test.beforeEach(async ({ page }) => {
-    test.skip(page.viewportSize()?.width !== 412, 'The Android dialogs are checked at phone size');
     await openProduct(page, 'android');
     await expect(page.locator('.snackbar__message')).toBeHidden({ timeout: 10_000 });
     await page.evaluate(() => document.fonts.ready);

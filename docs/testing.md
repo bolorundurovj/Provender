@@ -28,11 +28,11 @@ Contract tests run the real `ApiClient` in Node with a fetch transport (`test/su
 
 Forbidden: lowering thresholds, excluding files to pass, ignore comments to hide gaps, assertion-free tests, mocking away the behaviour under test, reporting tests as passed that did not run.
 
-CI includes slow tests in the same Playwright invocation, with one browser report. Mocked feature tests use `openMocked` to initialise a fresh synthetic connection and open the target page directly. Keep the real form flow for connection tests, tests that observe the connection notice and disposable-server tests.
+CI sets `E2E_STATIC=1` to build a development bundle once and serve it with Vite preview. This preserves the Android preview and gallery routes without the overhead of live reload and source maps. The disposable server tests still use the Angular proxy. CI includes slow tests in the same Playwright invocation, with one browser report. Mocked feature tests use `openMocked` to initialise a fresh synthetic connection and open the target page directly. Keep the real form flow for connection tests, tests that observe the connection notice and disposable-server tests.
 
 ## Visual baselines
 
-Baselines are rendered in **Linux Chromium** (the Playwright Docker image) so CI and local Docker output match. The visual gate is CI (`npx playwright test --workers=2 --trace=on-first-retry` in `.github/workflows/ci.yml`) or, on Windows, `npm run check:all` / `node scripts/check-browser.mjs` (Docker, Linux Playwright image for the installed test version).
+Baselines are rendered in **Linux Chromium** (the Playwright Docker image) so CI and local Docker output match. The visual gate is CI (`npx playwright test --workers="$(nproc)" --trace=on-first-retry` in `.github/workflows/ci.yml`) or, on Windows, `npm run check:all` / `node scripts/check-browser.mjs` (Docker, Linux Playwright image for the installed test version).
 
 `npm run e2e:visual` on a host browser (especially Windows Chrome) is **diagnostic only**: font hinting and text metrics differ, so `@visual` pixel diffs are expected and are not product regressions. Do not update baselines from a host run.
 

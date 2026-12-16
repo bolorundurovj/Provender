@@ -38,9 +38,10 @@ async function connectAndroid(page: Page, populated = false): Promise<void> {
 }
 
 test.describe('Android shell', () => {
-  test.beforeEach(({ page }) => {
-    test.skip(page.viewportSize()?.width !== 412, 'The Android shell is checked at phone size');
-  });
+  test.skip(
+    ({ viewport }) => viewport?.width !== 412,
+    'The Android shell is checked at phone size',
+  );
 
   test('switches tabs without growing the history, so Back at a tab root leaves', async ({
     page,

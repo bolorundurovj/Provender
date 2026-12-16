@@ -3,11 +3,11 @@ import { openMocked, mockGrocy } from '../support/grocy';
 
 for (const platform of ['web', 'android'] as const) {
   test.describe(platform + ' app updates', () => {
+    test.skip(
+      ({ viewport }) => platform === 'android' && viewport?.width !== 412,
+      'Android phone layout',
+    );
     test.beforeEach(async ({ page }) => {
-      test.skip(
-        platform === 'android' && page.viewportSize()?.width !== 412,
-        'Android phone layout',
-      );
       await mockGrocy(page);
       await page.route('**/version.json', (route) => route.fulfill({ json: { version: '9.9.9' } }));
       await page.route(

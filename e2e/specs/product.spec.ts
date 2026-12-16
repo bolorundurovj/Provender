@@ -55,11 +55,11 @@ test.describe('web product page', () => {
 });
 
 test.describe('Android product page', () => {
+  test.skip(
+    ({ viewport }) => viewport?.width !== 412,
+    'The Android product page is checked at phone size',
+  );
   test.beforeEach(async ({ page }) => {
-    test.skip(
-      page.viewportSize()?.width !== 412,
-      'The Android product page is checked at phone size',
-    );
     await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
     await mockGrocy(page);
     await openMocked(page, '/', 'android');

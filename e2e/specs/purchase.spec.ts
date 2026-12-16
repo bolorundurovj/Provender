@@ -48,8 +48,11 @@ test.describe('purchase (web)', () => {
 });
 
 test.describe('purchase (android)', () => {
+  test.skip(
+    ({ viewport }) => viewport?.width !== 412,
+    'The Android dialog is checked at phone size',
+  );
   test.beforeEach(async ({ page }) => {
-    test.skip(page.viewportSize()?.width !== 412, 'The Android dialog is checked at phone size');
     await openPurchase(page, 'android');
   });
 

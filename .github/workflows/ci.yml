@@ -77,9 +77,10 @@ jobs:
           cache: npm
       - run: npm ci
       # Include @slow in the same run. Playwright config excludes live @testenv cases.
-      - run: npx playwright test --workers=2 --trace=on-first-retry
+      - run: npx playwright test --workers="$(nproc)" --trace=on-first-retry
         env:
           CI: 'true'
+          E2E_STATIC: '1'
       - uses: actions/upload-artifact@v7
         if: always()
         with:

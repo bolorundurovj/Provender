@@ -123,7 +123,7 @@ jobs:
             # Only CI, documentation and the Docker context allowlist may differ.
             git diff --exit-code --name-only "$RELEASE_SHA" HEAD -- . \
               ':(exclude).github/workflows' ':(exclude)docs' ':(exclude).dockerignore' \
-              ':(exclude)scripts/release-ci.test.mjs' ':(exclude)e2e' ':(exclude)README.md'
+              ':(exclude)scripts/release-ci.test.mjs' ':(exclude)e2e' ':(exclude)playwright.config.ts' ':(exclude)README.md'
             git switch --detach "$RELEASE_SHA"
           fi
           if [[ "$GITHUB_EVENT_NAME" == push || -n "$RESUME_TAG" ]]; then

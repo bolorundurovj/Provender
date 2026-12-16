@@ -124,8 +124,11 @@ test.describe('web dashboard', () => {
 });
 
 test.describe('Android dashboard', () => {
+  test.skip(
+    ({ viewport }) => viewport?.width !== 412,
+    'The Android dashboard is checked at phone size',
+  );
   test.beforeEach(async ({ page }) => {
-    test.skip(page.viewportSize()?.width !== 412, 'The Android dashboard is checked at phone size');
     await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
     await mockGrocy(page);
     await connect(page, 'https://grocy.home.lan', 'recorded-key', 'android');

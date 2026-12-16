@@ -4,11 +4,11 @@ import { expectNoSeriousA11yViolations } from '../support/a11y';
 
 for (const platform of ['web', 'android'] as const) {
   test.describe(platform + ' locations', () => {
+    test.skip(
+      ({ viewport }) => platform === 'android' && viewport?.width !== 412,
+      'Android phone layout',
+    );
     test.beforeEach(async ({ page }) => {
-      test.skip(
-        platform === 'android' && page.viewportSize()?.width !== 412,
-        'Android phone layout',
-      );
       await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
       await mockGrocy(page);
       await page.route('**/api/objects/locations', (route) =>

@@ -21,7 +21,7 @@ it('runs one complete browser suite per master push and keeps the release gates'
   expect(ci).toContain('workflow_call:');
   expect(ci).toContain('pull_request:');
   expect(ci.match(/run: npx playwright test .*/g)).toEqual([
-    'run: npx playwright test --workers=2 --trace=on-first-retry',
+    'run: npx playwright test --workers="$(nproc)" --trace=on-first-retry',
   ]);
   expect(release).toContain('branches: [master]');
   expect(release).toMatch(/checks:\s*#[^\n]+\s*uses: .\/\.github\/workflows\/ci.yml/);
