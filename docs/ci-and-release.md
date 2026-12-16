@@ -2,7 +2,7 @@
 
 ## CI (`.github/workflows/ci.yml`)
 
-Runs on every pull request and on pushes to `master`:
+Runs directly on pull requests. On every push to `master`, Release calls CI once and reuses the result for publication.
 
 | Job           | Checks                                                                                                              |
 | ------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -46,4 +46,4 @@ Semantic Versioning; web image and Android APK share one version. Tags `vX.Y.Z` 
 
 ## Release workflow
 
-`.github/workflows/release.yml` reuses CI, builds an optimized unsigned APK and exports an OCI archive for AMD64 and ARM64. Manual dispatch is a dry run. Release Please opens version PRs from master. Merging a release PR creates a draft and enables the protected signing and publishing job after all checks pass. Configure the release environment and approval variable as described in [the release procedure](release.md).
+`.github/workflows/release.yml` reuses CI, builds an optimized unsigned APK and exports an OCI archive for AMD64 and ARM64. Manual dispatch defaults to a dry run. An explicit `resume_tag` resumes a matching draft on master. Release Please opens version PRs from master. Merging a release PR creates a draft and enables the protected signing and publishing job after all checks pass. Configure the release environment and approval variable as described in [the release procedure](release.md).

@@ -1,13 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
-import { connect, mockGrocy } from '../support/grocy';
+import { openMocked, mockGrocy } from '../support/grocy';
 import { interactionCount, startCountingInteractions } from '../support/interactions';
 
 async function openStock(page: Page, platform: 'web' | 'android'): Promise<void> {
   await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
   await mockGrocy(page);
   await page.route('**/api/stock/shoppinglist/*', (route) => route.fulfill({ status: 204 }));
-  await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
+  await openMocked(page, '/', platform);
   if (platform === 'android') {
     await page
       .getByRole('navigation', { name: 'Main' })

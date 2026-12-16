@@ -16,7 +16,7 @@ The merge creates a draft GitHub Release. Its tag name, target commit and versio
 
 ## GitHub Actions
 
-Run **Release** manually on the intended revision first. Manual runs always stop before publication. Download the unsigned optimized APK (`unsigned-apk`), the installable test APK (`android-debug-apk`), the two-architecture OCI archive (`web-oci`) and the generated notes (`release-notes`) from Actions. Artifact retention follows the repository setting. Keep published APKs in GitHub Releases.
+Run **Release** manually on the intended revision first. Leave `resume_tag` empty for a dry run that stops before publication. Download the unsigned optimized APK (`unsigned-apk`), the installable test APK (`android-debug-apk`), the two-architecture OCI archive (`web-oci`) and the generated notes (`release-notes`) from Actions. Artifact retention follows the repository setting. Keep published APKs in GitHub Releases.
 
 The shared version comes from `package.json`. Run `node scripts/release-version.mjs v0.1.0` to validate a tag. Each numeric component is 0 to 99. Android reserves 100 codes each for alpha, beta and rc, followed by stable. The code is `(major * 10000 + minor * 100 + patch) * 1000 + rank + 1`. Stable rank is 300. Version 0.1.0 has code 100301.
 
@@ -34,6 +34,10 @@ Android checks GitHub releases for `bolorundurovj/Provender`: stable releases by
 4. Record release approval on the release task, set the environment variable `APPROVED_TAG` to the exact approved tag, and merge the reviewed release PR. Clear the variable after publication. Before approving the environment, verify the run's commit, release notes, scan results and device checks.
 
 ### Artifacts and recovery
+
+If the release build failed because CI or the Docker context needed a fix, retrying the old run still uses the old workflow. After merging the repair, run **Release** on **master** with `resume_tag` set to the existing draft tag (for example, `v0.1.0`). Check that the draft targets the original release commit. The workflow requires one matching draft and refuses application or package changes since that commit. It builds the original source with the repaired Docker allowlist, reruns CI and requires the same approval, signature and scan gates. If there is no draft, inspect the Release Please job and the release PR labels before taking further action.
+
+Merging a release PR finalises that version. Subsequent Conventional Commits drive the next PR. After 0.1.0, a fix normally proposes 0.1.1 and a feature proposes 0.2.0. CI-only commits need not trigger a new version.
 
 `npm run android:build:release` creates `android/app/build/outputs/apk/release/app-release-unsigned.apk` without private material. Only the protected publication job signs it. Verify the published download using `sha256sum -c SHA256SUMS` and `apksigner verify --verbose --print-certs Provender-0.1.0.apk`. Compare the signer with the trusted fingerprint. A debug installation normally needs a one-time uninstall before switching to a release signer. Back up local settings first.
 

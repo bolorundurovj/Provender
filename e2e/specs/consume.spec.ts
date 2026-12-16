@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
-import { connect, fixture, mockGrocy } from '../support/grocy';
+import { openMocked, fixture, mockGrocy } from '../support/grocy';
 
 async function openConsume(page: Page, platform: 'web' | 'android'): Promise<void> {
   await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
@@ -8,8 +8,7 @@ async function openConsume(page: Page, platform: 'web' | 'android'): Promise<voi
   await page.route('**/api/stock/products/3/consume', (route) =>
     route.fulfill({ json: fixture('booking-consume') }),
   );
-  await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
-  await page.goto('/stock/3');
+  await openMocked(page, '/stock/3', platform);
   await expect(page.getByRole('heading', { level: 1, name: 'Greek yoghurt' })).toBeVisible();
   await page
     .getByRole('button', { name: platform === 'web' ? 'Consume…' : 'Consume', exact: true })

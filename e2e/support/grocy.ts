@@ -76,6 +76,56 @@ export async function mockGrocy(page: Page): Promise<void> {
   });
 }
 
+// Start each mocked workflow with its own synthetic connection. Connect, shell and
+// live-server tests still use the form. Never copy browser state between cases.
+export async function openMocked(
+  page: Page,
+  path: string,
+  platform: 'web' | 'android' = 'web',
+): Promise<void> {
+  // A blank same-origin document lets us initialise IndexedDB before Angular boots.
+  await page.route(
+    '**/__mock_setup',
+    (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><title>Test setup</title>',
+      }),
+    { times: 1 },
+  );
+  await page.goto('/__mock_setup');
+  await page.evaluate(async (shell) => {
+    sessionStorage.setItem('provender.platform-preview', shell);
+    await new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('provender', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('secrets');
+      open.onerror = () => {
+        reject(open.error ?? new Error('Could not open the fixture database'));
+      };
+      open.onsuccess = () => {
+        const db = open.result;
+        const tx = db.transaction('secrets', 'readwrite');
+        tx.oncomplete = () => {
+          resolve();
+        };
+        tx.onabort = () => {
+          reject(tx.error ?? new Error('Could not initialise the mock connection'));
+        };
+        tx.objectStore('secrets').put(
+          JSON.stringify({
+            grocy: { baseUrl: 'https://grocy.home.lan', apiKey: 'recorded-key' },
+            barcodeBuddy: null,
+          }),
+          'provender.connection',
+        );
+        db.close();
+      };
+    });
+  }, platform);
+  await page.goto(path);
+  await expect(page).not.toHaveURL(/\/connect(?:[?#]|$)/);
+}
+
 export async function connect(
   page: Page,
   serverUrl: string,

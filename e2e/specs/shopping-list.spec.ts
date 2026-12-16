@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
-import { connect, fixture, mockGrocy } from '../support/grocy';
+import { openMocked, fixture, mockGrocy } from '../support/grocy';
 
 async function openShoppingList(
   page: Page,
@@ -39,8 +39,7 @@ async function openShoppingList(
       return route.fallback();
     });
   }
-  await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
-  await page.goto('/shopping-list');
+  await openMocked(page, '/shopping-list', platform);
   await expect(page.getByRole('heading', { level: 1, name: 'Shopping list' })).toBeVisible();
   if (!includeDone) await expect(page.getByRole('heading', { name: 'Dairy' })).toBeVisible();
 }

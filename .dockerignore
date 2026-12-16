@@ -4,6 +4,8 @@
 !angular.json
 !tsconfig.json
 !tsconfig.app.json
+!scripts/write-version.mjs
+!scripts/release-version.mjs
 !src/
 !src/**
 !public/

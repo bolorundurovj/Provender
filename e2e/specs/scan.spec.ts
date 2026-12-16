@@ -1,6 +1,6 @@
 import { BarcodeFormat, DataMatrixWriter } from '@zxing/library';
 import { expect, test, type Page } from '@playwright/test';
-import { connect, fixture, mockGrocy } from '../support/grocy';
+import { connect, openMocked, fixture, mockGrocy } from '../support/grocy';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
 
 async function stubCameras(page: Page, labels: string[]): Promise<void> {
@@ -84,6 +84,7 @@ test(
       removes++;
       return r.fulfill({ status: 204 });
     });
+    // The scan baseline includes the connection confirmation.
     await connect(page, 'https://grocy.home.lan', 'recorded-key');
     await page
       .locator('.page-header__actions')
@@ -178,8 +179,7 @@ test(
     await page.route('**/api/stock/products/by-barcode/4006381333931', (r) =>
       r.fulfill({ json: fixture('stock-by-barcode') }),
     );
-    await connect(page, 'https://grocy.home.lan', 'recorded-key');
-    await page.goto('/scan');
+    await openMocked(page, '/scan');
     const matrix = new DataMatrixWriter().encode(
       'grcy:p:3',
       BarcodeFormat.DATA_MATRIX,
@@ -264,8 +264,7 @@ test(
 test('camera picker opens the chosen camera by device id and remembers it', async ({ page }) => {
   await stubCameras(page, ['camera2 0, facing back', 'camera2 2, facing back']);
   await mockGrocy(page);
-  await connect(page, 'https://grocy.home.lan', 'recorded-key');
-  await page.goto('/scan');
+  await openMocked(page, '/scan');
   await fakeCamera(page);
   const picker = page.getByRole('combobox', { name: 'Camera', exact: true });
   await expect(picker.locator('option')).toHaveText([

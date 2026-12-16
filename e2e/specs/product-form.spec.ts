@@ -1,6 +1,6 @@
 import { expect, type Page, type Request, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
-import { connect, fixture, mockGrocy } from '../support/grocy';
+import { openMocked, fixture, mockGrocy } from '../support/grocy';
 
 interface Grocy {
   readonly posts: (path: string) => Request[];
@@ -55,8 +55,7 @@ test.describe('product form (web)', () => {
 
   test.beforeEach(async ({ page }) => {
     grocy = await mockProductForm(page);
-    await connect(page, 'https://grocy.home.lan', 'recorded-key');
-    await page.goto('/stock');
+    await openMocked(page, '/stock');
     await openNewProduct(page);
   });
 
@@ -133,8 +132,7 @@ test.describe('product form (android)', () => {
   test.beforeEach(async ({ page }) => {
     test.skip(page.viewportSize()?.width !== 412, 'The Android form is checked at phone size');
     await mockProductForm(page);
-    await connect(page, 'https://grocy.home.lan', 'recorded-key', 'android');
-    await page.goto('/stock/3');
+    await openMocked(page, '/stock/3', 'android');
     await page.getByRole('button', { name: 'Edit product' }).click();
     await expect(page.getByRole('dialog', { name: 'Edit product' })).toBeVisible();
   });

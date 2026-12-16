@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { connect, fixture, mockGrocy } from '../support/grocy';
+import { openMocked, fixture, mockGrocy } from '../support/grocy';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
 for (const platform of ['web', 'android'] as const) {
   test(platform + ' recipe list and scaled ingredients', { tag: '@visual' }, async ({ page }) => {
@@ -26,8 +26,7 @@ for (const platform of ['web', 'android'] as const) {
       count = (r.request().postDataJSON() as { desired_servings: number }).desired_servings;
       return r.fulfill({ status: 204 });
     });
-    await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
-    await page.goto('/recipes');
+    await openMocked(page, '/recipes', platform);
     const card = page.getByRole('link', { name: /Peas on toast/ });
     await expect(card).toBeVisible();
     await expectNoSeriousA11yViolations(page);

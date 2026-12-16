@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { fixture, mockGrocy, connect } from '../support/grocy';
+import { fixture, mockGrocy, openMocked } from '../support/grocy';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
 for (const platform of ['web', 'android'] as const) {
   test.describe(platform + ' master data', () => {
@@ -17,8 +17,7 @@ for (const platform of ['web', 'android'] as const) {
       await page.route('**/api/objects/quantity_unit_conversions', (route) =>
         route.fulfill({ json: fixture('objects-quantity-unit-conversions') }),
       );
-      await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
-      await page.goto('/master-data');
+      await openMocked(page, '/master-data', platform);
       await expect(page.getByRole('button', { name: 'Products 6' })).toBeVisible();
     });
     test('uses Add across every Master data list', { tag: '@slow' }, async ({ page }) => {

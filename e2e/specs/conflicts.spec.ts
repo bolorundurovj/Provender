@@ -1,12 +1,11 @@
 import { expect, type Page, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
-import { connect, fixture, mockGrocy } from '../support/grocy';
+import { openMocked, fixture, mockGrocy } from '../support/grocy';
 
 async function open(page: Page, platform: 'web' | 'android', path: string): Promise<void> {
   await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
   await mockGrocy(page);
-  await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
-  await page.goto(path);
+  await openMocked(page, path, platform);
 }
 
 test.describe('booking conflict (S3)', () => {

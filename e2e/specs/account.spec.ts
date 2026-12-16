@@ -1,11 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
-import { connect, mockGrocy, fixture } from '../support/grocy';
+import { openMocked, mockGrocy, fixture } from '../support/grocy';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
 
 async function openAccount(page: Page): Promise<boolean> {
   const android = page.viewportSize()?.width === 412;
   await mockGrocy(page);
-  await connect(page, 'https://grocy.home.lan', 'recorded-key', android ? 'android' : 'web');
+  await openMocked(page, '/', android ? 'android' : 'web');
   if (android) {
     await page.getByRole('link', { name: 'Settings and household' }).click();
     await page.getByRole('link', { name: /Manage account/ }).click();
@@ -66,8 +66,7 @@ test('restricted accounts cannot open user administration', async ({ page }) => 
   await page.route('**/api/users/1/permissions', (r) =>
     r.fulfill({ status: 403, json: fixture('restricted-users-list') }),
   );
-  await connect(page, 'https://grocy.home.lan', 'recorded-key');
-  await page.goto('/users');
+  await openMocked(page, '/users');
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
   await expect(page.locator('a[href="/users"]')).toHaveCount(0);

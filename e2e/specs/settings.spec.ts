@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connect, mockGrocy } from '../support/grocy';
+import { openMocked, mockGrocy } from '../support/grocy';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
 for (const platform of ['web', 'android'] as const) {
   test.describe(platform + ' settings', () => {
@@ -9,8 +9,7 @@ for (const platform of ['web', 'android'] as const) {
         'Android phone layout',
       );
       await mockGrocy(page);
-      await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
-      await page.goto('/settings');
+      await openMocked(page, '/settings', platform);
       await expect(page.getByText(/Connected · Grocy/)).toBeVisible();
     });
     test('shares continuous scanning with Scan after reloading', async ({ page }) => {

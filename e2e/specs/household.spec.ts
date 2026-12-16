@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { connect, fixture, mockGrocy } from '../support/grocy';
+import { openMocked, fixture, mockGrocy } from '../support/grocy';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
 for (const platform of ['web', 'android'] as const) {
   test.describe(platform + ' household', () => {
@@ -18,7 +18,7 @@ for (const platform of ['web', 'android'] as const) {
           route.fulfill({ json: fixture(name.replace('/', '-')) }),
         );
       }
-      await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
+      await openMocked(page, '/', platform);
     });
     for (const [kind, label] of [
       ['chores', 'Water the herbs'],

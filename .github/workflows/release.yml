@@ -2,6 +2,11 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      resume_tag:
+        description: Existing draft tag to resume on master (leave blank for a dry run)
+        type: string
+        required: false
   push:
     branches: [master]
 
@@ -25,8 +30,8 @@ jobs:
     outputs:
       created: ${{ steps.release.outputs.release_created }}
       tag: ${{ steps.release.outputs.tag_name }}
-      revision: ${{ steps.release.outputs.sha }}
-      release_id: ${{ steps.release.outputs.id }}
+      revision: ${{ steps.draft.outputs.revision }}
+      release_id: ${{ steps.draft.outputs.id }}
     steps:
       - uses: googleapis/release-please-action@v4
         if: github.event_name == 'push'
@@ -36,6 +41,26 @@ jobs:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # GitHub lists unpublished drafts only for callers with push access.
+      - id: draft
+        if: steps.release.outputs.release_created == 'true' || inputs.resume_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag_name || inputs.resume_tag }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/master
+          draft=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -er --arg tag "$RELEASE_TAG" '
+              [.[] | select(.draft and .tag_name == $tag)] |
+              if length == 1 then .[0] else error("Expected one existing draft") end')
+          DRAFT_ID=$(jq -er '.id' <<< "$draft")
+          RELEASE_SHA=$(jq -er '.target_commitish' <<< "$draft")
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$DRAFT_ID" =~ ^[0-9]+$ ]]
+          echo "revision=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
+          echo "id=$DRAFT_ID" >> "$GITHUB_OUTPUT"
 
       # Format only generated files, using tooling installed from the trusted master revision.
       - uses: actions/checkout@v7
@@ -70,6 +95,8 @@ jobs:
       version: ${{ steps.meta.outputs.version }}
       image: ${{ steps.meta.outputs.image }}
       stable: ${{ steps.meta.outputs.stable }}
+      revision: ${{ steps.meta.outputs.revision }}
+      draft_id: ${{ steps.meta.outputs.draft_id }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -80,16 +107,36 @@ jobs:
           node-version-file: .nvmrc
       - id: meta
         env:
+          RESUME_TAG: ${{ inputs.resume_tag }}
+          DRAFT_ID: ${{ needs.release-please.outputs.release_id }}
           RELEASE_TAG: ${{ needs.release-please.outputs.tag }}
           RELEASE_SHA: ${{ needs.release-please.outputs.revision }}
         run: |
+          set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
             test "$RELEASE_SHA" = "$GITHUB_SHA"
+          elif [[ -n "$RESUME_TAG" ]]; then
+            test "$GITHUB_REF" = refs/heads/master
+            RELEASE_TAG="$RESUME_TAG"
+            node scripts/release-version.mjs "$RELEASE_TAG"
+            git merge-base --is-ancestor "$RELEASE_SHA" HEAD
+            # Only CI, documentation and the Docker context allowlist may differ.
+            git diff --exit-code --name-only "$RELEASE_SHA" HEAD -- . \
+              ':(exclude).github/workflows' ':(exclude)docs' ':(exclude).dockerignore' \
+              ':(exclude)scripts/release-ci.test.mjs' ':(exclude)e2e' ':(exclude)README.md'
+            git switch --detach "$RELEASE_SHA"
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push || -n "$RESUME_TAG" ]]; then
+            [[ "$DRAFT_ID" =~ ^[0-9]+$ ]]
             node scripts/release-version.mjs "$RELEASE_TAG"
             jq -er '.["."]' .release-please-manifest.json | grep -Fx "${RELEASE_TAG#v}"
+            echo "draft_id=$DRAFT_ID" >> "$GITHUB_OUTPUT"
           fi
-          node scripts/release-version.mjs | jq -r '"version=\(.version)","stable=\(.stable)"' >> "$GITHUB_OUTPUT"
-          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/provender" >> "$GITHUB_OUTPUT"
+          {
+            echo "revision=$(git rev-parse HEAD)"
+            node scripts/release-version.mjs | jq -r '"version=\(.version)","stable=\(.stable)"'
+            echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/provender"
+          } >> "$GITHUB_OUTPUT"
           previous=$(git describe --tags --match 'v[0-9]*' --abbrev=0 HEAD^ 2>/dev/null || true)
           npm run --silent changelog -- ${previous:+"$previous..HEAD"} > notes.md
       - uses: actions/upload-artifact@v7
@@ -98,7 +145,7 @@ jobs:
           path: notes.md
 
   checks:
-    needs: version
+    # This is the only CI run for a master push, including a release PR merge.
     uses: ./.github/workflows/ci.yml
     permissions:
       contents: read
@@ -110,6 +157,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ needs.version.outputs.revision }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
@@ -133,6 +181,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: docker/setup-qemu-action@v3
         with:
@@ -140,13 +189,16 @@ jobs:
       - name: Build both architectures and test the image
         env:
           VERSION: ${{ needs.version.outputs.version }}
+          REVISION: ${{ needs.version.outputs.revision }}
         run: |
+          git switch --detach "$REVISION"
+          git restore --source="$GITHUB_SHA" -- .dockerignore
           sudo apt-get update
           sudo apt-get install -y skopeo
           docker buildx create --use
           docker buildx build --platform linux/amd64,linux/arm64 --provenance=false \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.revision=$REVISION" \
             --label "org.opencontainers.image.version=$VERSION" \
             --output type=oci,dest=image.tar .
           for arch in amd64 arm64; do
@@ -163,7 +215,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: github.event_name == 'push' && needs.release-please.outputs.created == 'true'
+    if: needs.version.outputs.draft_id != ''
     needs: [release-please, version, checks, apk, image]
     environment: release
     runs-on: ubuntu-latest
@@ -171,7 +223,8 @@ jobs:
       contents: write
       packages: write
     env:
-      RELEASE_ID: ${{ needs.release-please.outputs.release_id }}
+      RELEASE_ID: ${{ needs.version.outputs.draft_id }}
+      REVISION: ${{ needs.version.outputs.revision }}
       IMAGE: ${{ needs.version.outputs.image }}
       VERSION: ${{ needs.version.outputs.version }}
       STABLE: ${{ needs.version.outputs.stable }}
@@ -187,7 +240,7 @@ jobs:
         run: |
           test "$APPROVED_TAG" = "v$VERSION"
           gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '[.draft, .tag_name, .target_commitish] | @tsv' > draft.tsv
-          printf 'true\tv%s\t%s\n' "$VERSION" "$GITHUB_SHA" | diff - draft.tsv
+          printf 'true\tv%s\t%s\n' "$VERSION" "$REVISION" | diff - draft.tsv
           sudo apt-get update
           sudo apt-get install -y skopeo
           find "$ANDROID_HOME/build-tools" -name apksigner -printf '%h\n' | sort -V | tail -1 >> "$GITHUB_PATH"
@@ -231,4 +284,4 @@ jobs:
             prerelease=false
             skopeo copy --all "docker://$ref" "docker://$IMAGE:latest"
           fi
-          gh release edit "v$VERSION" --target "$GITHUB_SHA" --notes-file release.md --draft=false --prerelease="$prerelease"
+          gh release edit "v$VERSION" --target "$REVISION" --notes-file release.md --draft=false --prerelease="$prerelease"

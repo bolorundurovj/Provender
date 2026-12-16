@@ -5,7 +5,7 @@
 <p align="center">Grocy stays the source of truth. Provender changes nothing on the server; it uses Grocy's REST API only, keeps Grocy's terms and status colours, and only shows a booking as done once Grocy has confirmed it.</p>
 
 <p align="center">
-  <a href="https://github.com/bolorundurovj/Provender/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/bolorundurovj/Provender/ci.yml?branch=master&amp;label=CI" alt="CI status"></a>
+  <a href="https://github.com/bolorundurovj/Provender/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/bolorundurovj/Provender/release.yml?branch=master&amp;label=CI" alt="CI status"></a>
   <a href="https://github.com/bolorundurovj/Provender/releases"><img src="https://img.shields.io/github/v/release/bolorundurovj/Provender?label=version" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Angular-22-dd0031" alt="Angular 22">
   <img src="https://img.shields.io/badge/Capacitor-9-119EFF" alt="Capacitor 9">

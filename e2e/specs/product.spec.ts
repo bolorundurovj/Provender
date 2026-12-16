@@ -1,13 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
-import { connect, fixture, mockGrocy } from '../support/grocy';
+import { openMocked, fixture, mockGrocy } from '../support/grocy';
 
 test.describe('web product page', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
     await mockGrocy(page);
-    await connect(page, 'https://grocy.home.lan', 'recorded-key');
-    await page.goto('/stock');
+    await openMocked(page, '/stock');
     await page.getByRole('link', { name: 'Greek yoghurt' }).first().click();
     await expect(page.getByRole('heading', { level: 1, name: 'Greek yoghurt' })).toBeVisible();
     await expect(page.getByText('2 Pots', { exact: true }).first()).toBeVisible();
@@ -63,7 +62,7 @@ test.describe('Android product page', () => {
     );
     await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
     await mockGrocy(page);
-    await connect(page, 'https://grocy.home.lan', 'recorded-key', 'android');
+    await openMocked(page, '/', 'android');
     await page
       .getByRole('navigation', { name: 'Main' })
       .getByRole('link', { name: 'Stock' })

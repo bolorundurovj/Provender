@@ -3,8 +3,7 @@ name: CI
 on:
   workflow_call:
   pull_request:
-  push:
-    branches: [master]
+  # Release calls this workflow once on every master push, including release merges.
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -77,10 +76,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run e2e:visual
-        env:
-          CI: 'true'
-      - run: npm run e2e:slow
+      # Include @slow in the same run. Playwright config excludes live @testenv cases.
+      - run: npx playwright test --workers=2 --trace=on-first-retry
         env:
           CI: 'true'
       - uses: actions/upload-artifact@v7

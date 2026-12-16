@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
-import { connect, fixture, mockGrocy } from '../support/grocy';
+import { openMocked, fixture, mockGrocy } from '../support/grocy';
 
 const lookupFixture = (name: string): { status: number; body: unknown } =>
   (
@@ -77,8 +77,7 @@ async function setupLookup(page: Page): Promise<SavedBarcode> {
   await page.route('**/api/stock/products/*/add', (route) =>
     route.fulfill({ json: fixture('booking-add') }),
   );
-  await connect(page, 'https://grocy.home.lan', 'recorded-key');
-  await page.goto('/barcode-lookup');
+  await openMocked(page, '/barcode-lookup');
   return saved;
 }
 

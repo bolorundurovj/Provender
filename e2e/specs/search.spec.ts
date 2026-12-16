@@ -1,11 +1,11 @@
 import { expect, type Page, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
-import { connect, mockGrocy } from '../support/grocy';
+import { openMocked, mockGrocy } from '../support/grocy';
 
 async function start(page: Page, platform: 'web' | 'android'): Promise<void> {
   await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
   await mockGrocy(page);
-  await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
+  await openMocked(page, '/', platform);
 }
 
 async function settleForScreenshot(page: Page): Promise<void> {

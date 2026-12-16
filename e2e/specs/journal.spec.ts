@@ -1,12 +1,11 @@
 import { expect, type Page, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
-import { connect, mockGrocy } from '../support/grocy';
+import { openMocked, mockGrocy } from '../support/grocy';
 
 async function openJournal(page: Page, platform: 'web' | 'android'): Promise<void> {
   await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
   await mockGrocy(page);
-  await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
-  await page.goto('/journal');
+  await openMocked(page, '/journal', platform);
   await expect(page.getByRole('heading', { level: 1, name: 'Stock journal' })).toBeVisible();
   await expect(page.getByText('Purchase · 3 Packs of Frozen peas')).toBeVisible();
 }

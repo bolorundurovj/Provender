@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connect, fixture, mockGrocy } from '../support/grocy';
+import { openMocked, fixture, mockGrocy } from '../support/grocy';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
 
 for (const platform of ['web', 'android'] as const) {
@@ -21,8 +21,7 @@ for (const platform of ['web', 'android'] as const) {
       await page.route('**/api/stock/locations/2/entries', (route) =>
         route.fulfill({ json: fixture('stock-locations-entries') }),
       );
-      await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
-      await page.goto('/locations');
+      await openMocked(page, '/locations', platform);
       await expect(
         page.getByRole('button', { name: /Fridge 3 products 2 due soon/ }),
       ).toBeVisible();

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
-import { connect, mockGrocy } from '../support/grocy';
+import { openMocked, mockGrocy } from '../support/grocy';
 import { interactionCount, startCountingInteractions } from '../support/interactions';
 
 async function openGallery(page: Page, platform: 'web' | 'android'): Promise<void> {
@@ -10,8 +10,7 @@ async function openGallery(page: Page, platform: 'web' | 'android'): Promise<voi
       ? route.fulfill({ json: { created_object_id: '9' } })
       : route.fallback());
   });
-  await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
-  await page.goto('/dev/create');
+  await openMocked(page, '/dev/create', platform);
   await expect(page.getByRole('button', { name: 'Fridge' })).toBeVisible();
   await startCountingInteractions(page);
 }

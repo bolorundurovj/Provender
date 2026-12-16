@@ -1,13 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { expectNoSeriousA11yViolations } from '../support/a11y';
-import { connect, mockGrocy } from '../support/grocy';
+import { openMocked, mockGrocy } from '../support/grocy';
 
 test.describe('web stock overview', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
     await mockGrocy(page);
-    await connect(page, 'https://grocy.home.lan', 'recorded-key');
-    await page.goto('/stock');
+    await openMocked(page, '/stock');
     await expect(page.getByRole('table')).toBeVisible();
   });
 
@@ -89,7 +88,7 @@ test.describe('Android stock overview', () => {
     );
     await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
     await mockGrocy(page);
-    await connect(page, 'https://grocy.home.lan', 'recorded-key', 'android');
+    await openMocked(page, '/', 'android');
     await page
       .getByRole('navigation', { name: 'Main' })
       .getByRole('link', { name: 'Stock' })

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connect, mockGrocy } from '../support/grocy';
+import { openMocked, mockGrocy } from '../support/grocy';
 
 for (const platform of ['web', 'android'] as const) {
   test.describe(platform + ' app updates', () => {
@@ -23,7 +23,7 @@ for (const platform of ['web', 'android'] as const) {
             },
           }),
       );
-      await connect(page, 'https://grocy.home.lan', 'recorded-key', platform);
+      await openMocked(page, '/', platform);
     });
 
     test('shows the update surface and settings notes', async ({ page }) => {
