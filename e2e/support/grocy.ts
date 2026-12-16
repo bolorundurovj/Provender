@@ -13,6 +13,7 @@ const ROUTES: Readonly<Record<string, string>> = {
   'system/config': 'system-config',
   user: 'user',
   'user/settings/stock_due_soon_days': 'user-setting-due-soon-days',
+  'user/settings': 'user-settings',
   stock: 'stock',
   'stock/volatile': 'stock-volatile',
   'objects/product_groups': 'objects-product-groups',
@@ -28,19 +29,50 @@ const ROUTES: Readonly<Record<string, string>> = {
   'stock/products/3': 'stock-product-details',
   'stock/products/3/entries': 'stock-product-entries',
   'stock/products/3/locations': 'stock-product-locations',
+  'stock/locations/2/entries': 'stock-locations-entries',
   'objects/product_barcodes': 'objects-product-barcodes',
+  'objects/quantity_unit_conversions': 'objects-quantity-unit-conversions',
+  'objects/userfields': 'objects-userfields',
   'objects/shopping_locations': 'objects-shopping-locations',
   'objects/chores': 'objects-chores',
+  chores: 'chores',
   'objects/tasks': 'objects-tasks',
+  tasks: 'tasks',
   'objects/task_categories': 'objects-task_categories',
   'objects/batteries': 'objects-batteries',
+  batteries: 'batteries',
+  'objects/recipes': 'objects-recipes',
+  'objects/recipes_pos': 'objects-recipes_pos',
+  'recipes/fulfillment': 'recipes-fulfillment',
+  'objects/meal_plan': 'objects-meal_plan',
+  'objects/meal_plan_sections': 'objects-meal_plan_sections',
 };
 
 export async function mockGrocy(page: Page): Promise<void> {
-  await page.route('**/api/**', async (route) => {
-    const path = new URL(route.request().url()).pathname.replace(/^\/api\//, '');
-    const name = ROUTES[path];
-    await (name ? route.fulfill({ json: fixture(name) }) : route.fallback());
+  // Only the Grocy origin: external /api/ URLs (Open Food Facts etc.) are not Grocy.
+  await page.route('https://grocy.home.lan/api/**', async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname.replace(/^\/api\//, '');
+    const name =
+      ROUTES[path] ??
+      (/^stock\/locations\/\d+\/entries$/.test(path)
+        ? 'stock-locations-entries'
+        : /^stock\/products\/\d+$/.test(path)
+          ? 'stock-product-details'
+          : /^stock\/products\/\d+\/entries$/.test(path)
+            ? 'stock-product-entries'
+            : /^stock\/products\/\d+\/locations$/.test(path)
+              ? 'stock-product-locations'
+              : undefined);
+    if (name) {
+      await route.fulfill({ json: fixture(name) });
+      return;
+    }
+    // Later page.route handlers run first; only truly unhandled calls reach this.
+    throw new Error(
+      `Unhandled mocked Grocy request: ${request.method()} ${path}. ` +
+        'Add a fixture to ROUTES or a page.route in the test.',
+    );
   });
 }
 

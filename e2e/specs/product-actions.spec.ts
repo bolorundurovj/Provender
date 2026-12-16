@@ -37,8 +37,10 @@ for (const platform of ['web', 'android'] as const) {
       await expect(actions).toBeVisible();
       await expectNoSeriousA11yViolations(page);
       await startCountingInteractions(page);
+      const add = actions.getByRole('button', { name: 'Add to shopping list' });
+      await expect(add).toBeEnabled();
       const added = page.waitForRequest('**/api/stock/shoppinglist/add-product');
-      await actions.getByRole('button', { name: 'Add to shopping list' }).click();
+      await add.click();
       expect((await added).postDataJSON()).toEqual({
         product_id: 3,
         list_id: 1,

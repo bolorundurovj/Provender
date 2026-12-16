@@ -25,6 +25,13 @@ async function setupLookup(page: Page): Promise<SavedBarcode> {
   );
   const opfMiss = lookupFixture('opf-not-found');
   const obfHit = lookupFixture('obf-found');
+  await page.route('https://world.openfoodfacts.org/**', (route) =>
+    route.fulfill({
+      status: 404,
+      headers: { 'access-control-allow-origin': '*' },
+      json: { status: 0 },
+    }),
+  );
   await page.route('https://world.openproductsfacts.org/**', (route) =>
     route.fulfill({
       status: opfMiss.status,

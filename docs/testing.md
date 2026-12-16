@@ -30,9 +30,11 @@ Forbidden: lowering thresholds, excluding files to pass, ignore comments to hide
 
 ## Visual baselines
 
-On Windows, `npm run check:all` runs the browser suite in Docker using the Linux Playwright image for the installed test version. It saves the report and traces in the usual local directories. Use `npm run e2e:visual` to diagnose differences with the host browser.
+Baselines are rendered in **Linux Chromium** (the Playwright Docker image) so CI and local Docker output match. The visual gate is CI (`npm run e2e:visual` in `.github/workflows/ci.yml`) or, on Windows, `npm run check:all` / `node scripts/check-browser.mjs` (Docker, Linux Playwright image for the installed test version).
 
-Baselines are rendered in the Linux Playwright image so local and CI output match: `npm run e2e:update-baselines` (needs Docker). Review every changed image; the owner approves baseline changes. Never update a baseline to hide an unintended change.
+`npm run e2e:visual` on a host browser (especially Windows Chrome) is **diagnostic only**: font hinting and text metrics differ, so `@visual` pixel diffs are expected and are not product regressions. Do not update baselines from a host run.
+
+Baselines are generated with `npm run e2e:update-baselines` (needs Docker). Review every changed image; the owner approves baseline changes. Never update a baseline to hide an unintended change.
 
 ## Test environment
 
