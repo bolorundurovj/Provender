@@ -2,11 +2,10 @@
 
 ## [0.2.0](https://github.com/bolorundurovj/Provender/compare/v0.1.0...v0.2.0) (2026-12-17)
 
-
 ### Features
 
-* **connect:** lock the Docker Grocy URL and require personal API keys ([ed0be8a](https://github.com/bolorundurovj/Provender/commit/ed0be8a14000ca75b7e8334cb96fc602d6542c35))
-* **site:** add GitHub Pages project website and deployment workflow ([702a0c1](https://github.com/bolorundurovj/Provender/commit/702a0c1a004a9f683d922bc966510600bb26df60))
+- **connect:** lock the Docker Grocy URL and require personal API keys ([ed0be8a](https://github.com/bolorundurovj/Provender/commit/ed0be8a14000ca75b7e8334cb96fc602d6542c35))
+- **site:** add GitHub Pages project website and deployment workflow ([702a0c1](https://github.com/bolorundurovj/Provender/commit/702a0c1a004a9f683d922bc966510600bb26df60))
 
 ## 0.1.0 (2026-12-16)
 
