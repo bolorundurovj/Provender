@@ -183,7 +183,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-qemu-action@v4
         with:
           platforms: arm64
       - name: Build both architectures and test the image
@@ -229,7 +229,7 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       STABLE: ${{ needs.version.outputs.stable }}
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: '{web-oci,release-notes,unsigned-apk}'
           merge-multiple: true
