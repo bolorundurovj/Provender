@@ -12,7 +12,8 @@
   "scripts": {
     "ng": "ng",
     "changelog": "node scripts/changelog.mjs",
-    "start": "ng serve",
+    "start": "node scripts/start-dev.mjs",
+    "recipefetch": "node scripts/recipe-fetch-service.mjs",
     "build": "node scripts/write-version.mjs && ng build",
     "build:dev": "node scripts/write-version.mjs && ng build --configuration development",
     "watch": "ng build --watch --configuration development",

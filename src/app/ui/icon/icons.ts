@@ -41,6 +41,7 @@ export const ICONS = {
   sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3',
   picture: 'M4 7h16v12H4zM9 7l1.5-3h3L15 7M12 11a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  link: 'M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1-1',
 } as const;
 
 export type IconName = keyof typeof ICONS;

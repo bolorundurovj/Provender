@@ -15,6 +15,7 @@ export interface RecipeInput {
   readonly base_servings: number;
   readonly desired_servings?: number;
   readonly type?: string;
+  readonly picture_file_name?: string | null;
 }
 export interface IngredientInput {
   readonly recipe_id: number;
@@ -30,6 +31,7 @@ const recipeSchema = v.object({
   type: v.string(),
   desired_servings: v.number(),
   base_servings: v.number(),
+  picture_file_name: v.optional(nullableText),
 });
 export const recipes: EntityDefinition<v.InferOutput<typeof recipeSchema>, RecipeInput> = {
   name: 'recipes',

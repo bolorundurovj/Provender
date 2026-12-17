@@ -7,6 +7,14 @@
   </header>
 
   <div class="editor__body">
+    @if (coverUrl()) {
+      <div class="cover">
+        <img [src]="coverUrl()" [alt]="name()" />
+        <button type="button" class="link danger" (click)="cover.set(null); coverUrl.set(null)">
+          Remove
+        </button>
+      </div>
+    }
     <label class="field">
       <span>Name</span>
       <input name="name" required autocomplete="off" [(ngModel)]="name" />
@@ -16,6 +24,24 @@
       <span>Base servings</span>
       <input type="number" name="servings" min="1" step="1" required [(ngModel)]="servings" />
     </label>
+
+    @if (importedMatches.length > 0) {
+      <div class="field">
+        <span>Ingredients</span>
+        <ul class="ingredients">
+          @for (match of importedMatches; track match.line.original) {
+            <li>
+              @if (match.action === 'skip') {
+                <s>{{ match.line.original }}</s>
+              } @else {
+                {{ match.amount ?? '' }} {{ match.unitName ?? '' }}
+                {{ match.productName ?? match.line.name }}
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    }
 
     <label class="field">
       <span>Preparation / notes</span>

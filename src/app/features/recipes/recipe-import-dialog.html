@@ -1,0 +1,196 @@
+<form class="import" [class.android]="android" (ngSubmit)="start()">
+  <header class="import__head">
+    <h2>
+      @if (step() === 'review') {
+        Review import
+      } @else {
+        Import recipe from URL
+      }
+    </h2>
+    <button type="button" class="icon-btn" aria-label="Close" (click)="cancel()">
+      <pv-icon name="close" />
+    </button>
+  </header>
+
+  <div class="import__body">
+    @if (step() === 'url') {
+      <label class="field">
+        <span>Recipe URL</span>
+        <span class="field__row">
+          <input
+            name="url"
+            type="url"
+            autocomplete="off"
+            placeholder="https://"
+            [ngModel]="url()"
+            (ngModelChange)="setUrl($event)"
+          />
+          <button type="button" pvButton="text" (click)="paste()">Paste</button>
+        </span>
+      </label>
+      <p class="hint">
+        Most recipe websites work. Provender only reads the recipe data the page publishes and
+        nothing is saved until you create the recipe.
+      </p>
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      <button type="button" class="link" (click)="useManual()">
+        Create a recipe manually instead
+      </button>
+    }
+
+    @if (step() === 'progress') {
+      <p class="progress__source">Importing from {{ source() }}</p>
+      <ul class="progress__list">
+        @for (stage of stages; track stage; let i = $index) {
+          <li
+            class="progress__item"
+            [class.done]="i < stageIndex()"
+            [class.active]="i === stageIndex()"
+          >
+            @if (i < stageIndex()) {
+              <pv-icon name="check" />
+            } @else if (i === stageIndex()) {
+              <span class="spinner" aria-hidden="true"></span>
+            } @else {
+              <span class="dot" aria-hidden="true"></span>
+            }
+            <span>{{ stageLabel[stage] }}</span>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (step() === 'review') {
+      @if (draft(); as value) {
+        @if (value.coverUrl && value.cover) {
+          <div class="cover">
+            <img [src]="value.coverUrl" [alt]="value.name" />
+            <button type="button" class="link danger" (click)="removeCover()">
+              Remove cover image
+            </button>
+          </div>
+        }
+        <label class="field">
+          <span>Name</span>
+          <input name="name" autocomplete="off" [ngModel]="value.name" readonly />
+        </label>
+        <label class="field">
+          <span>Base servings</span>
+          <input
+            type="number"
+            name="servings"
+            min="1"
+            [ngModel]="value.baseServings ?? 1"
+            readonly
+          />
+        </label>
+        <p class="source">Source: {{ value.source }}</p>
+        <p class="stats">
+          {{ value.matches.length }} ingredient lines · {{ counts().stock }} done ·
+          {{ counts().attention }} need attention
+        </p>
+        <div class="filters" role="tablist">
+          <button
+            type="button"
+            pvButton="outlined"
+            [class.selected]="filter() === 'attention'"
+            (click)="setFilter('attention')"
+          >
+            Needs attention ({{ counts().attention }})
+          </button>
+          <button
+            type="button"
+            pvButton="outlined"
+            [class.selected]="filter() === 'all'"
+            (click)="setFilter('all')"
+          >
+            All ({{ value.matches.length }})
+          </button>
+        </div>
+        <ul class="rows">
+          @for (match of visibleMatches(); track match.line.original) {
+            <li class="row">
+              <p class="row__original">{{ match.line.original }}</p>
+              @if (match.action === 'skip') {
+                <p class="row__status">Skipped</p>
+              } @else if (match.action === 'note') {
+                <p class="row__status">Kept as note</p>
+              } @else {
+                <p class="row__match">
+                  @if (match.productName) {
+                    {{ match.amount ?? '' }} {{ match.unitName ?? '' }} {{ match.productName }}
+                  } @else {
+                    <span class="badge warn">Requires match</span>
+                  }
+                  @if (match.status === 'unit-confirmed') {
+                    <span class="badge ok">Unit confirmed</span>
+                  }
+                </p>
+                @if (match.issue !== null) {
+                  <div class="row__actions">
+                    @for (suggestion of match.suggestions; track suggestion.id) {
+                      <button
+                        type="button"
+                        pvButton="text"
+                        (click)="pickProduct(match, suggestion.id, suggestion.name)"
+                      >
+                        {{ suggestion.name }}
+                      </button>
+                    }
+                    <button type="button" pvButton="text" (click)="resolve(match, 'note')">
+                      Add to notes
+                    </button>
+                    <button type="button" pvButton="text" (click)="resolve(match, 'skip')">
+                      Skip
+                    </button>
+                  </div>
+                } @else {
+                  <div class="row__actions">
+                    <button type="button" pvButton="text" (click)="resolve(match, 'stock')">
+                      {{ match.status === 'unit-confirmed' ? 'Undo' : 'Unit confirmed' }}
+                    </button>
+                    <button type="button" pvButton="text" (click)="resolve(match, 'note')">
+                      Add to notes
+                    </button>
+                    <button type="button" pvButton="text" (click)="resolve(match, 'skip')">
+                      Skip
+                    </button>
+                  </div>
+                }
+              }
+            </li>
+          }
+        </ul>
+        <p class="footer-note">
+          @if (counts().attention > 0) {
+            Resolve {{ counts().attention }} lines to continue. Nothing is written to Grocy until
+            you create the recipe.
+          } @else {
+            Nothing is written to Grocy until you create the recipe.
+          }
+        </p>
+      }
+    }
+  </div>
+
+  <footer class="import__foot">
+    @if (step() === 'url') {
+      <span class="spacer"></span>
+      <button type="button" pvButton="outlined" (click)="cancel()">Cancel</button>
+      <button type="submit" pvButton [disabled]="!canImport() || busy()">Import</button>
+    }
+    @if (step() === 'progress') {
+      <span class="spacer"></span>
+      <button type="button" pvButton="outlined" (click)="cancel()">Cancel</button>
+    }
+    @if (step() === 'review') {
+      <span class="spacer"></span>
+      <button type="button" pvButton="outlined" (click)="cancel()">Cancel</button>
+      <button type="button" pvButton [disabled]="!ready() || busy()" (click)="continueToEditor()">
+        Continue to editor
+      </button>
+    }
+  </footer>
+</form>

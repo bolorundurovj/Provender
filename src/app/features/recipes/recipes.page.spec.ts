@@ -179,6 +179,7 @@ describe('Recipe and ingredient editors', () => {
       name: 'Peas on toast',
       base_servings: 2,
       description: 'Toast bread',
+      picture_file_name: null,
     });
     expect(close).toHaveBeenCalledWith({ kind: 'saved', id: 7 });
 
@@ -300,7 +301,7 @@ describe('Recipe and ingredient editors', () => {
     const fixture = TestBed.createComponent(RecipesPage);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    el.querySelector<HTMLButtonElement>('.toolbar button')?.click();
+    el.querySelector<HTMLButtonElement>('.toolbar button:last-child')?.click();
     await fixture.whenStable();
     expect(open).toHaveBeenCalledWith(
       RecipeEditor,

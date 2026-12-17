@@ -59,7 +59,9 @@ See [Android validation](android.md) for emulator setup and the launcher check.
 
 `npm run testenv:reset` starts Grocy on `http://127.0.0.1:9283` and Barcode Buddy on `http://127.0.0.1:9284` with throwaway volumes. `npm run testenv:down` removes them and their data. Never point tests at a household server.
 
-`npm start` proxies `/api` and `/barcodebuddy` to the test environment proxy (`proxy.conf.json`, port 9285), so the app reaches the test Grocy from its own origin, like the same-origin production setup. To connect, enter the dev server address (for example `http://localhost:4200`) as the server URL and the key from the seed. `npm run e2e:testenv` runs the E2E tests tagged `@testenv` against the seeded environment on the host browser; they are excluded from `npm run e2e` and `check:all`.
+`npm start` serves the app and the local recipe fetch service together, and proxies `/api` and `/barcodebuddy` to the test environment proxy (`proxy.conf.json`, port 9285), so the app reaches the test Grocy from its own origin, like the same-origin production setup. To connect, enter the dev server address (for example `http://localhost:4200`) as the server URL and the key from the seed. `npm run e2e:testenv` runs the E2E tests tagged `@testenv` against the seeded environment on the host browser; they are excluded from `npm run e2e` and `check:all`.
+
+Recipe import on web fetches third-party pages through `/recipe-fetch` on the dev server (port 9286, started by `npm start`, or alone with `npm run recipefetch`) so the browser avoids CORS. Android fetches public recipe URLs directly with native HTTP. The service accepts public HTTPS only and is the same optional component a production deployment puts behind its reverse proxy (`docs/deployment.md`).
 
 ## Connecting to a private HTTP server during development
 

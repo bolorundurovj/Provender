@@ -4,6 +4,8 @@ import { OverlayService } from '../../ui/overlay/overlay.service';
 import { IngredientEditor, type IngredientEditorData } from './ingredient-editor';
 import { MealDialog } from './meal-dialog';
 import { RecipeEditor, type RecipeEditorData, type RecipeEditorResult } from './recipe-editor';
+import { RecipeImportDialog, type RecipeImportResult } from './recipe-import-dialog';
+import type { RecipeDraft } from '../../core/recipe-import/recipe-import.service';
 import { fulfillmentLabel } from './fulfillment';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -45,19 +47,38 @@ export class RecipesPage {
   private readonly injector = inject(Injector);
   private readonly router = inject(Router);
 
-  protected async openRecipeEditor(recipe: Recipe | null = null): Promise<void> {
+  protected async openRecipeEditor(
+    recipe: Recipe | null = null,
+    imported: RecipeDraft | null = null,
+  ): Promise<void> {
     const handle = this.injector
       .get(OverlayService)
       .open<RecipeEditorResult, RecipeEditorData>(RecipeEditor, {
         label: recipe ? 'Edit recipe' : 'New recipe',
         kind: this.android ? 'sheet' : 'drawer',
-        data: { recipe, store: this.store },
+        data: { recipe, store: this.store, imported },
       });
     const result = await handle.closed;
     if (result?.kind === 'deleted') {
       await this.router.navigateByUrl('/recipes');
     } else if (result?.kind === 'saved' && !recipe) {
       await this.router.navigate(['/recipes', result.id]);
+    }
+  }
+
+  protected async openImport(): Promise<void> {
+    const handle = this.injector
+      .get(OverlayService)
+      .open<RecipeImportResult, Record<string, never>>(RecipeImportDialog, {
+        label: 'Import recipe from URL',
+        kind: this.android ? 'sheet' : 'drawer',
+        data: {},
+      });
+    const result = await handle.closed;
+    if (result?.kind === 'draft') {
+      await this.openRecipeEditor(null, result.draft);
+    } else if (result?.kind === 'manual') {
+      await this.openRecipeEditor();
     }
   }
 

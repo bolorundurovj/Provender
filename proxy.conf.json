@@ -8,5 +8,10 @@
     "target": "http://127.0.0.1:9285",
     "secure": false,
     "changeOrigin": true
+  },
+  "/recipe-fetch": {
+    "target": "http://127.0.0.1:9286",
+    "secure": false,
+    "changeOrigin": true
   }
 }

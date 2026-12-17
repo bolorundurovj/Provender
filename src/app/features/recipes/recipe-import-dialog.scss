@@ -1,0 +1,236 @@
+.import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-3);
+  max-height: min(720px, 90vh);
+  width: min(560px, 100%);
+  background: var(--pv-color-surface-container-lowest);
+  color: var(--pv-color-on-surface);
+  border-radius: var(--pv-radius-large);
+  padding: var(--pv-space-4);
+  font-size: var(--pv-type-item-size);
+  line-height: var(--pv-type-item-line);
+}
+
+.import__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pv-space-2);
+}
+
+.import__head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.import__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-3);
+  overflow: auto;
+}
+
+.import__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--pv-space-2);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field__row {
+  display: flex;
+  gap: var(--pv-space-2);
+  align-items: center;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-field);
+  padding: 8px 12px;
+  background: var(--pv-color-surface-container-low);
+  color: inherit;
+  font: inherit;
+  height: 40px;
+}
+
+.hint,
+.footer-note,
+.source,
+.stats {
+  margin: 0;
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-supporting-size);
+  line-height: var(--pv-type-supporting-line);
+}
+
+.error {
+  margin: 0;
+  color: var(--pv-color-expired);
+  font-size: var(--pv-type-supporting-size);
+}
+
+.link {
+  border: 0;
+  background: transparent;
+  color: var(--pv-color-primary);
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+}
+
+.link.danger {
+  color: var(--pv-color-expired);
+}
+
+.progress__source {
+  margin: 0;
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-supporting-size);
+}
+
+.progress__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-3);
+}
+
+.progress__item {
+  display: flex;
+  align-items: center;
+  gap: var(--pv-space-3);
+  color: var(--pv-color-on-surface-variant);
+}
+
+.progress__item.done {
+  color: var(--pv-color-on-surface);
+}
+
+.progress__item.active {
+  color: var(--pv-color-primary);
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--pv-radius-full);
+  border: 2px solid var(--pv-color-primary);
+  border-top-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--pv-radius-full);
+  border: 2px solid var(--pv-color-outline-variant);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cover img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: var(--pv-radius-medium);
+}
+
+.filters {
+  display: flex;
+  gap: var(--pv-space-2);
+}
+
+.filters .selected {
+  border-color: var(--pv-color-primary);
+  color: var(--pv-color-primary);
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-3);
+}
+
+.row {
+  border: 1px solid var(--pv-color-outline-variant);
+  border-radius: var(--pv-radius-medium);
+  padding: var(--pv-space-3);
+}
+
+.row__original {
+  margin: 0 0 6px;
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-supporting-size);
+}
+
+.row__match,
+.row__status {
+  margin: 0 0 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pv-space-1);
+}
+
+.badge {
+  border-radius: var(--pv-radius-badge);
+  padding: 2px 8px;
+  font-size: var(--pv-type-label-size);
+  line-height: var(--pv-type-label-line);
+}
+
+.badge.ok {
+  background: var(--pv-color-in-stock-container);
+  color: var(--pv-color-on-in-stock-container);
+}
+
+.badge.warn {
+  background: var(--pv-color-due-soon-container);
+  color: var(--pv-color-on-due-soon-container);
+}
+
+.android {
+  border-radius: var(--pv-radius-large);
+}
