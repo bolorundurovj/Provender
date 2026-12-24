@@ -33,7 +33,7 @@ jobs:
       revision: ${{ steps.draft.outputs.revision }}
       release_id: ${{ steps.draft.outputs.id }}
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@v5
         if: github.event_name == 'push'
         id: release
         with:
@@ -183,7 +183,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-qemu-action@v4
         with:
           platforms: arm64
       - name: Build both architectures and test the image
@@ -229,7 +229,7 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       STABLE: ${{ needs.version.outputs.stable }}
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: '{web-oci,release-notes,unsigned-apk}'
           merge-multiple: true
