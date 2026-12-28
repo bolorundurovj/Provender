@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/bolorundurovj/Provender/compare/v0.1.0...v0.2.0) (2026-12-28)
+
+### Features
+
+- **connect:** lock the Docker Grocy URL and require personal API keys ([ed0be8a](https://github.com/bolorundurovj/Provender/commit/ed0be8a14000ca75b7e8334cb96fc602d6542c35))
+- **recipes:** import recipes from a URL ([a9b224f](https://github.com/bolorundurovj/Provender/commit/a9b224f4b34f03a46f34909ff54387b4337d9fb3))
+- **site:** add GitHub Pages project website and deployment workflow ([702a0c1](https://github.com/bolorundurovj/Provender/commit/702a0c1a004a9f683d922bc966510600bb26df60))
+
+### Bug Fixes
+
+- **scan:** enter a due date when scanning a purchase ([2beebc5](https://github.com/bolorundurovj/Provender/commit/2beebc57ea551c922dfb9aeedfc50d10f49582f2))
+
 ## 0.1.0 (2026-12-16)
 
 ### Features
