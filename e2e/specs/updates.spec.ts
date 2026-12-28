@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { openMocked, mockGrocy } from '../support/grocy';
+
+const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
 
 for (const platform of ['web', 'android'] as const) {
   test.describe(platform + ' app updates', () => {
@@ -41,7 +44,7 @@ for (const platform of ['web', 'android'] as const) {
         await expect(page.getByRole('button', { name: 'Reload to update' })).toBeVisible();
       } else {
         await expect(page.getByText('App update available')).toBeVisible();
-        await expect(page.getByText('Version 9.9.9 · you have 0.1.0')).toBeVisible();
+        await expect(page.getByText(`Version 9.9.9 · you have ${version}`)).toBeVisible();
         await page.getByRole('link', { name: 'View update' }).click();
         await expect(page).toHaveURL(/\/settings$/);
         await expect(page.getByRole('heading', { name: 'App updates' })).toBeVisible();
