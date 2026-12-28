@@ -120,7 +120,6 @@ export class ScanSession {
       }
       this.unknown.set('');
       const details = result.value;
-      const days = details.product.defaultDueDays;
       if (stockId) {
         const entries = await this.api.request(getProductEntries(id));
         if (epoch !== this.epoch) return;
@@ -141,11 +140,18 @@ export class ScanSession {
         details,
         repeated,
         amount: repeated ? previous.amount + 1 : 1,
-        due: days < 0 ? NEVER_DUE_DATE : addDays(localIsoDate(now), days),
+        due: repeated ? previous.due : this.defaultDue(details, now),
       });
     } finally {
       if (epoch === this.epoch) this.reading.set(false);
     }
+  }
+  setDue(date: string): void {
+    this.pending.update((p) => (p ? { ...p, due: date || this.defaultDue(p.details) } : null));
+  }
+  private defaultDue(details: ProductDetails, now = this.now()): string {
+    const days = details.product.defaultDueDays;
+    return days < 0 ? NEVER_DUE_DATE : addDays(localIsoDate(now), days);
   }
   adjust(step: number): void {
     this.pending.update((p) => (p ? { ...p, amount: Math.max(1, p.amount + step) } : null));

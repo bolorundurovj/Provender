@@ -174,6 +174,7 @@ h2 {
 }
 
 input[type='text'],
+input[type='date'],
 select {
   height: 38px;
   min-width: 0;
@@ -378,8 +379,17 @@ h2 {
   justify-content: center;
 }
 
-.qty b {
+.qty b,
+.due label {
   width: 80px;
+}
+
+.due label {
+  font-weight: 600;
+}
+
+.due input:disabled {
+  opacity: 0.6;
 }
 
 .qty strong {
@@ -418,7 +428,8 @@ h2 {
     grid-template-columns: 1fr;
   }
 
-  .qty b {
+  .qty b,
+  .due label {
     width: auto;
   }
 
@@ -436,7 +447,8 @@ select,
   font-size: inherit;
 }
 
-input[type='text']:focus {
+input[type='text']:focus,
+input[type='date']:focus {
   outline: 1px solid var(--pv-color-primary);
   outline-offset: -1px;
 }

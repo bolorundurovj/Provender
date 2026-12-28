@@ -220,6 +220,32 @@ describe('Scan page', () => {
       expect(stop).toHaveBeenCalled();
     },
   );
+  it('lets a purchase scan take a due date or never overdue', async () => {
+    const { http, fixture, click, camera, s, root } = setup();
+    http.respond(recordedOutcome(known));
+    click('.camera');
+    camera.mock.calls[0]?.[1]('4008452011004');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const field = root.querySelector<HTMLInputElement>('#scan-due');
+    if (!field) throw new Error('Missing due date field');
+    expect(root.querySelector('label[for="scan-due"]')?.textContent).toContain('Due date');
+    expect(field.value).toBe(s.pending()?.due);
+    field.value = '2027-03-01';
+    field.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(s.pending()?.due).toBe('2027-03-01');
+    click('.due button');
+    fixture.detectChanges();
+    expect(s.pending()?.due).toBe('2999-12-31');
+    expect(field.disabled).toBe(true);
+    expect(field.value).toBe('');
+    expect(root.querySelector('.due button')?.getAttribute('aria-pressed')).toBe('true');
+    click('.due button');
+    fixture.detectChanges();
+    expect(field.disabled).toBe(false);
+    expect(field.value).not.toBe('');
+  });
   it('returns focus to keyboard entry when video is unavailable and allows retry', () => {
     const { click, camera, fixture, root } = setup();
     click('.camera');

@@ -23,6 +23,7 @@ import { UI_PLATFORM } from '../../platform/platform';
 import { type CameraDevice, CAMERA_LIST, WEB_CAMERA } from '../../platform/scanner/web-camera';
 import { ScanPreferences } from '../../platform/scanner/scan-preferences';
 import { ButtonComponent } from '../../ui/button/button.component';
+import { ChipComponent } from '../../ui/chip/chip.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
 import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
@@ -31,7 +32,7 @@ import { modes, ScanSession } from './scan-session';
 
 @Component({
   selector: 'pv-scan',
-  imports: [ProductPictureComponent, RouterLink, ButtonComponent, IconComponent],
+  imports: [ProductPictureComponent, RouterLink, ButtonComponent, ChipComponent, IconComponent],
   providers: [ScanSession, ScanCatalog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './scan.page.html',
@@ -57,6 +58,7 @@ export class ScanPage implements AfterViewInit {
   protected readonly linking = signal(false);
   protected readonly cameras = signal<readonly CameraDevice[]>([]);
   protected readonly modes = modes;
+  protected readonly never = NEVER_DUE_DATE;
   protected readonly hint = computed(() => modes.find((m) => m[0] === this.session.mode())?.[2]);
   protected readonly lookupSummary = computed(() => {
     if (this.lookupProviders.lookupMode() === 'grocy') {

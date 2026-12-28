@@ -9,6 +9,7 @@ import known from '../../../../test/fixtures/grocy/4.7.1/stock-by-barcode.json';
 import unknown from '../../../../test/fixtures/grocy/4.7.1/stock-by-barcode-unknown.json';
 import purchase from '../../../../test/fixtures/grocy/4.7.1/booking-add.json';
 import { bookingResultSchema } from '../../api/grocy/bookings';
+import { NEVER_DUE_DATE } from '../../api/grocy/stock.models';
 import { CLOCK } from '../../core/clock/clock';
 import { CONNECTION_SOURCE } from '../../core/connection/connection-config';
 import { NOTIFIER, type Notification } from '../../core/notifications/notifier';
@@ -101,6 +102,26 @@ describe('Grocy scanner', () => {
     s.adjust(-4);
     expect(s.pending()?.amount).toBe(1);
     expect(tx.book).not.toHaveBeenCalled();
+  });
+  it('books an entered due date, keeps it on a re-scan and falls back to the product default', async () => {
+    const { s, http, advance, tx } = setup();
+    http.respond(recordedOutcome(known), recordedOutcome(known));
+    s.setDue('2027-01-05');
+    expect(s.pending()).toBeNull();
+    await s.scan(code);
+    s.setDue('2027-01-05');
+    advance();
+    await s.scan(code);
+    expect(s.pending()).toMatchObject({ repeated: true, amount: 2, due: '2027-01-05' });
+    s.setDue('');
+    expect(s.pending()?.due).toBe('2026-12-21');
+    s.setDue(NEVER_DUE_DATE);
+    tx.book.mockResolvedValue({ status: 'duplicate' });
+    await s.confirm();
+    expect(tx.book.mock.calls[0]?.[0].command.request.body?.value).toMatchObject({
+      amount: 2,
+      best_before_date: NEVER_DUE_DATE,
+    });
   });
   it('invalidates an in-flight result on mode change and distinguishes missing from offline', async () => {
     const { s, http, advance } = setup();

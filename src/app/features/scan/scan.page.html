@@ -97,11 +97,29 @@
           </div>
         }
         @if (session.mode() === 'purchase') {
+          <div class="line wrap due">
+            <label for="scan-due">Due date</label>
+            <input
+              #dueDate
+              id="scan-due"
+              type="date"
+              [value]="p.due === never ? '' : p.due"
+              [disabled]="session.saving() || p.due === never"
+              (change)="session.setDue(dueDate.value)"
+            /><button
+              type="button"
+              pvChip
+              [selected]="p.due === never"
+              [disabled]="session.saving()"
+              (click)="session.setDue(p.due === never ? '' : never)"
+            >
+              Never overdue
+            </button>
+          </div>
           <div class="line wrap chips">
             @if (location) {
               <span>{{ location }}</span>
             }
-            <span>Due {{ due(p.due) }}</span>
             @if (d.lastPrice !== null || shop) {
               <span>
                 @if (d.lastPrice !== null) {
