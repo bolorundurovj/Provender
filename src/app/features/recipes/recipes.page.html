@@ -55,7 +55,10 @@
     <div class="grid">
       @for (r of store.list(); track r.id) {
         <a class="card" [routerLink]="['/recipes', r.id]">
-          <span class="art"><pv-icon name="recipes" /></span>
+          <span class="art"
+            ><pv-product-picture kind="recipe" [filename]="r.picture_file_name ?? null"
+              ><pv-icon name="recipes" /></pv-product-picture
+          ></span>
           <span class="copy"
             ><b>{{ r.name }}</b
             ><small
@@ -80,7 +83,11 @@
   } @else if (store.recipe(); as r) {
     <div class="detail">
       <section class="card">
-        <div class="art"><pv-icon name="recipes" /></div>
+        <div class="art">
+          <pv-product-picture kind="recipe" [filename]="r.picture_file_name ?? null"
+            ><pv-icon name="recipes"
+          /></pv-product-picture>
+        </div>
         <div class="body">
           @if (r.description) {
             <p class="intro">{{ summary(r.description) }}</p>
@@ -150,7 +157,11 @@
         </div>
         @for (row of store.items(); track $index) {
           <div class="row">
-            <span class="art"><pv-icon name="stock" size="small" /></span>
+            <span class="art"
+              ><pv-product-picture
+                [filename]="store.productPictures().get(row.product_id ?? 0) ?? null"
+                ><pv-icon name="stock" size="small" /></pv-product-picture
+            ></span>
             <span class="ing-copy"
               ><b
                 >{{ row.recipe_variable_amount || amount(row, row.recipe_amount) }}

@@ -15,6 +15,10 @@ img {
   object-fit: contain;
 }
 
+:host(.cover) img {
+  object-fit: cover;
+}
+
 :host:has(img) {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }

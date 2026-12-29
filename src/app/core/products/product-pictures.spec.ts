@@ -28,4 +28,13 @@ it('loads only recognized images through the authenticated Grocy file endpoint',
     .mockResolvedValueOnce({ ok: false });
   expect(await pictures.load('bad.png')).toBeNull();
   expect(await pictures.load('missing.jpg')).toBeNull();
+  request.mockResolvedValueOnce({ ok: true, value: '/9j/4A==' });
+  expect(await pictures.load('soup.jpg', 'recipe')).toBe('data:image/jpeg;base64,/9j/4A==');
+  expect(request).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      method: 'GET',
+      path: 'files/recipepictures/' + encodeURIComponent(btoa('soup.jpg')),
+      binary: true,
+    }),
+  );
 });

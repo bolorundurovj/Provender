@@ -15,6 +15,7 @@ import { RecipesStore } from '../../core/recipes/recipes.store';
 import { UI_PLATFORM } from '../../platform/platform';
 import { fulfillmentLabel } from './fulfillment';
 import { RecipesPage } from './recipes.page';
+import { ProductPictures } from '../../core/products/product-pictures';
 import { ingredients, fulfillment, recipes } from '../../api/grocy/recipes';
 import * as v from 'valibot';
 import catalog from '../../../../test/fixtures/grocy/4.7.1/objects-recipes.json';
@@ -33,6 +34,7 @@ describe('Recipes page', () => {
       recipe.description = '<p>Peas on toast.</p><ol><li>Toast the bread.</li></ol>';
       const scale = vi.fn();
       const missing = vi.fn();
+      const pictureLoad = vi.fn().mockResolvedValue(null);
       const store = {
         load: vi.fn(),
         error: () => false,
@@ -40,6 +42,8 @@ describe('Recipes page', () => {
         recipe: () => recipe,
         statuses: () => new Map([[1, status]]),
         items: () => rows,
+        productPictures: () => new Map([[2, 'bread.jpg']]),
+        loadProductPictures: vi.fn(),
         scale,
         missing,
       };
@@ -52,6 +56,7 @@ describe('Recipes page', () => {
           },
           { provide: UI_PLATFORM, useValue: platform },
           { provide: StockStore, useValue: { units: () => new Map(), refresh: vi.fn() } },
+          { provide: ProductPictures, useValue: { load: pictureLoad } },
         ],
       });
       const open = vi
@@ -78,6 +83,12 @@ describe('Recipes page', () => {
       const root = fixture.nativeElement as HTMLElement;
       expect(root.querySelector('.intro')?.textContent).toBe('Peas on toast.');
       expect(root.querySelector('ol li')?.textContent).toBe('Toast the bread.');
+      expect(store.loadProductPictures).toHaveBeenCalled();
+      await fixture.whenStable();
+      expect(pictureLoad).toHaveBeenCalledWith('bread.jpg', 'product');
+      expect(pictureLoad).toHaveBeenCalledTimes(1);
+      expect(root.querySelectorAll('.row pv-product-picture')).toHaveLength(2);
+      expect(root.querySelector('.art pv-product-picture.cover')).not.toBeNull();
       expect(root.textContent).toContain('Missing 1');
       expect(root.textContent).toContain('In stock: 3');
       expect(fulfillmentLabel(status)).toBe('1 missing');

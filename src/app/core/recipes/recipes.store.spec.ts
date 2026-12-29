@@ -125,6 +125,25 @@ describe('Cooking', () => {
     ]);
     expect(rows[0]?.ingredient_group).toBe('2 Toppings');
   });
+  it('loads ingredient product pictures once and retries after a failure', async () => {
+    const { store, http } = setup();
+    const withPicture = {
+      ...objProducts,
+      response: {
+        ...objProducts.response,
+        body: objProducts.response.body.map((p) =>
+          p.id === 2 ? { ...p, picture_file_name: 'bread.jpg' } : p,
+        ),
+      },
+    };
+    http.respond({ kind: 'timeout' }, recordedOutcome(withPicture));
+    await store.loadProductPictures();
+    expect(store.productPictures().size).toBe(0);
+    await Promise.all([store.loadProductPictures(), store.loadProductPictures()]);
+    await store.loadProductPictures();
+    expect([...store.productPictures()]).toEqual([[2, 'bread.jpg']]);
+    expect(http.requests.filter((r) => r.url.includes('objects/products'))).toHaveLength(2);
+  });
   it('offers undo only after finding the ingredient transaction', async () => {
     const { store, http, messages } = setup();
     http.respond(

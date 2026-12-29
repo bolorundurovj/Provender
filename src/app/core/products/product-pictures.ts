@@ -1,12 +1,16 @@
 import { Injectable, inject } from '@angular/core';
 import { Api } from '../../api/core/api.service';
-import { getPicture } from '../../api/grocy/pictures';
+import { getPicture, getRecipePicture } from '../../api/grocy/pictures';
+
+export type PictureKind = 'product' | 'recipe';
 
 @Injectable({ providedIn: 'root' })
 export class ProductPictures {
   private readonly api = inject(Api);
-  async load(filename: string): Promise<string | null> {
-    const result = await this.api.request(getPicture(filename));
+  async load(filename: string, kind: PictureKind = 'product'): Promise<string | null> {
+    const result = await this.api.request(
+      kind === 'recipe' ? getRecipePicture(filename) : getPicture(filename),
+    );
     if (!result.ok) return null;
     const data = result.value;
     const mime = data.startsWith('/9j/')

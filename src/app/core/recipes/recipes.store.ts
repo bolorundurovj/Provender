@@ -70,11 +70,13 @@ export class RecipesStore {
   readonly sections = signal<readonly Section[]>([]);
   readonly ingredientProducts = signal<readonly ProductRecord[]>([]);
   readonly ingredientUnits = signal<readonly QuantityUnitRecord[]>([]);
+  readonly productPictures = signal<ReadonlyMap<number, string>>(new Map());
   readonly offset = signal(0);
   readonly days = computed(() => weekDays(this.clock(), this.offset()));
   readonly today = localIsoDate(this.clock());
   readonly week = computed(() => this.entries().filter((e) => this.days().includes(e.day)));
   private plan = false;
+  private pictures: Promise<void> | null = null;
   async load(selected: number | null = null, plan = false): Promise<void> {
     if (this.busy()) return;
     this.plan = plan;
@@ -193,6 +195,20 @@ export class RecipesStore {
     this.notify.show({ message: saved.ok ? 'Consumption undone' : 'Could not undo consumption.' });
     void this.stock.refresh();
     await this.run(() => this.refresh());
+  }
+  loadProductPictures(): Promise<void> {
+    this.pictures ??= this.api.request(listObjects(productCatalog)).then((res) => {
+      if (!res.ok) {
+        this.pictures = null;
+        return;
+      }
+      this.productPictures.set(
+        new Map(
+          res.value.flatMap((p) => (p.pictureFileName ? [[p.id, p.pictureFileName] as const] : [])),
+        ),
+      );
+    });
+    return this.pictures;
   }
   async loadEditorCatalog(): Promise<void> {
     const [prod, unit] = await Promise.all([
