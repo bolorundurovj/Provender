@@ -30,7 +30,7 @@ import { CONNECTION_SOURCE } from '../connection/connection-config';
 import { CLOCK } from '../clock/clock';
 import { StockStore } from '../stock/stock.store';
 import { NOTIFIER, type Notification } from '../notifications/notifier';
-import { RecipesStore, weekDays } from './recipes.store';
+import { grocyOrder, RecipesStore, weekDays } from './recipes.store';
 function setup() {
   const http = new FakeHttpPort();
   const messages: Notification[] = [];
@@ -92,6 +92,38 @@ describe('Cooking', () => {
     expect(store.recipe()?.desired_servings).toBe(4);
     await store.cook(1);
     expect(http.requests.some((r) => r.method === 'POST')).toBe(false);
+  });
+  it('orders ingredients like Grocy: ingredient group, then product group, nulls first', async () => {
+    const { store, http } = setup();
+    http.respond(...detail);
+    await store.load(1);
+    const [bread, peas] = store.items();
+    if (!bread || !peas) throw new Error('Missing recorded ingredients');
+    expect([bread.product_group, peas.product_group]).toEqual(['Bakery', 'Frozen']);
+    const row = (base: typeof bread, ingredient: string | null, product: string | null) => ({
+      ...base,
+      ingredient_group: ingredient,
+      product_group: product,
+    });
+    const rows = [
+      row(peas, '2 Toppings', 'Frozen'),
+      row(bread, '1 Dough', 'Frozen'),
+      row(peas, '1 Dough', 'Bakery'),
+      row(bread, null, null),
+      row(peas, '1 Dough', null),
+      row(bread, '1 Dough', 'Bakery'),
+    ];
+    expect(
+      grocyOrder(rows).map((r) => [r.ingredient_group, r.product_group, r.product_name]),
+    ).toEqual([
+      [null, null, 'Bread'],
+      ['1 Dough', null, 'Frozen peas'],
+      ['1 Dough', 'Bakery', 'Frozen peas'],
+      ['1 Dough', 'Bakery', 'Bread'],
+      ['1 Dough', 'Frozen', 'Bread'],
+      ['2 Toppings', 'Frozen', 'Frozen peas'],
+    ]);
+    expect(rows[0]?.ingredient_group).toBe('2 Toppings');
   });
   it('offers undo only after finding the ingredient transaction', async () => {
     const { store, http, messages } = setup();

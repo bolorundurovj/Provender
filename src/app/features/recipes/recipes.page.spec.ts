@@ -231,6 +231,8 @@ describe('Recipe and ingredient editors', () => {
               need_fulfilled: true,
               need_fulfilled_with_shopping_list: true,
               note: 'toasted',
+              ingredient_group: null,
+              product_group: null,
             },
             store,
           } satisfies IngredientEditorData,

@@ -38,6 +38,18 @@ export function weekDays(date: Date, offset: number): string[] {
     localIsoDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)),
   );
 }
+// Grocy's recipe page orders by ingredient group, then product group (SQLite ASC, nulls first).
+export function grocyOrder(rows: readonly Ingredient[]): Ingredient[] {
+  const compare = (a: string | null, b: string | null): number => {
+    const x = a ?? '',
+      y = b ?? '';
+    return x < y ? -1 : x > y ? 1 : 0;
+  };
+  return [...rows].sort(
+    (a, b) =>
+      compare(a.ingredient_group, b.ingredient_group) || compare(a.product_group, b.product_group),
+  );
+}
 @Injectable()
 export class RecipesStore {
   private readonly api = inject(Api);
@@ -95,7 +107,7 @@ export class RecipesStore {
       this.api.request(listObjects(ingredients, { where: { recipe_id: id } })),
     ]);
     if (!check.ok || !rows.ok) return false;
-    this.items.set(rows.value);
+    this.items.set(grocyOrder(rows.value));
     this.statuses.update((previous) => new Map(previous).set(id, check.value));
     return true;
   }
