@@ -17,7 +17,8 @@ it('loads the saved Grocy image, clears the previous product and handles missing
   const root = fixture.nativeElement as HTMLElement;
   fixture.componentRef.setInput('filename', 'cookies.png');
   await fixture.whenStable();
-  expect(request).toHaveBeenCalledWith('cookies.png');
+  expect(request).toHaveBeenCalledWith('cookies.png', 'product');
+  expect(root.classList.contains('cover')).toBe(false);
   expect(root.querySelector('img')?.src).toBe('data:image/png;base64,' + base64);
   fixture.componentRef.setInput('filename', 'missing.png');
   await fixture.whenStable();
@@ -25,4 +26,10 @@ it('loads the saved Grocy image, clears the previous product and handles missing
   fixture.componentRef.setInput('filename', null);
   await fixture.whenStable();
   expect(request).toHaveBeenCalledTimes(2);
+  request.mockResolvedValueOnce('data:image/png;base64,' + base64);
+  fixture.componentRef.setInput('kind', 'recipe');
+  fixture.componentRef.setInput('filename', 'soup.png');
+  await fixture.whenStable();
+  expect(request).toHaveBeenLastCalledWith('soup.png', 'recipe');
+  expect(root.classList.contains('cover')).toBe(true);
 });

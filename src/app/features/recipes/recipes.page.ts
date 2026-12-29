@@ -26,11 +26,12 @@ import type { Ingredient, Recipe } from '../../api/grocy/recipes';
 import { UI_PLATFORM } from '../../platform/platform';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { IconComponent } from '../../ui/icon/icon.component';
+import { ProductPictureComponent } from '../../ui/product-picture/product-picture.component';
 
 @Component({
   selector: 'pv-recipes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, ButtonComponent, IconComponent],
+  imports: [NgTemplateOutlet, RouterLink, ButtonComponent, IconComponent, ProductPictureComponent],
   providers: [RecipesStore, MealPlanStore],
   templateUrl: './recipes.page.html',
   styleUrl: './recipes.page.scss',
@@ -118,6 +119,7 @@ export class RecipesPage {
       });
     }
     void this.store.load(this.id);
+    if (this.id) void this.store.loadProductPictures();
     if (this.id && !this.stock.units().size) void this.stock.refresh();
   }
 

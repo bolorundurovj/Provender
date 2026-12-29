@@ -69,6 +69,8 @@ export const ingredients = entity(
     need_fulfilled: flag,
     need_fulfilled_with_shopping_list: flag,
     note: nullableText,
+    ingredient_group: v.optional(nullableText, null),
+    product_group: v.optional(nullableText, null),
   }),
 );
 export const sections = entity(

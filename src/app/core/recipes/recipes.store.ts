@@ -38,6 +38,18 @@ export function weekDays(date: Date, offset: number): string[] {
     localIsoDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)),
   );
 }
+// Grocy's recipe page orders by ingredient group, then product group (SQLite ASC, nulls first).
+export function grocyOrder(rows: readonly Ingredient[]): Ingredient[] {
+  const compare = (a: string | null, b: string | null): number => {
+    const x = a ?? '',
+      y = b ?? '';
+    return x < y ? -1 : x > y ? 1 : 0;
+  };
+  return [...rows].sort(
+    (a, b) =>
+      compare(a.ingredient_group, b.ingredient_group) || compare(a.product_group, b.product_group),
+  );
+}
 @Injectable()
 export class RecipesStore {
   private readonly api = inject(Api);
@@ -58,11 +70,13 @@ export class RecipesStore {
   readonly sections = signal<readonly Section[]>([]);
   readonly ingredientProducts = signal<readonly ProductRecord[]>([]);
   readonly ingredientUnits = signal<readonly QuantityUnitRecord[]>([]);
+  readonly productPictures = signal<ReadonlyMap<number, string>>(new Map());
   readonly offset = signal(0);
   readonly days = computed(() => weekDays(this.clock(), this.offset()));
   readonly today = localIsoDate(this.clock());
   readonly week = computed(() => this.entries().filter((e) => this.days().includes(e.day)));
   private plan = false;
+  private pictures: Promise<void> | null = null;
   async load(selected: number | null = null, plan = false): Promise<void> {
     if (this.busy()) return;
     this.plan = plan;
@@ -95,7 +109,7 @@ export class RecipesStore {
       this.api.request(listObjects(ingredients, { where: { recipe_id: id } })),
     ]);
     if (!check.ok || !rows.ok) return false;
-    this.items.set(rows.value);
+    this.items.set(grocyOrder(rows.value));
     this.statuses.update((previous) => new Map(previous).set(id, check.value));
     return true;
   }
@@ -181,6 +195,20 @@ export class RecipesStore {
     this.notify.show({ message: saved.ok ? 'Consumption undone' : 'Could not undo consumption.' });
     void this.stock.refresh();
     await this.run(() => this.refresh());
+  }
+  loadProductPictures(): Promise<void> {
+    this.pictures ??= this.api.request(listObjects(productCatalog)).then((res) => {
+      if (!res.ok) {
+        this.pictures = null;
+        return;
+      }
+      this.productPictures.set(
+        new Map(
+          res.value.flatMap((p) => (p.pictureFileName ? [[p.id, p.pictureFileName] as const] : [])),
+        ),
+      );
+    });
+    return this.pictures;
   }
   async loadEditorCatalog(): Promise<void> {
     const [prod, unit] = await Promise.all([
