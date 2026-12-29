@@ -2,11 +2,10 @@
 
 ## [0.2.1](https://github.com/bolorundurovj/Provender/compare/v0.2.0...v0.2.1) (2026-12-29)
 
-
 ### Bug Fixes
 
-* **e2e:** read the installed version from package.json ([cd05e6e](https://github.com/bolorundurovj/Provender/commit/cd05e6eb73dc9325d15e3de39dbf25046925f8ec))
-* **recipes:** order ingredients like Grocy & show recipe and ingredient pictures ([#32](https://github.com/bolorundurovj/Provender/issues/32)) ([60df40a](https://github.com/bolorundurovj/Provender/commit/60df40a1409b270857d42cbdce3eed688170d6f0))
+- **e2e:** read the installed version from package.json ([cd05e6e](https://github.com/bolorundurovj/Provender/commit/cd05e6eb73dc9325d15e3de39dbf25046925f8ec))
+- **recipes:** order ingredients like Grocy & show recipe and ingredient pictures ([#32](https://github.com/bolorundurovj/Provender/issues/32)) ([60df40a](https://github.com/bolorundurovj/Provender/commit/60df40a1409b270857d42cbdce3eed688170d6f0))
 
 ## [0.2.0](https://github.com/bolorundurovj/Provender/compare/v0.1.0...v0.2.0) (2026-12-28)
 
