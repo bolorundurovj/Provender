@@ -221,6 +221,9 @@
               [min]="1"
               [unit]="purchaseUnit()"
             />
+            @if ((raw().defaultDueDays ?? 0) >= 0) {
+              <pv-text-field label="Due date" type="date" formControlName="purchaseDue" />
+            }
             <span class="pf__hint">{{ purchaseNote() }}</span>
           </div>
         }

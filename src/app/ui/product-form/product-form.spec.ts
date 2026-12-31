@@ -177,6 +177,58 @@ describe('Product form', () => {
     expect(panels()).toHaveLength(0);
   });
 
+  it('books Purchase now with a picked due date, following default due days until then', async () => {
+    const http = productRoutes().route(/POST .*stock\/products\/7\/add$/, () =>
+      recordedOutcome(add),
+    );
+    const { dialogs, stored } = setup('web', http);
+    const saved = dialogs.create();
+    await settle();
+    type(nameInput(), 'Oat drink');
+    await settle();
+    const due = (): HTMLInputElement | null | undefined =>
+      form()?.querySelector<HTMLInputElement>('input[type="date"]');
+    expect(due()?.value).toBe('2026-12-19');
+    click(
+      form()?.querySelector<HTMLElement>('[aria-label="Increase Default due days"]') ?? undefined,
+    );
+    await settle();
+    expect(due()?.value).toBe('2026-12-20');
+    type(due(), '2027-01-05');
+    await settle();
+    expect(form()?.querySelector('.pf__purchase .pf__hint')?.textContent).toContain(
+      'into Fridge, due',
+    );
+    expect(JSON.parse(stored.get(PRODUCT_DRAFT_KEY) ?? '{}')).toMatchObject({
+      purchaseDueDate: '2027-01-05',
+    });
+    click(
+      form()?.querySelector<HTMLElement>('[aria-label="Increase Default due days"]') ?? undefined,
+    );
+    await settle();
+    expect(due()?.value).toBe('2027-01-05');
+    for (let i = 0; i < 10; i += 1) {
+      click(
+        form()?.querySelector<HTMLElement>('[aria-label="Decrease Default due days"]') ?? undefined,
+      );
+    }
+    await settle();
+    expect(due()).toBeNull();
+    for (let i = 0; i < 2; i += 1) {
+      click(
+        form()?.querySelector<HTMLElement>('[aria-label="Increase Default due days"]') ?? undefined,
+      );
+    }
+    await settle();
+    expect(due()?.value).toBe('2027-01-05');
+    click(byText(form(), 'Save and purchase 1 Piece'));
+    await settle();
+    expect(await saved).toMatchObject({ productId: 7, purchased: true });
+    expect(body(calls(http, /stock\/products\/7\/add$/)[0])).toMatchObject({
+      best_before_date: '2027-01-05',
+    });
+  });
+
   it('saves without the purchase when it is left for later', async () => {
     const http = productRoutes().route(/POST .*stock\/products\/7\/add$/, () => ({
       kind: 'network',
@@ -318,7 +370,7 @@ describe('Product form', () => {
     expect(byText(root, 'Save')?.disabled).toBe(false);
     click(byText(root, 'Scan or enter a barcode'));
     await settle();
-    expect(root?.querySelectorAll('pv-text-field input')).toHaveLength(2);
+    expect(root?.querySelectorAll('pv-text-field input:not([type="date"])')).toHaveLength(2);
     expect(stored.size).toBe(0);
     await expectNoSeriousA11yViolations(root ?? document.body);
   });

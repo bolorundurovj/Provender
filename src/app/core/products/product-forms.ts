@@ -44,8 +44,12 @@ export interface BarcodeOwner {
   readonly productName: string;
 }
 
-export function purchaseDueText(dueDays: number, now: Date): string {
-  return dueDays < 0 ? 'never' : formatDueDate(addDays(localIsoDate(now), dueDays), now);
+export function defaultPurchaseDue(dueDays: number, now: Date): string {
+  return dueDays < 0 ? '' : addDays(localIsoDate(now), dueDays);
+}
+
+export function purchaseDueText(dueDays: number, now: Date, chosen: string | null = null): string {
+  return dueDays < 0 ? 'never' : formatDueDate(chosen ?? defaultPurchaseDue(dueDays, now), now);
 }
 
 function known(list: readonly FormChoice[], id: number | null): boolean {

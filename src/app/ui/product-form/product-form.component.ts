@@ -13,6 +13,7 @@ import {
   type FormChoice,
   type ProductFormData,
   ProductForms,
+  defaultPurchaseDue,
   purchaseDueText,
 } from '../../core/products/product-forms';
 import { type ProductFormValues, type ProductSave } from '../../core/products/product-save';
@@ -172,6 +173,11 @@ export class ProductFormComponent {
       nonNullable: true,
     }),
     purchaseAmount: new FormControl(this.data.values.purchaseAmount ?? 1, { nonNullable: true }),
+    purchaseDue: new FormControl(
+      this.data.values.purchaseDueDate ??
+        defaultPurchaseDue(this.data.values.defaultDueDays, this.now()),
+      { nonNullable: true },
+    ),
     barcode: new FormControl('', { nonNullable: true }),
   });
 
@@ -192,7 +198,7 @@ export class ProductFormComponent {
   protected readonly purchaseUnit = computed(() => this.unitText(this.raw().purchaseAmount ?? 1));
   protected readonly purchaseNote = computed(() => {
     const place = this.locations().find((l) => l.id === this.raw().locationId)?.label ?? '';
-    const due = purchaseDueText(this.raw().defaultDueDays ?? 0, this.now());
+    const due = purchaseDueText(this.raw().defaultDueDays ?? 0, this.now(), this.chosenDue());
     return this.android ? `Into ${place} · due ${due}` : `into ${place}, due ${due}`;
   });
   protected readonly amountText = computed(
@@ -211,8 +217,18 @@ export class ProductFormComponent {
     return `${subject} In Grocy a barcode can belong to only one product.`;
   });
 
+  private dueDays = this.data.values.defaultDueDays;
+
   constructor() {
     void this.checkScanned();
+    // The purchase due date follows the default due days until a date is picked.
+    this.form.controls.defaultDueDays.valueChanges.pipe(takeUntilDestroyed()).subscribe((days) => {
+      const due = this.form.controls.purchaseDue;
+      if (due.value === '' || due.value === defaultPurchaseDue(this.dueDays, this.now())) {
+        due.setValue(defaultPurchaseDue(days, this.now()));
+      }
+      this.dueDays = days;
+    });
     if (this.keepDraft) {
       this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
         this.drafts.write(this.values(), this.data.editId);
@@ -358,6 +374,15 @@ export class ProductFormComponent {
     return unit ? (amount === 1 ? unit.label : unit.plural) : '';
   }
 
+  private chosenDue(): string | null {
+    const raw = this.form.getRawValue();
+    return raw.defaultDueDays >= 0 &&
+      raw.purchaseDue !== '' &&
+      raw.purchaseDue !== defaultPurchaseDue(raw.defaultDueDays, this.now())
+      ? raw.purchaseDue
+      : null;
+  }
+
   private values(): ProductFormValues {
     const raw = this.form.getRawValue();
     return {
@@ -376,6 +401,7 @@ export class ProductFormComponent {
       storeId: orNull(raw.storeId),
       parentProductId: orNull(raw.parentProductId),
       purchaseAmount: this.creating && raw.purchase ? raw.purchaseAmount : null,
+      purchaseDueDate: this.creating && raw.purchase ? this.chosenDue() : null,
     };
   }
 }

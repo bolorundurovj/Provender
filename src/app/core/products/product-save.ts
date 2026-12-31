@@ -29,6 +29,8 @@ export interface ProductFormValues {
   readonly storeId: number | null;
   readonly parentProductId: number | null;
   readonly purchaseAmount: number | null;
+  // A due date picked for the first purchase; null follows the default due days.
+  readonly purchaseDueDate?: string | null;
 }
 
 interface SaveContext {
@@ -236,7 +238,7 @@ export class ProductSave {
     const due =
       this.values.defaultDueDays < 0
         ? NEVER_DUE_DATE
-        : addDays(this.today, this.values.defaultDueDays);
+        : (this.values.purchaseDueDate ?? addDays(this.today, this.values.defaultDueDays));
     const outcome = await this.coordinator.book({
       command: bookingCommand('purchase', context.productId, {
         amount,

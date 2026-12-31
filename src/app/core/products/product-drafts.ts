@@ -44,7 +44,11 @@ function parse(text: string): ProductFormValues | null {
     Array.isArray(draft['barcodes']) &&
     draft['barcodes'].every((code) => typeof code === 'string') &&
     NUMBERS.every((key) => isNumber(draft[key])) &&
-    OPTIONAL_NUMBERS.every((key) => draft[key] === null || isNumber(draft[key]));
+    OPTIONAL_NUMBERS.every((key) => draft[key] === null || isNumber(draft[key])) &&
+    (draft['purchaseDueDate'] === undefined ||
+      draft['purchaseDueDate'] === null ||
+      (typeof draft['purchaseDueDate'] === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(draft['purchaseDueDate'])));
   return valid ? (draft as unknown as ProductFormValues) : null;
 }
 

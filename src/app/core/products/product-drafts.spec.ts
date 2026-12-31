@@ -40,6 +40,10 @@ describe('ProductDrafts', () => {
     expect(drafts.read()).toEqual(VALUES);
     drafts.clear();
     expect(drafts.read()).toBeNull();
+    for (const purchaseDueDate of [null, '2027-01-05']) {
+      drafts.write({ ...VALUES, purchaseDueDate });
+      expect(drafts.read()?.purchaseDueDate).toBe(purchaseDueDate);
+    }
   });
 
   it.each([
@@ -50,6 +54,8 @@ describe('ProductDrafts', () => {
     ['a barcode that is not text', JSON.stringify({ ...VALUES, barcodes: [1] })],
     ['a missing number', JSON.stringify({ ...VALUES, unitId: undefined })],
     ['a wrong optional number', JSON.stringify({ ...VALUES, groupId: 'Dairy' })],
+    ['a due date that is not a date', JSON.stringify({ ...VALUES, purchaseDueDate: 'soon' })],
+    ['a due date that is not text', JSON.stringify({ ...VALUES, purchaseDueDate: 5 })],
   ])('ignores a stored draft with %s', (_, text) => {
     const { map, drafts } = setup();
     map.set(PRODUCT_DRAFT_KEY, text);
