@@ -17,6 +17,19 @@ export const STATUS_META: Readonly<Record<StatusKind, StatusMeta>> = {
   belowMin: { label: 'Below min. stock', icon: 'low', modifier: 'below-min' },
 };
 
+// The boards phrase overdue and next-day chips as one sentence.
+function dueText(status: StatusKind, detail: string): string | null {
+  if (status === 'overdue') {
+    if (detail === 'yesterday') return 'Overdue by 1 day';
+    const days = /^(\d+) days ago$/.exec(detail)?.[1];
+    if (days) return `Overdue by ${days} days`;
+  }
+  if (status === 'dueSoon' && (detail === 'today' || detail === 'tomorrow')) {
+    return `Due ${detail}`;
+  }
+  return null;
+}
+
 @Component({
   selector: 'pv-status-chip',
   imports: [IconComponent],
@@ -31,6 +44,7 @@ export class StatusChipComponent {
   protected readonly meta = computed(() => STATUS_META[this.status()]);
   protected readonly text = computed(() => {
     const detail = this.detail();
-    return detail ? `${this.meta().label} · ${detail}` : this.meta().label;
+    if (!detail) return this.meta().label;
+    return dueText(this.status(), detail) ?? `${this.meta().label} · ${detail}`;
   });
 }

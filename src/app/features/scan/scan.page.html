@@ -177,10 +177,11 @@
               <div>
                 @if (catalog.origin() === 'grocy') {
                   <small
-                    >Found by the Grocy barcode lookup plugin
+                    >Found by the Grocy plugin
                     @if (catalog.source(); as source) {
                       ({{ source }})
                     }
+                    · source saved in the barcode note
                   </small>
                 } @else {
                   <small>Found by {{ catalog.source() }}</small>
@@ -217,7 +218,7 @@
     <section class="options">
       <div class="option-head">
         <b>Barcode lookup</b>
-        <a class="configure-link" routerLink="/barcode-lookup">Configure</a>
+        <a class="configure-link" routerLink="/barcode-lookup">Barcode lookup settings</a>
       </div>
       <div class="dest" role="radiogroup" aria-label="Barcode lookup">
         <button

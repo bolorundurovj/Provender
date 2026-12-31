@@ -29,8 +29,8 @@
         </span>
       </label>
       <p class="hint">
-        Most recipe websites work. Provender only reads the recipe data the page publishes and
-        nothing is saved until you create the recipe.
+        Most recipe websites work. Provender reads the recipe data the page publishes and nothing is
+        saved until you create the recipe.
       </p>
       @if (error(); as message) {
         <p class="error" role="alert">{{ message }}</p>
@@ -148,7 +148,7 @@
                   </div>
                 } @else {
                   <div class="row__actions">
-                    <button type="button" pvButton="text" (click)="resolve(match, 'stock')">
+                    <button type="button" pvButton="text" (click)="toggleConfirm(match)">
                       {{ match.status === 'unit-confirmed' ? 'Undo' : 'Unit confirmed' }}
                     </button>
                     <button type="button" pvButton="text" (click)="resolve(match, 'note')">

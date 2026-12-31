@@ -43,7 +43,13 @@ export class MealPlanPage {
     });
   }
   protected add(day: string): void {
-    const label = 'Add to ' + this.date(day);
+    const label =
+      'Add to ' +
+      new Date(day + 'T12:00').toLocaleDateString('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+      });
     this.overlays.open(MealDialog, {
       kind: this.android ? 'sheet' : 'dialog',
       dialogLayout: 'editor',

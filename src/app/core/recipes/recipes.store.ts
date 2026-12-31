@@ -168,11 +168,12 @@ export class RecipesStore {
   }
   async cook(id: number): Promise<void> {
     if (!this.statuses().get(id)?.need_fulfilled) return;
+    const recipeName = this.catalog().find((r) => r.id === id)?.name ?? '';
     await this.run(async () => {
       const result = await this.coordinator.cook(id);
       void this.stock.refresh();
       const message = result.saved
-        ? 'Ingredients consumed'
+        ? `Removed all ingredients of ${recipeName} from stock`
         : 'Could not confirm consumption. Check the stock journal.';
       const transaction = result.transaction;
       const product = result.product;

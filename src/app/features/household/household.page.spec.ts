@@ -46,7 +46,7 @@ describe('Household page', () => {
       const buttons = [...root.querySelectorAll('button')];
       buttons.find((b) => b.textContent.includes('Retry'))?.click();
       expect(load.mock.calls).toEqual([[path], [path]]);
-      buttons.find((b) => b.textContent.includes('New '))?.click();
+      buttons.find((b) => b.textContent.includes('Add '))?.click();
       expect(open).toHaveBeenCalledTimes(1);
     });
   }

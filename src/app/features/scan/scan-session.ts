@@ -22,10 +22,10 @@ export const modes = [
     'Scanned products are removed from stock and recorded as spoiled.',
     'warn',
   ],
-  ['open', 'Open', 'Each scan marks one unit as opened.', 'open'],
+  ['open', 'Mark as opened', 'Each scan marks one unit as opened.', 'open'],
   ['inventory', 'Inventory', 'Each scan asks for the actual stock amount.', 'inventory'],
   ['list', 'Add to shopping list', 'Scanned products are added to the shopping list.', 'cart'],
-  ['info', 'Product info', 'Shows stock and due dates without booking anything.', 'info'],
+  ['info', 'Product information', 'Shows stock and due dates without booking anything.', 'info'],
 ] as const;
 export type Mode = (typeof modes)[number][0];
 export interface ScanResult {
@@ -210,9 +210,11 @@ export class ScanSession {
           return false;
         }
         const text =
-          (mode === 'purchase' ? 'Purchased ' : mode === 'open' ? 'Opened ' : 'Consumed ') +
-          label +
-          (mode === 'spoiled' ? ' (spoiled)' : '');
+          mode === 'purchase'
+            ? `Added ${label} to stock`
+            : mode === 'open'
+              ? `Marked ${label} as opened`
+              : `Removed ${label} from stock${mode === 'spoiled' ? ' (spoiled)' : ''}`;
         entry = {
           text,
           undo: async () => (await this.tx.undoTransaction(outcome.result.transactionId, id)).ok,

@@ -31,7 +31,7 @@ import {
   type RecipePageFetchResult,
 } from '../../api/recipe-import/recipe-page-fetch';
 import { readPicture, type ProductPicture } from '../../platform/product-picture';
-import { UI_PLATFORM } from '../../platform/platform';
+import { IS_NATIVE_PLATFORM } from '../../platform/platform';
 import { Workflow, type WorkflowStep } from '../transactions/workflow';
 import {
   matchAll,
@@ -81,10 +81,10 @@ interface SaveContext extends Record<string, unknown> {
 export class RecipeImportService {
   private readonly api = inject(Api);
   private readonly mappings = inject(RecipeMappingsStore);
-  private readonly platform = inject(UI_PLATFORM);
+  private readonly native = inject(IS_NATIVE_PLATFORM);
 
   private get fetchMode(): PublicFetchMode {
-    return this.platform === 'web' ? 'proxy' : 'direct';
+    return this.native ? 'direct' : 'proxy';
   }
 
   async preview(

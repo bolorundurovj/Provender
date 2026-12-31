@@ -24,11 +24,13 @@ export class BookingNotices {
       );
     this.notifier.show({
       message,
-      undo: () => {
-        if (booking) {
-          void this.undo(booking.id);
-        }
-      },
+      ...(booking
+        ? {
+            undo: () => {
+              void this.undo(booking.id);
+            },
+          }
+        : {}),
     });
   }
 

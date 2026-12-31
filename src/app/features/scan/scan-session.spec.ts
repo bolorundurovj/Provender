@@ -162,6 +162,14 @@ describe('Grocy scanner', () => {
         command: { productId: 1, action: mode === 'spoiled' ? 'consume' : mode },
       });
       expect(s.history()).toHaveLength(1);
+      expect(s.history()[0]?.text).toBe(
+        {
+          purchase: 'Added 1 Pack of Milk to stock',
+          consume: 'Removed 1 Pack of Milk from stock',
+          spoiled: 'Removed 1 Pack of Milk from stock (spoiled)',
+          open: 'Marked 1 Pack of Milk as opened',
+        }[mode],
+      );
       messages[0]?.undo?.();
       messages[0]?.undo?.();
       await vi.waitFor(() => {

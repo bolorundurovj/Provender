@@ -92,7 +92,7 @@ describe('JournalPage', () => {
     ]);
     expect(titles(element)[0]).toBe('Purchase · 3 Packs of Frozen peas');
     expect(element.querySelectorAll('tbody button')).toHaveLength(1);
-    expect(element.querySelector('tbody tr td')?.textContent.trim()).toBe('Today 11:59 · admin');
+    expect(element.querySelector('tbody tr td')?.textContent.trim()).toBe('Today, 11:59 · admin');
     expect(element.querySelector('.more')).toBeNull();
     await expectNoSeriousA11yViolations(element);
   });

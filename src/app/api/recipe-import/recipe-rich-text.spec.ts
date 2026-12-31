@@ -46,6 +46,24 @@ describe('recipe rich text', () => {
     ]);
   });
 
+  it('groups consecutive steps into one ordered list', () => {
+    const html = buildPreparationHtml(
+      {
+        ...recipe,
+        description: null,
+        instructions: [
+          { kind: 'step', text: 'First.' },
+          { kind: 'step', text: 'Second.' },
+          { kind: 'step', text: 'Third.' },
+        ],
+      },
+      null,
+    );
+    expect(html.match(/<ol>/g)).toHaveLength(1);
+    expect(html.match(/<li>/g)).toHaveLength(3);
+    expect(html).toContain('<ol><li>First.</li><li>Second.</li><li>Third.</li></ol>');
+  });
+
   it('keeps the source when the author is missing', () => {
     const block = attributedBlock({ ...recipe, author: null }, 'https://blog.example/eggs');
     expect(block).toContain('Source: https://blog.example/eggs');

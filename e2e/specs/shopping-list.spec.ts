@@ -193,7 +193,7 @@ test.describe('shopping list', () => {
 
   test('offers to add done products to stock and keeps done notes removable', async ({ page }) => {
     await openShoppingList(page, 'web', true);
-    await expect(page.getByRole('button', { name: 'Add all done items to stock' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add done items to stock' })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Done/ })).toBeVisible();
   });
 

@@ -306,7 +306,7 @@ export class HouseholdStore {
                 meta: taskSummary(
                   t.category?.name,
                   date.due ? 'due ' + formatDueDate(date.due, now) : 'no due date',
-                  t.assigned_to_user?.display_name ?? t.assigned_to_user?.username,
+                  t.assigned_to_user?.display_name ?? t.assigned_to_user?.username ?? 'Unassigned',
                 ),
               };
             })

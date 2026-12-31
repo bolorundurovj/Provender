@@ -44,7 +44,7 @@ describe('journalEntries', () => {
       kind: 'spoiled',
       productId: 5,
       title: 'Consume (spoiled) · 1 Pack of Frozen peas',
-      meta: 'Today 12:01 · admin',
+      meta: 'Today, 12:01 · admin',
       undone: false,
       canUndo: false,
     });
@@ -53,6 +53,21 @@ describe('journalEntries', () => {
       'Purchase · 2 Pots of Greek yoghurt',
     );
     expect(entries.find((entry) => entry.productId === 1)?.title).toBe('Purchase');
+  });
+
+  it('names both places of a transfer when the locations are known', () => {
+    const [unnamed] = journalEntries(transfer, names, NOW);
+    expect(unnamed?.meta).not.toContain(' to ');
+    const located = { ...names, locations: new Map([[3, 'Freezer']]) };
+    expect(journalEntries(transfer, located, NOW)[0]?.meta).not.toContain(' to ');
+    const both = {
+      ...names,
+      locations: new Map([
+        [2, 'Fridge'],
+        [3, 'Freezer'],
+      ]),
+    };
+    expect(journalEntries(transfer, both, NOW)[0]?.meta).toMatch(/ · admin · Freezer to Fridge$/);
   });
 
   it('moves Undo past undone transactions and marks inventory direction', () => {
@@ -68,7 +83,7 @@ describe('journalEntries', () => {
     expect(entries[0]).toMatchObject({ undone: true, canUndo: false });
     expect(entries[1]).toMatchObject({
       title: 'Inventory correction · 2 Packs of Frozen peas',
-      meta: 'Today 12:01 · admin · added',
+      meta: 'Today, 12:01 · admin · added',
       canUndo: true,
     });
     const removed = journalEntries([{ ...inventory, amount: -1 }], names, NOW);
@@ -79,7 +94,7 @@ describe('journalEntries', () => {
     const yesterday = { ...spoiled, createdAt: '2026-12-11 08:05:00', userId: 7 };
     const older = { ...spoiled, transactionId: 'old', createdAt: '2026-12-07 19:30:00' };
     const [first, second] = journalEntries([yesterday, older], names, NOW);
-    expect(first?.meta).toBe('Yesterday 08:05 · User 7');
+    expect(first?.meta).toBe('Yesterday, 08:05 · User 7');
     expect(second?.meta).toBe('Mon 7 Dec 19:30 · admin');
   });
 

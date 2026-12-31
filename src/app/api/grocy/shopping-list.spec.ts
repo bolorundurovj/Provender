@@ -5,9 +5,13 @@ import afterAdd from '../../../../test/fixtures/grocy/4.7.1/objects-shopping-lis
 import { FakeHttpPort, recordedOutcome } from '../../../testing/fixtures';
 import { ApiClient } from '../core/api-client';
 import {
+  addMissingProductsToShoppingList,
+  addOverdueProductsToShoppingList,
   addProductToShoppingList,
+  clearShoppingList,
   removeProductFromShoppingList,
   shoppingListItems,
+  shoppingListRows,
 } from './shopping-list';
 
 function client(http: FakeHttpPort): ApiClient {
@@ -55,6 +59,34 @@ describe('shopping list contracts', () => {
     expect(result).toMatchObject({
       ok: false,
       error: { kind: 'Forbidden', message: 'Permission missing: SHOPPINGLIST_ITEMS_ADD' },
+    });
+  });
+
+  it('maps done to Grocy 0 and 1 and leaves it out when untouched', () => {
+    expect(shoppingListRows.toFields({ done: true })['done']).toBe(1);
+    expect(shoppingListRows.toFields({ done: false })['done']).toBe(0);
+    expect(
+      JSON.parse(JSON.stringify(shoppingListRows.toFields({ note: 'milk' }))),
+    ).not.toHaveProperty('done');
+  });
+
+  it('sends the list actions with their default list', () => {
+    const missing = addMissingProductsToShoppingList();
+    expect(missing.service).toBe('grocy');
+    expect(missing.method).toBe('POST');
+    expect(missing.path).toBe('stock/shoppinglist/add-missing-products');
+    expect(missing.body).toEqual({ type: 'json', value: { list_id: 1 } });
+
+    expect(addOverdueProductsToShoppingList()).toMatchObject({
+      path: 'stock/shoppinglist/add-overdue-products',
+      body: { type: 'json', value: { list_id: 1 } },
+    });
+    expect(clearShoppingList()).toMatchObject({
+      path: 'stock/shoppinglist/clear',
+      body: { type: 'json', value: { list_id: 1, done_only: false } },
+    });
+    expect(clearShoppingList(3, true)).toMatchObject({
+      body: { type: 'json', value: { list_id: 3, done_only: true } },
     });
   });
 });

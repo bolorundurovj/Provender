@@ -62,6 +62,18 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+// A bare GET answers 400 {"error":"blocked"} only from our own service.
+export async function isFetchServer(port) {
+  try {
+    const response = await fetch(`http://127.0.0.1:${String(port)}/recipe-fetch`, {
+      signal: AbortSignal.timeout(1500),
+    });
+    return (await response.json())?.error === 'blocked';
+  } catch {
+    return false;
+  }
+}
+
 export function createFetchServer() {
   return createServer(async (req, res) => {
     if (req.method !== 'GET' || !req.url || !req.url.startsWith('/recipe-fetch')) {

@@ -65,6 +65,12 @@ keystore.properties
 
 raw/
 
+# Design prototypes and fidelity notes (private, never committed)
+/Provender web prototype.html
+/Provender Android prototype.html
+/Provender design all boards.html
+/design-fidelity-*.md
+
 # Test environment credentials
 /test/.testenv.json
 

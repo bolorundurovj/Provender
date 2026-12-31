@@ -181,7 +181,7 @@ describe('Cooking', () => {
     expect(messages.map((m) => m.message)).toEqual([
       'Could not confirm consumption. Check the stock journal.',
       'Could not confirm consumption. Check the stock journal.',
-      'Ingredients consumed',
+      'Removed all ingredients of Peas on toast from stock',
     ]);
     expect(messages.every((m) => !m.undo)).toBe(true);
   });

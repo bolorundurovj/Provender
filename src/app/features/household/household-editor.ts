@@ -25,6 +25,13 @@ const NOUN: Record<HouseholdKind, string> = {
   batteries: 'battery',
 };
 
+const DELETE_BODY: Record<HouseholdKind, string> = {
+  tasks: 'The task is removed from Grocy. This cannot be undone.',
+  chores: 'The chore and its tracked executions are removed from Grocy. This cannot be undone.',
+  batteries:
+    'The battery and its charge cycle history are removed from Grocy. This cannot be undone.',
+};
+
 @Component({
   selector: 'pv-household-editor',
   imports: [FormsModule, ButtonComponent, IconComponent],
@@ -175,7 +182,7 @@ export class HouseholdEditor {
     if (!row || this.busy()) return;
     const ok = await this.confirm.confirm({
       title: 'Delete ' + row.name + '?',
-      body: 'This removes the ' + this.noun + ' from Grocy. This cannot be undone.',
+      body: DELETE_BODY[this.data.kind],
       confirmLabel: 'Delete',
     });
     if (!ok) return;

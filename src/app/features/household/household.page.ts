@@ -8,10 +8,10 @@ import { IconComponent } from '../../ui/icon/icon.component';
 import { OverlayService } from '../../ui/overlay/overlay.service';
 import { HouseholdEditor, type HouseholdEditorData } from './household-editor';
 
-const ADD_LABEL: Record<HouseholdKind, string> = {
-  tasks: 'New task',
-  chores: 'New chore',
-  batteries: 'New battery',
+const NOUN: Record<HouseholdKind, string> = {
+  tasks: 'task',
+  chores: 'chore',
+  batteries: 'battery',
 };
 
 @Component({
@@ -28,7 +28,8 @@ export class HouseholdPage {
   private readonly path = inject(ActivatedRoute).snapshot.routeConfig?.path;
   protected readonly kind: HouseholdKind =
     this.path === 'chores' || this.path === 'tasks' ? this.path : 'batteries';
-  protected readonly addLabel = ADD_LABEL[this.kind];
+  protected readonly noun = NOUN[this.kind];
+  protected readonly addLabel = 'Add ' + NOUN[this.kind];
   private readonly scanned = Number(inject(ActivatedRoute).snapshot.queryParams['scan']);
   protected readonly rows = computed(() => {
     const all = this.store[this.kind]();
@@ -40,7 +41,7 @@ export class HouseholdPage {
   }
 
   protected openEditor(row: HouseholdRow | null = null): void {
-    const label = (row ? 'Edit ' : 'New ') + this.addLabel.slice(4);
+    const label = (row ? 'Edit ' : 'New ') + this.noun;
     this.overlays.open<boolean, HouseholdEditorData>(HouseholdEditor, {
       kind: this.android ? 'sheet' : 'drawer',
       label,

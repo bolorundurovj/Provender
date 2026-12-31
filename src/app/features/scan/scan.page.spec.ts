@@ -125,7 +125,7 @@ describe('Scan page', () => {
     fixture.detectChanges();
     expect(root.textContent).toContain('Total 5%');
     expect(root.textContent.replace(/\s+/g, ' ')).toContain(
-      'Found by the Grocy barcode lookup plugin (Open Food Facts)',
+      'Found by the Grocy plugin (Open Food Facts) · source saved in the barcode note',
     );
     click('.actions button');
     expect(create).toHaveBeenCalledWith(
