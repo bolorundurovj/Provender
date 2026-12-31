@@ -113,27 +113,36 @@ describe('Transfer dialog', () => {
 });
 
 describe('Inventory dialog', () => {
-  it('asks for due date and location only when stock is added', async () => {
+  it('offers the due date from the start and asks for location only when stock is added', async () => {
     const { dialogs, http, notices } = setup();
     const saved = dialogs.inventory(3);
     await settle();
     const root = panels()[0];
     expect(root?.querySelector('.tx__hint')?.textContent).toBe('No change');
-    expect(root?.querySelector('input[type="date"]')).toBeNull();
+    const due = root?.querySelector<HTMLInputElement>('input[type="date"]');
+    expect(due?.value).toBe('2026-12-19');
+    expect(root?.textContent).toContain('Grocy uses this date only for stock the new amount adds.');
+    expect(root?.textContent).not.toContain('Location for added stock');
+    if (due) {
+      due.value = '2027-01-05';
+      due.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     expect(root?.querySelector('.tx__info')?.textContent.trim()).toBe(
       'Enter the amount you actually have. Grocy books the difference as an inventory correction.',
     );
     root?.querySelector<HTMLButtonElement>('[aria-label="Increase New stock amount"]')?.click();
     await settle();
     expect(root?.querySelector('.tx__hint')?.textContent).toBe('Adds 1 Pot');
-    expect(root?.querySelector<HTMLInputElement>('input[type="date"]')?.value).toBe('2026-12-19');
+    expect(root?.querySelector<HTMLInputElement>('input[type="date"]')?.value).toBe('2027-01-05');
+    expect(root?.textContent).not.toContain('Grocy uses this date only');
+    expect(root?.textContent).toContain('Location for added stock');
     http.route(/POST .*products\/3\/inventory/, () => recordedOutcome(higher));
     byText(root, 'Save stock amount')?.click();
     expect(await saved).toBe(true);
     const post = http.requests.find((request) => request.url.endsWith('/inventory'));
     expect(post?.body).toEqual({
       type: 'json',
-      value: { new_amount: 3, best_before_date: '2026-12-19', location_id: 2 },
+      value: { new_amount: 3, best_before_date: '2027-01-05', location_id: 2 },
     });
     expect(notices.at(-1)?.message).toBe('Stock amount of Greek yoghurt is now 3 Pots');
   });

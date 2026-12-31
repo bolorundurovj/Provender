@@ -37,23 +37,26 @@
       }}</span>
     </div>
 
-    @if (adds()) {
-      <div class="tx__field">
-        <pv-text-field label="Due date for added stock" type="date" formControlName="dueDate" />
-        <div class="tx__chips" role="group" aria-label="Due date choices">
-          @for (choice of draft.dueChoices; track choice.date) {
-            <button
-              type="button"
-              pvChip
-              [selected]="values().dueDate === choice.date"
-              (click)="form.controls.dueDate.setValue(choice.date)"
-            >
-              {{ choice.label }}
-            </button>
-          }
-        </div>
+    <div class="tx__field">
+      <pv-text-field label="Due date for added stock" type="date" formControlName="dueDate" />
+      <div class="tx__chips" role="group" aria-label="Due date choices">
+        @for (choice of draft.dueChoices; track choice.date) {
+          <button
+            type="button"
+            pvChip
+            [selected]="values().dueDate === choice.date"
+            (click)="form.controls.dueDate.setValue(choice.date)"
+          >
+            {{ choice.label }}
+          </button>
+        }
       </div>
+      @if (!adds()) {
+        <span class="tx__hint">Grocy uses this date only for stock the new amount adds.</span>
+      }
+    </div>
 
+    @if (adds()) {
       <div class="tx__field">
         <span class="tx__label" id="tx-added">Location for added stock</span>
         <div class="tx__chips" role="group" aria-labelledby="tx-added">
