@@ -1,4 +1,5 @@
 import { HouseholdStore } from '../../core/household/household.store';
+import { LookupProvidersStore } from '../../core/lookup/lookup-providers.store';
 import { StockStore } from '../../core/stock/stock.store';
 import { AccountSession } from '../../core/account/account-session';
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
@@ -43,11 +44,13 @@ import { ANDROID_MORE } from '../navigation';
 export class MorePage {
   private readonly account = inject(AccountSession);
   private readonly stock = inject(StockStore);
+  private readonly lookups = inject(LookupProvidersStore);
   protected readonly household = inject(HouseholdStore);
   protected readonly admin = this.account.admin;
   protected readonly descriptions = computed<Record<string, string | null>>(() => {
     const places = this.stock.locations().size;
     const people = this.account.userCount();
+    const lookups = this.lookups.enabledProviders().length;
     const name = this.account.user()?.displayName;
     const h = this.household;
     const errors = h.error(),
@@ -64,6 +67,7 @@ export class MorePage {
           ? null
           : String(people) + ' user' + (people === 1 ? '' : 's') + ' and their permissions',
       '/account': name ? name + ' \u00b7 profile, password, API keys' : null,
+      '/barcode-lookup': `Grocy, then ${String(lookups)} provider${lookups === 1 ? '' : 's'}`,
     };
   });
   constructor() {

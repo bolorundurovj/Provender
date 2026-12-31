@@ -76,7 +76,7 @@ describe('QuickActions', () => {
     const outcome = await actions.consumeOne(yoghurt);
     expect(outcome?.status).toBe('saved');
     expect(http.requests[2]?.body).toEqual({ type: 'json', value: { amount: 1, spoiled: false } });
-    expect(notifications[0]?.message).toBe('Consumed 1 Pot of Greek yoghurt');
+    expect(notifications[0]?.message).toBe('Removed 1 Pot of Greek yoghurt from stock');
     http.respond(recordedOutcome(undoOk), detailsWith(2), json({}));
     notifications[0]?.undo?.();
     await vi.waitFor(() => {
@@ -100,7 +100,7 @@ describe('QuickActions', () => {
     http.respond(...booked(), recordedOutcome(consumeFixture), detailsWith(1), json({}));
     await actions.consumeOne(yoghurt, { spoiled: true });
     expect(http.requests[2]?.body).toEqual({ type: 'json', value: { amount: 1, spoiled: true } });
-    expect(notifications[0]?.message).toBe('Consumed 1 Pot of Greek yoghurt (spoiled)');
+    expect(notifications[0]?.message).toBe('Removed 1 Pot of Greek yoghurt from stock (spoiled)');
   });
 
   it('consumes one stock entry by its stock id', async () => {
@@ -123,14 +123,14 @@ describe('QuickActions', () => {
       type: 'json',
       value: { amount: 2, spoiled: false, stock_entry_id: '6b1d3708d3ca5' },
     });
-    expect(notifications[0]?.message).toBe('Consumed 2 Pots of Greek yoghurt');
+    expect(notifications[0]?.message).toBe('Removed 2 Pots of Greek yoghurt from stock');
   });
 
   it('consumes the whole stock amount as spoiled', async () => {
     http.respond(...booked(), recordedOutcome(consumeFixture), detailsWith(0), json({}));
     await actions.consumeAll(yoghurt, { spoiled: true });
     expect(http.requests[2]?.body).toEqual({ type: 'json', value: { amount: 2, spoiled: true } });
-    expect(notifications[0]?.message).toBe('Consumed 2 Pots of Greek yoghurt (spoiled)');
+    expect(notifications[0]?.message).toBe('Removed 2 Pots of Greek yoghurt from stock (spoiled)');
   });
 
   it('is disabled offline and when nothing is in stock, without sending anything', async () => {
@@ -187,7 +187,7 @@ describe('QuickActions', () => {
     http.respond(detailsWith(4), recordedOutcome(stockLog), detailsWith(4), json({}));
     expect((await actions.consumeOne(yoghurt))?.status).toBe('conflict');
     await vi.waitFor(() => {
-      expect(notifications.at(-1)?.message).toBe('Consumed 1 Pot of Greek yoghurt');
+      expect(notifications.at(-1)?.message).toBe('Removed 1 Pot of Greek yoghurt from stock');
     });
     expect(resolve).toHaveBeenCalledWith(
       { status: 'conflict', expected: 2, actual: 4 },
@@ -202,7 +202,7 @@ describe('QuickActions', () => {
     expect(failed?.request.label).toBe('Consume 1');
     http.respond(...booked(), recordedOutcome(consumeFixture), detailsWith(1), json({}));
     if (failed) await actions.retry(yoghurt, failed);
-    expect(notifications.at(-1)?.message).toBe('Consumed 1 Pot of Greek yoghurt');
+    expect(notifications.at(-1)?.message).toBe('Removed 1 Pot of Greek yoghurt from stock');
     expect(actions.failed().size).toBe(0);
     http.respond(...booked(), recordedOutcome(restricted));
     await actions.consumeOne(yoghurt);

@@ -145,7 +145,7 @@ describe('Search palette', () => {
     await type('yog');
     button('Consume 1')?.click();
     button('Purchase')?.click();
-    button('To list')?.click();
+    button('Add to list')?.click();
     expect(spies.consume).toHaveBeenCalledWith(yoghurt);
     expect(spies.purchase).toHaveBeenCalledWith(3, expect.any(HTMLButtonElement));
     expect(spies.addToList).toHaveBeenCalledWith({

@@ -126,7 +126,7 @@ describe('TransactionDrafts.purchase', () => {
     expect(result).toEqual({ ok: true });
     const post = http.requests.find((request) => request.url.endsWith('/add'));
     expect(post?.body).toEqual({ type: 'json', value: add.request.body });
-    expect(notices.at(-1)?.message).toBe('Purchased 2 Pots of Greek yoghurt');
+    expect(notices.at(-1)?.message).toBe('Added 2 Pots of Greek yoghurt to stock');
     expect(notices.at(-1)?.undo).toBeTypeOf('function');
   });
 
@@ -201,7 +201,7 @@ describe('TransactionDrafts.consume', () => {
       type: 'json',
       value: { amount: 1, spoiled: true, location_id: 2 },
     });
-    expect(notices.at(-1)?.message).toBe('Consumed 1 Pot of Greek yoghurt (spoiled)');
+    expect(notices.at(-1)?.message).toBe('Removed 1 Pot of Greek yoghurt from stock (spoiled)');
   });
 
   it('returns the amount Grocy has when there is not enough stock', async () => {

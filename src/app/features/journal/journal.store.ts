@@ -24,7 +24,7 @@ export const JOURNAL_FILTERS: readonly {
   { filter: 'purchase', label: 'Purchase' },
   { filter: 'consume', label: 'Consume' },
   { filter: 'transfer', label: 'Transfer' },
-  { filter: 'inventory', label: 'Inventory correction' },
+  { filter: 'inventory', label: 'Inventory' },
   { filter: 'opened', label: 'Product opened' },
 ];
 

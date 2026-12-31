@@ -31,14 +31,14 @@
       <button
         type="button"
         class="pf__picture"
-        [attr.aria-label]="picture() ? 'Change picture' : 'Add a picture'"
+        [attr.aria-label]="picture() ? 'Change picture' : 'Add picture'"
         (click)="file.click()"
       >
         @if (picture(); as image) {
           <img alt="" [src]="'data:' + image.mime + ';base64,' + image.base64" />
         } @else {
           <pv-product-picture [filename]="data.pictureFileName ?? null"
-            ><pv-icon name="picture" />Picture</pv-product-picture
+            ><pv-icon name="picture" />Add picture</pv-product-picture
           >
         }
       </button>

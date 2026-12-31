@@ -58,10 +58,10 @@ for (const platform of ['web', 'android'] as const) {
         }
       });
       await openMocked(page, '/tasks', platform);
-      await page.getByRole('button', { name: 'New task' }).click();
+      await page.getByRole('button', { name: 'Add task' }).click();
       const dialog = page.getByRole('dialog', { name: 'New task' });
       await expect(dialog).toBeVisible();
-      await dialog.getByLabel('Name', { exact: true }).fill('Buy stamps');
+      await dialog.getByLabel('Name *').fill('Buy stamps');
       await dialog.getByRole('button', { name: 'Create' }).click();
       await expect(dialog).toBeHidden();
     });

@@ -54,6 +54,17 @@ describe('Household', () => {
     expect(taskSummary('Home', 'Due today', 'Sam')).toBe('Home \u00b7 Due today \u00b7 Sam');
     expect(taskSummary(undefined, 'No due date', undefined)).toBe('No due date');
   });
+
+  it('marks a task with no assignee as Unassigned', async () => {
+    const { http, store } = setup();
+    http.respond(recordedOutcome(f2));
+    await store.load('tasks');
+    expect(store.tasks().map((row) => row.meta)).toEqual([
+      'due Mon 14 Dec · Unassigned',
+      'no due date · Unassigned',
+    ]);
+  });
+
   for (const [kind, list, after, action, undo] of [
     ['chores', [f0, f1], [f5, f1], f4, f6],
     ['tasks', [f2], [f8], f7, f9],

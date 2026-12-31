@@ -202,16 +202,24 @@ export class RecipeImportDialog {
     this.draft.set({ ...draft, matches: next });
   }
 
-  protected undo(): void {
+  protected toggleConfirm(match: IngredientMatch): void {
+    if (match.status === 'unit-confirmed') this.undo(match);
+    else this.resolve(match, 'stock');
+  }
+
+  protected undo(match: IngredientMatch): void {
     const stack = this.undoStack();
-    const last = stack[stack.length - 1];
+    const index = stack.map((row) => row.line.original).lastIndexOf(match.line.original);
+    const previous = index >= 0 ? stack[index] : undefined;
     const draft = this.draft();
-    if (!last || !draft) return;
+    if (index < 0 || !previous || !draft) return;
     this.draft.set({
       ...draft,
-      matches: draft.matches.map((row) => (row.line.original === last.line.original ? last : row)),
+      matches: draft.matches.map((row) =>
+        row.line.original === previous.line.original ? previous : row,
+      ),
     });
-    this.undoStack.set(stack.slice(0, -1));
+    this.undoStack.set([...stack.slice(0, index), ...stack.slice(index + 1)]);
   }
 
   protected pickProduct(match: IngredientMatch, productId: number, productName: string): void {
@@ -220,6 +228,7 @@ export class RecipeImportDialog {
     const stockUnit =
       match.suggestions.find((row) => row.id === productId)?.quantityUnitStockId ?? match.unitId;
     this.importer.remember(match, productId, stockUnit);
+    this.undoStack.set([...this.undoStack(), match]);
     this.draft.set({
       ...draft,
       matches: draft.matches.map((row) =>

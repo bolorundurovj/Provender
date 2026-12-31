@@ -23,7 +23,7 @@ interface Harness {
     cancel: () => void;
     removeCover: () => void;
     resolve: (match: IngredientMatch, action: 'note' | 'skip' | 'stock') => void;
-    undo: () => void;
+    undo: (match: IngredientMatch) => void;
     setFilter: (filter: 'attention' | 'all') => void;
     pickProduct: (match: IngredientMatch, productId: number, name: string) => void;
     continueToEditor: () => void;
@@ -169,10 +169,44 @@ describe('RecipeImportDialog', () => {
 
     harness.api.pickProduct(attention, 8, 'Egg whites');
     harness.api.resolve(attention, 'stock');
-    harness.api.undo();
+    harness.api.undo(attention);
     harness.api.pickProduct(attention, 8, 'Egg whites');
     harness.api.continueToEditor();
     expect(harness.close).toHaveBeenCalledWith(expect.objectContaining({ kind: 'draft' }));
+  });
+
+  it('restores a row when its Undo is taken', async () => {
+    const attention = match({
+      issue: 'no-product',
+      productId: null,
+      status: 'needs-attention',
+      line: {
+        original: '7 garlic cloves',
+        quantity: { kind: 'exact', amount: 7 },
+        unit: 'clove',
+        name: 'garlic',
+        note: null,
+      },
+    });
+    const preview = vi.fn().mockResolvedValue({
+      status: 'review',
+      draft: draft([attention], false),
+      recipes: [recipe],
+    });
+    const harness = setup(preview);
+    harness.api.setUrl('https://blog.example/eggs');
+    await harness.api.start();
+    harness.fixture.detectChanges();
+
+    harness.api.resolve(attention, 'stock');
+    harness.api.setFilter('all');
+    harness.fixture.detectChanges();
+    expect(harness.el.textContent).toContain('Unit confirmed');
+
+    harness.api.undo(attention);
+    harness.fixture.detectChanges();
+    expect(harness.el.textContent).not.toContain('Unit confirmed');
+    expect(harness.el.textContent).toContain('7 garlic cloves');
   });
 
   it('offers manual entry and shows fetch failures', async () => {

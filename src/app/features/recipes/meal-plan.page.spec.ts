@@ -51,7 +51,7 @@ describe('Planning meals', () => {
       MealDialog,
       expect.objectContaining({
         kind: 'sheet',
-        data: { day: '2026-12-21', label: 'Add to Monday 21 December', store },
+        data: { day: '2026-12-21', label: 'Add to Mon 21 Dec', store },
       }),
     );
   });

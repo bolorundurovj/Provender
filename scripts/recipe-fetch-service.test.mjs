@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Buffer } from 'node:buffer';
-import { fetchPublic, isPublicHttpUrl } from './recipe-fetch-service.mjs';
+import { createServer } from 'node:http';
+import {
+  createFetchServer,
+  fetchPublic,
+  isFetchServer,
+  isPublicHttpUrl,
+} from './recipe-fetch-service.mjs';
 
 describe('recipe fetch service', () => {
   it('accepts public https only', () => {
@@ -58,5 +64,30 @@ describe('recipe fetch service', () => {
     expect(await fetchPublic('https://example.org/x')).toEqual({ status: 'error', code: 502 });
     vi.unstubAllGlobals();
     void Buffer.from([]);
+  });
+
+  it('recognises its own server and rejects anything else', async () => {
+    const own = createFetchServer();
+    await new Promise((resolve) => own.listen(0, '127.0.0.1', resolve));
+    const ownPort = own.address().port;
+    try {
+      expect(await isFetchServer(ownPort)).toBe(true);
+    } finally {
+      await new Promise((resolve) => own.close(resolve));
+    }
+
+    const other = createServer((_req, res) => {
+      res.writeHead(200, { 'Content-Type': 'text/plain' });
+      res.end('hello');
+    });
+    await new Promise((resolve) => other.listen(0, '127.0.0.1', resolve));
+    const otherPort = other.address().port;
+    try {
+      expect(await isFetchServer(otherPort)).toBe(false);
+    } finally {
+      await new Promise((resolve) => other.close(resolve));
+    }
+
+    expect(await isFetchServer(0)).toBe(false);
   });
 });

@@ -37,8 +37,11 @@
         }
         @if (store.version(); as v) {
           <small class="connected"
-            ><pv-icon name="check" size="small" />Connected · Grocy {{ v }}</small
-          >
+            ><pv-icon name="check" size="small" />Connected · Grocy {{ v }}
+            @if (store.keySuffix(); as suffix) {
+              · API key ending {{ suffix }}
+            }
+          </small>
         } @else {
           <small>{{ store.loading() ? 'Checking connection…' : 'Connection unavailable' }}</small>
         }
@@ -253,7 +256,10 @@
   <section>
     <header><h2>About</h2></header>
     <div class="row">
-      <div class="copy">Provender {{ version | async }}<small>Open-source licences</small></div>
+      <div class="copy">
+        Provender {{ version | async }}{{ android ? ' for Android' : ''
+        }}<small>Open-source licences</small>
+      </div>
       <a href="licenses/inter-OFL.txt" target="_blank" rel="noopener">Inter</a
       ><a href="licenses/roboto-flex-OFL.txt" target="_blank" rel="noopener">Roboto Flex</a>
     </div>

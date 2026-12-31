@@ -65,9 +65,7 @@
           id="shopping-query"
           [type]="android ? 'search' : 'text'"
           autocomplete="off"
-          [placeholder]="
-            android ? 'Add a product or a note' : 'Add a product or a note and press Enter'
-          "
+          [placeholder]="'Add a product or a note'"
           [value]="query()"
           (input)="setQuery($event)"
         />
@@ -242,7 +240,7 @@
     </button>
     <button type="button" [disabled]="store.doneItems().length === 0" (click)="purchaseAll()">
       <pv-icon name="plus" size="small" />
-      <span>Add all done items to stock</span>
+      <span>Add done items to stock</span>
     </button>
     <button type="button" [disabled]="store.doneItems().length === 0" (click)="store.clearDone()">
       <pv-icon name="check" size="small" />

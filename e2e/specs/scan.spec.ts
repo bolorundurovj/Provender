@@ -115,9 +115,9 @@ test(
     await expect(
       page.getByRole('heading', { name: 'Not linked to a product in Grocy' }),
     ).toBeVisible();
-    await expect(
-      page.getByText('Found by the Grocy barcode lookup plugin (Open Food Facts)'),
-    ).toBeVisible();
+    await expect(page.locator('.lookup small')).toHaveText(
+      'Found by the Grocy plugin (Open Food Facts) · source saved in the barcode note',
+    );
     await expect(page.locator('.lookup img')).toHaveAttribute('src', /^data:image\/png;base64,/);
     await page.evaluate(() => document.fonts.ready);
     await page.locator('.lookup img').evaluate(async (img: HTMLImageElement) => {

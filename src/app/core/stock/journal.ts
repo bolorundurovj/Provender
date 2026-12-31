@@ -9,6 +9,7 @@ import { type StockLogEntry, type StockTransactionType } from '../../api/grocy/s
 import { getCurrentUser } from '../../api/grocy/user';
 import { localIsoDate } from '../clock/clock';
 import { formatAmount, type UnitName } from './format';
+import { StockStore } from './stock.store';
 
 export type JournalKind = 'purchase' | 'consume' | 'spoiled' | 'opened' | 'transfer' | 'inventory';
 
@@ -26,6 +27,7 @@ export interface JournalNames {
   readonly products: ReadonlyMap<number, { name: string; unitId: number }>;
   readonly units: ReadonlyMap<number, UnitName>;
   readonly users: ReadonlyMap<number, string>;
+  readonly locations?: ReadonlyMap<number, string>;
 }
 
 const TYPE_KINDS: Readonly<Partial<Record<StockTransactionType, JournalKind>>> = {
@@ -51,8 +53,8 @@ function when(timestamp: string, now: Date): string {
   const today = localIsoDate(now);
   const yesterday = localIsoDate(new Date(now.getTime() - 86_400_000));
   const clock = time.slice(0, 5);
-  if (date === today) return `Today ${clock}`;
-  if (date === yesterday) return `Yesterday ${clock}`;
+  if (date === today) return `Today, ${clock}`;
+  if (date === yesterday) return `Yesterday, ${clock}`;
   const day = new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', {
     weekday: 'short',
     day: 'numeric',
@@ -67,6 +69,12 @@ export function journalEntries(
   now: Date,
 ): readonly JournalEntry[] {
   const transactions = new Map<string, StockLogEntry[]>();
+  const destinations = new Map<string, number>();
+  for (const row of rows) {
+    if (row.type === 'transfer_to' && row.locationId !== null) {
+      destinations.set(row.transactionId, row.locationId);
+    }
+  }
   for (const row of [...rows].sort((a, b) => b.id - a.id)) {
     if (TYPE_KINDS[row.type]) {
       transactions.set(row.transactionId, [...(transactions.get(row.transactionId) ?? []), row]);
@@ -86,13 +94,17 @@ export function journalEntries(
     const user = names.users.get(first.userId) ?? `User ${String(first.userId)}`;
     const change =
       first.type === 'inventory-correction' ? (amount > 0 ? ' · added' : ' · removed') : '';
+    const from = first.locationId === null ? undefined : names.locations?.get(first.locationId);
+    const destination = destinations.get(first.transactionId);
+    const to = destination === undefined ? undefined : names.locations?.get(destination);
+    const route = kind === 'transfer' && from && to ? ` · ${from} to ${to}` : '';
     return [
       {
         transactionId: first.transactionId,
         productId: first.productId,
         kind,
         title: `${KIND_LABELS[kind]}${what}`,
-        meta: `${when(first.createdAt, now)} · ${user}${change}`,
+        meta: `${when(first.createdAt, now)} · ${user}${change}${route}`,
         undone: first.undone,
         canUndo: false,
       },
@@ -120,6 +132,7 @@ export interface JournalQuery {
 @Injectable({ providedIn: 'root' })
 export class JournalReader {
   private readonly api = inject(Api);
+  private readonly stock = inject(StockStore);
 
   async read(
     limit: number,
@@ -183,6 +196,7 @@ export class JournalReader {
       ),
       units,
       users: userNames,
+      locations: this.stock.locations(),
     };
     const rows =
       query.productId === undefined

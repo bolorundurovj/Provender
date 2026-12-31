@@ -79,18 +79,39 @@ export function buildPreparationHtml(recipe: ParsedRecipe, sourceUrl: string | n
       .join('');
     parts.push(`<p><strong>Source</strong></p>${lines}`);
   }
-  for (const block of instructionBlocks(recipe.instructions)) {
-    if (block.kind === 'heading') {
-      parts.push(`<h3>${escapeHtml(block.text)}</h3>`);
-      continue;
-    }
-    if (block.kind === 'bullet') {
-      parts.push(`<ul><li>${escapeHtml(block.text)}</li></ul>`);
-      continue;
-    }
-    const text = block.text.replace(/^\d+\.\s*/, '');
-    parts.push(`<ol><li>${escapeHtml(text)}</li></ol>`);
+  interface Run {
+    kind: 'numbered' | 'bullet';
+    items: string[];
   }
+  const state: { run: Run | null } = { run: null };
+  const flush = (): void => {
+    const current = state.run;
+    if (!current) return;
+    const tag = current.kind === 'numbered' ? 'ol' : 'ul';
+    parts.push(
+      `<${tag}>${current.items.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</${tag}>`,
+    );
+    state.run = null;
+  };
+  for (const block of instructionBlocks(recipe.instructions)) {
+    if (block.kind === 'heading' || block.kind === 'paragraph') {
+      flush();
+      parts.push(
+        block.kind === 'heading'
+          ? `<h3>${escapeHtml(block.text)}</h3>`
+          : `<p>${escapeHtml(block.text)}</p>`,
+      );
+      continue;
+    }
+    const text = block.kind === 'numbered' ? block.text.replace(/^\d+\.\s*/, '') : block.text;
+    const current = state.run;
+    if (current?.kind === block.kind) current.items.push(text);
+    else {
+      flush();
+      state.run = { kind: block.kind, items: [text] };
+    }
+  }
+  flush();
   return parts.join('');
 }
 

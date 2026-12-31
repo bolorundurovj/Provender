@@ -18,7 +18,7 @@ export type ChorePeriodType = (typeof CHORE_PERIOD_TYPES)[number]['value'];
 
 export const CHORE_ASSIGNMENT_TYPES = [
   { value: 'no-assignment', label: 'No assignment' },
-  { value: 'who-least-did-first', label: 'Who least did first' },
+  { value: 'who-least-did-first', label: 'Who did it least' },
   { value: 'random', label: 'Random' },
   { value: 'in-alphabetical-order', label: 'In alphabetical order' },
 ] as const;

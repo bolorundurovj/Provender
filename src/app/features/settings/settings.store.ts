@@ -18,6 +18,10 @@ export class SettingsStore {
   private readonly connection = inject(CredentialStore);
   readonly httpPolicy = inject(HttpPolicy);
   readonly url = computed(() => this.connection.connection()?.grocy.baseUrl ?? '');
+  readonly keySuffix = computed(() => {
+    const key = this.connection.connection()?.grocy.apiKey ?? '';
+    return key.length >= 4 ? key.slice(-4) : '';
+  });
   readonly version = signal<string | null>(null);
   readonly user = signal<CurrentUser | null>(null);
   readonly days = signal<number | null>(null);

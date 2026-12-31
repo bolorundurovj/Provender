@@ -8,7 +8,7 @@
 
   <div class="editor__body">
     <label class="field">
-      <span>Name</span>
+      <span>Name *</span>
       <input name="name" required autocomplete="off" [(ngModel)]="name" />
     </label>
 
@@ -17,6 +17,7 @@
         <span>Due date</span>
         <input type="date" name="dueDate" [(ngModel)]="dueDate" />
       </label>
+      <small class="hint">Leave empty for no due date</small>
 
       <div class="field">
         <div class="field__bar">
@@ -55,6 +56,9 @@
               Add
             </button>
           </div>
+          <small class="hint"
+            >The new category is selected and the task keeps what you entered.</small
+          >
         }
       </div>
 
@@ -97,10 +101,12 @@
         <input type="checkbox" name="rollover" [(ngModel)]="rollover" />
         <span>Rollover overdue execution to today</span>
       </label>
+      <small class="hint">An overdue chore moves to today instead of staying in the past.</small>
       <label class="check-row">
         <input type="checkbox" name="trackDateOnly" [(ngModel)]="trackDateOnly" />
-        <span>Track date only (no time)</span>
+        <span>Track date only, no time</span>
       </label>
+      <small class="hint">Executions are recorded per day</small>
 
       <label class="field">
         <span>Assignment</span>
@@ -110,10 +116,13 @@
           }
         </select>
       </label>
+      @if (assignmentType() === 'who-least-did-first') {
+        <small class="hint">The person with the fewest executions goes next.</small>
+      }
 
       @if (assignmentType() !== 'no-assignment') {
         <fieldset class="users">
-          <legend>Assigned users</legend>
+          <legend>People in the rotation</legend>
           @if (store.users().length) {
             @for (user of store.users(); track user.id) {
               <label class="check-row">
@@ -163,7 +172,7 @@
   <footer class="editor__foot">
     @if (data.row) {
       <button type="button" pvButton="text" class="danger" [disabled]="busy()" (click)="remove()">
-        Delete
+        <pv-icon name="trash" size="small" />Delete {{ noun }}
       </button>
     }
     <span class="spacer"></span>

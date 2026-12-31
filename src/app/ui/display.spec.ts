@@ -122,8 +122,13 @@ describe('display primitives', () => {
 
   it.each([
     ['expired', null, 'Expired', 'warn'],
-    ['overdue', '2 days ago', 'Overdue · 2 days ago', 'hist'],
-    ['dueSoon', 'tomorrow', 'Due soon · tomorrow', 'clock'],
+    ['overdue', '2 days ago', 'Overdue by 2 days', 'hist'],
+    ['overdue', 'yesterday', 'Overdue by 1 day', 'hist'],
+    ['overdue', 'in 2 days', 'Overdue · in 2 days', 'hist'],
+    ['dueSoon', 'today', 'Due today', 'clock'],
+    ['dueSoon', 'tomorrow', 'Due tomorrow', 'clock'],
+    ['dueSoon', 'in 3 days', 'Due soon · in 3 days', 'clock'],
+    ['expired', '2 days ago', 'Expired · 2 days ago', 'warn'],
     ['belowMin', '2 of 6', 'Below min. stock · 2 of 6', 'low'],
   ] as const)('shows %s as icon, word and colour', async (status, detail, text, icon) => {
     const { host, element, detect } = await render();
