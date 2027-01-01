@@ -177,18 +177,22 @@
   </div>
 
   <footer class="import__foot">
-    @if (step() === 'url') {
+    @if (!android) {
       <span class="spacer"></span>
-      <button type="button" pvButton="outlined" (click)="cancel()">Cancel</button>
+    }
+    @if (step() === 'url') {
+      @if (!android) {
+        <button type="button" pvButton="outlined" (click)="cancel()">Cancel</button>
+      }
       <button type="submit" pvButton [disabled]="!canImport() || busy()">Import</button>
     }
     @if (step() === 'progress') {
-      <span class="spacer"></span>
       <button type="button" pvButton="outlined" (click)="cancel()">Cancel</button>
     }
     @if (step() === 'review') {
-      <span class="spacer"></span>
-      <button type="button" pvButton="outlined" (click)="cancel()">Cancel</button>
+      @if (!android) {
+        <button type="button" pvButton="outlined" (click)="cancel()">Cancel</button>
+      }
       <button type="button" pvButton [disabled]="!ready() || busy()" (click)="continueToEditor()">
         Continue to editor
       </button>

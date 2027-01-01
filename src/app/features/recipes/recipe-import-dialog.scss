@@ -239,4 +239,8 @@
 
 .android {
   border-radius: var(--pv-radius-large);
+
+  .import__foot button {
+    flex: 1;
+  }
 }

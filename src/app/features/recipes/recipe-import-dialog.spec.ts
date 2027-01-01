@@ -83,7 +83,11 @@ const recipe: ParsedRecipe = {
   images: [],
 };
 
-function setup(preview: ReturnType<typeof vi.fn>, buildDraft = vi.fn()): Harness {
+function setup(
+  preview: ReturnType<typeof vi.fn>,
+  buildDraft = vi.fn(),
+  platform: 'web' | 'android' = 'web',
+): Harness {
   const close = vi.fn();
   const service = {
     preview,
@@ -94,7 +98,7 @@ function setup(preview: ReturnType<typeof vi.fn>, buildDraft = vi.fn()): Harness
   };
   TestBed.configureTestingModule({
     providers: [
-      { provide: UI_PLATFORM, useValue: 'web' },
+      { provide: UI_PLATFORM, useValue: platform },
       { provide: OVERLAY_HANDLE, useValue: { close } },
       { provide: OVERLAY_DATA, useValue: {} },
       { provide: RecipeImportService, useValue: service },
@@ -180,6 +184,19 @@ describe('RecipeImportDialog', () => {
     expect(harness.close).toHaveBeenCalledWith(expect.objectContaining({ kind: 'draft' }));
   });
 
+  it('shows one full-width footer action per step on Android', async () => {
+    const preview = vi
+      .fn()
+      .mockResolvedValue({ status: 'review', draft: draft([match({})], false), recipes: [recipe] });
+    const harness = setup(preview, vi.fn(), 'android');
+    const footer = () =>
+      [...harness.el.querySelectorAll('.import__foot button')].map((b) => b.textContent.trim());
+    expect(footer()).toEqual(['Import']);
+    harness.api.setUrl('https://blog.example/eggs');
+    await harness.api.start();
+    harness.fixture.detectChanges();
+    expect(footer()).toEqual(['Continue to editor']);
+  });
   it('restores a row when its Undo is taken', async () => {
     const attention = match({
       issue: 'no-product',
