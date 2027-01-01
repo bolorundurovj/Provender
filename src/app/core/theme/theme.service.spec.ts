@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { onTestFinished } from 'vitest';
 import { IS_NATIVE_PLATFORM } from '../../platform/platform';
 import { PREFERENCE_STORE, type PreferenceStore } from '../../platform/storage/preference-store';
 import { DARK_SCHEME_QUERY, THEME_PREFERENCE_KEY, ThemeService } from './theme.service';
@@ -111,6 +112,13 @@ describe('ThemeService', () => {
   });
 
   it('works without matchMedia', () => {
+    const view = document.defaultView as Window;
+    const own = Object.getOwnPropertyDescriptor(view, 'matchMedia');
+    Object.defineProperty(view, 'matchMedia', { configurable: true, value: undefined });
+    onTestFinished(() => {
+      if (own) Object.defineProperty(view, 'matchMedia', own);
+      else Reflect.deleteProperty(view, 'matchMedia');
+    });
     TestBed.configureTestingModule({
       providers: [
         { provide: PREFERENCE_STORE, useValue: memoryStore() },
