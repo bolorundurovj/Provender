@@ -185,7 +185,11 @@
           <span class="pf__label" aria-hidden="true">Quick consume amount</span>
           <pv-stepper label="Quick consume amount" formControlName="quickConsumeAmount" [min]="1" />
         </div>
-        <pv-select-field label="Default store" formControlName="storeId" [options]="storeOptions" />
+        <pv-select-field
+          label="Default store"
+          formControlName="storeId"
+          [options]="storeOptions()"
+        />
         <pv-select-field
           label="Quantity unit purchase"
           formControlName="purchaseUnitId"
@@ -224,6 +228,28 @@
             @if ((raw().defaultDueDays ?? 0) >= 0) {
               <pv-text-field label="Due date" type="date" formControlName="purchaseDue" />
             }
+            <div class="pf__purchase-pair">
+              <pv-text-field
+                [label]="'Price per ' + stockUnit()"
+                type="number"
+                inputMode="decimal"
+                formControlName="purchasePrice"
+              />
+              <div class="pf__field">
+                <span class="pf__label" id="pf-store">Store</span>
+                <button
+                  type="button"
+                  class="pf__picker"
+                  aria-labelledby="pf-store pf-store-value"
+                  (click)="pickStore($event)"
+                >
+                  <span id="pf-store-value" [class.pf__placeholder]="!hasStore()">
+                    {{ storeText() }}
+                  </span>
+                  <pv-icon name="chevron" size="small" />
+                </button>
+              </div>
+            </div>
             <span class="pf__hint">{{ purchaseNote() }}</span>
           </div>
         }

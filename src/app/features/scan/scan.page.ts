@@ -31,6 +31,8 @@ import {
 } from '../../platform/scanner/web-camera';
 import { ScanPreferences } from '../../platform/scanner/scan-preferences';
 import { ButtonComponent } from '../../ui/button/button.component';
+import { CreateAdapters } from '../../core/master-data/create-adapters';
+import { CreateInPlace } from '../../ui/create/create-in-place.service';
 import { ChipComponent } from '../../ui/chip/chip.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
@@ -57,6 +59,8 @@ export class ScanPage implements AfterViewInit {
   private readonly camera = inject(WEB_CAMERA);
   private readonly cameraList = inject(CAMERA_LIST);
   private readonly preferences = inject(ScanPreferences);
+  private readonly createInPlace = inject(CreateInPlace);
+  private readonly adapters = inject(CreateAdapters);
   protected readonly android = inject(UI_PLATFORM) === 'android';
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('barcode');
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
@@ -125,6 +129,26 @@ export class ScanPage implements AfterViewInit {
   }
   protected due(value: string): string {
     return value === NEVER_DUE_DATE ? 'Never overdue' : formatDueDate(value, this.clock());
+  }
+  protected setPrice(text: string): void {
+    const value = Number.parseFloat(text);
+    this.session.setPrice(Number.isFinite(value) && value >= 0 ? value : null);
+  }
+  protected async pickStore(event: Event): Promise<void> {
+    const trigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    const result = await this.createInPlace.select(
+      {
+        title: 'Store',
+        placeholder: 'Search or type a new store',
+        options: [...this.catalog.shops()].map(([id, label]) => ({ id, label })),
+        selectedId: this.session.pending()?.storeId ?? null,
+        adapter: this.adapters.for('store'),
+      },
+      trigger,
+    );
+    if (!result) return;
+    if (result.created) this.catalog.addShop(result.id, result.name);
+    this.session.setStore(result.id);
   }
   protected setLookupMode(mode: BarcodeLookupMode): void {
     if (this.lookupProviders.lookupMode() === mode) return;

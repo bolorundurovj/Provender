@@ -82,6 +82,38 @@ describe('CreateInPlace with fields beyond the name', () => {
     expect(panels()).toHaveLength(0);
   });
 
+  it('offers a new entry before anything is typed', async () => {
+    const inputs: CreateInput[] = [];
+    const result = TestBed.inject(CreateInPlace).select({
+      title: 'Quantity unit',
+      placeholder: 'Search units',
+      options: [{ id: 1, label: 'Piece' }],
+      selectedId: null,
+      adapter: unitAdapter(inputs),
+    });
+    await settle();
+    const selector = panels()[0];
+    const create = selector?.querySelector<HTMLButtonElement>('.selector__option--create');
+    expect(create?.textContent.trim()).toBe('New quantity unit');
+    type(selector?.querySelector('input'), 'Pie');
+    await settle();
+    expect(selector?.querySelector('.selector__option--create')?.textContent.trim()).toBe(
+      'Create “Pie”',
+    );
+    type(selector?.querySelector('input'), '');
+    await settle();
+    selector?.querySelector<HTMLButtonElement>('.selector__option--create')?.click();
+    await settle();
+    const dialog = panels()[1];
+    const [name] = [...(dialog?.querySelectorAll<HTMLInputElement>('input') ?? [])];
+    expect(name?.value).toBe('');
+    type(name, 'Jar');
+    await settle();
+    dialog?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+    expect(await result).toEqual({ id: 11, name: 'Jar', created: true });
+    expect(panels()).toHaveLength(0);
+  });
+
   it('returns nothing when the selector or the dialog is dismissed', async () => {
     const service = TestBed.inject(CreateInPlace);
     const overlays = TestBed.inject(OverlayService);

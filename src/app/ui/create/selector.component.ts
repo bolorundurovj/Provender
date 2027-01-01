@@ -56,6 +56,17 @@ export class SelectorComponent {
     this.handle.close({ id: option.id, name: option.label, created: false });
   }
 
+  protected async createNew(): Promise<void> {
+    const adapter = this.data.adapter;
+    if (!adapter) return;
+    const created = await this.overlays.open<CreatedItem, CreateDialogData>(CreateDialogComponent, {
+      kind: 'dialog',
+      label: adapter.title,
+      data: { adapter },
+    }).closed;
+    if (created) this.handle.close({ ...created, created: true });
+  }
+
   // Entities that only need a name are created straight from the search text, like the board's
   // product group picker; the others open the create dialog with the name filled in.
   protected async create(name: string): Promise<void> {

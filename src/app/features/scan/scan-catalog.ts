@@ -32,6 +32,10 @@ export class ScanCatalog {
     if (result.ok) this.shops.set(new Map(result.value.map((s) => [s.id, s.name])));
   }
 
+  addShop(id: number, name: string): void {
+    this.shops.update((shops) => new Map(shops).set(id, name));
+  }
+
   clear(): void {
     this.generation++;
     this.controller?.abort();

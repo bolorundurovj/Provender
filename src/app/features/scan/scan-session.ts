@@ -35,6 +35,8 @@ export interface ScanResult {
   amount: number;
   repeated: boolean;
   due: string;
+  price: number | null;
+  storeId: number | null;
   stockId?: string;
 }
 interface Entry {
@@ -57,6 +59,8 @@ export class ScanSession {
   readonly preferences = inject(ScanPreferences);
   readonly continuous = this.preferences.continuous;
   readonly pending = signal<ScanResult | null>(null);
+  // A store picked during this session applies to the next purchases too: one trip, one store.
+  private readonly tripStore = signal<number | null | undefined>(undefined);
   readonly unknown = signal('');
   readonly error = signal('');
   readonly history = signal<readonly Entry[]>([]);
@@ -144,6 +148,8 @@ export class ScanSession {
         repeated,
         amount: repeated ? previous.amount + 1 : 1,
         due: repeated ? previous.due : this.defaultDue(details, now),
+        price: repeated ? previous.price : details.lastPrice,
+        storeId: repeated ? previous.storeId : this.storeFor(details),
       });
     } finally {
       if (epoch === this.epoch) this.reading.set(false);
@@ -155,6 +161,18 @@ export class ScanSession {
   private defaultDue(details: ProductDetails, now = this.now()): string {
     const days = details.product.defaultDueDays;
     return days < 0 ? NEVER_DUE_DATE : addDays(localIsoDate(now), days);
+  }
+  private storeFor(details: ProductDetails): number | null {
+    const trip = this.tripStore();
+    if (trip !== undefined) return trip;
+    return details.product.shoppingLocationId ?? details.defaultShoppingLocationId;
+  }
+  setPrice(price: number | null): void {
+    this.pending.update((p) => (p ? { ...p, price } : null));
+  }
+  setStore(storeId: number | null): void {
+    this.tripStore.set(storeId);
+    this.pending.update((p) => (p ? { ...p, storeId } : null));
   }
   adjust(step: number): void {
     this.pending.update((p) => (p ? { ...p, amount: Math.max(1, p.amount + step) } : null));
@@ -168,7 +186,7 @@ export class ScanSession {
     this.error.set('');
     try {
       const { details, amount } = p;
-      const { product, lastPrice } = details;
+      const { product } = details;
       const id = product.id;
       const label = formatAmount(amount, details.quantityUnitStock) + ' of ' + product.name;
       let entry: Entry;
@@ -184,15 +202,14 @@ export class ScanSession {
           undo: () => this.list.remove([{ productId: id, amount, label }]),
         };
       } else {
-        const shop = product.shoppingLocationId ?? details.defaultShoppingLocationId;
         const command =
           mode === 'purchase'
             ? bookingCommand('purchase', id, {
                 amount,
                 locationId: product.locationId,
                 dueDate: p.due,
-                ...(lastPrice === null ? {} : { price: lastPrice }),
-                ...(shop === null ? {} : { shoppingLocationId: shop }),
+                ...(p.price === null ? {} : { price: p.price }),
+                ...(p.storeId === null ? {} : { shoppingLocationId: p.storeId }),
               })
             : mode === 'open'
               ? bookingCommand('open', id, {

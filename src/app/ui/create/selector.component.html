@@ -13,6 +13,16 @@
     />
   </div>
   <div class="selector__list">
+    @if (data.adapter && !query().trim()) {
+      <button
+        type="button"
+        class="selector__option selector__option--create"
+        [disabled]="creating()"
+        (click)="createNew()"
+      >
+        <pv-icon name="plus" size="small" />{{ data.adapter.title }}
+      </button>
+    }
     @if (createName(); as name) {
       <button
         type="button"

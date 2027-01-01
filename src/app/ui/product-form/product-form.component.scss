@@ -200,6 +200,18 @@
   align-items: center;
 }
 
+.pf__purchase-pair {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--pv-space-3);
+  align-items: end;
+}
+
+.pf__purchase-row .pf__hint {
+  flex-basis: 100%;
+}
+
 .pf__footer {
   display: flex;
   gap: var(--pv-space-2);

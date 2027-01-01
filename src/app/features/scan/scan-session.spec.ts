@@ -123,6 +123,37 @@ describe('Grocy scanner', () => {
       best_before_date: NEVER_DUE_DATE,
     });
   });
+  it('books the entered price and keeps a chosen store for the rest of the trip', async () => {
+    const { s, http, advance, tx } = setup();
+    http.respond(recordedOutcome(known), recordedOutcome(known), recordedOutcome(known));
+    tx.book.mockResolvedValue({
+      status: 'saved',
+      result: v.parse(bookingResultSchema, purchase.response.body),
+    });
+    s.setPrice(2);
+    s.setStore(5);
+    await s.scan(code);
+    expect(s.pending()).toMatchObject({ price: 1.5, storeId: 5 });
+    s.setPrice(1.2);
+    s.setStore(7);
+    expect(await s.confirm()).toBe(true);
+    expect(tx.book.mock.calls[0]?.[0].command.request.body?.value).toMatchObject({
+      price: 1.2,
+      shopping_location_id: 7,
+    });
+    advance();
+    await s.scan(code);
+    expect(s.pending()).toMatchObject({ price: 1.5, storeId: 7 });
+    s.setPrice(null);
+    s.setStore(null);
+    expect(await s.confirm()).toBe(true);
+    const body = tx.book.mock.calls[1]?.[0].command.request.body?.value;
+    expect(body).not.toHaveProperty('price');
+    expect(body).not.toHaveProperty('shopping_location_id');
+    advance();
+    await s.scan(code);
+    expect(s.pending()?.storeId).toBeNull();
+  });
   it('invalidates an in-flight result on mode change and distinguishes missing from offline', async () => {
     const { s, http, advance } = setup();
     http.respond(recordedOutcome(known), recordedOutcome(unknown), { kind: 'network' });

@@ -28,6 +28,7 @@ import {
 } from '../../platform/scanner/web-camera';
 import { PREFERENCE_STORE } from '../../platform/storage/preference-store';
 import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
+import { CreateInPlace } from '../../ui/create/create-in-place.service';
 import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
 import { ScanSession } from './scan-session';
 import { ScanPage } from './scan.page';
@@ -41,6 +42,7 @@ function setup(
   const create = vi.fn().mockResolvedValue(null),
     linkBarcode = vi.fn().mockResolvedValue({ productId: 1 });
   const inventory = vi.fn().mockResolvedValue(true);
+  const select = vi.fn();
   const stop = vi.fn();
   const prefs = new Map<string, string>(Object.entries(saved));
   const list = vi.fn<() => Promise<CameraDevice[]>>().mockResolvedValue(devices);
@@ -82,6 +84,7 @@ function setup(
       { provide: StockStore, useValue: { currency: () => null, locations: () => new Map() } },
       { provide: TransactionDialogs, useValue: { inventory } },
       { provide: ProductFormDialogs, useValue: { create, linkBarcode } },
+      { provide: CreateInPlace, useValue: { select } },
       { provide: WEB_CAMERA, useValue: camera },
       { provide: CAMERA_LIST, useValue: list },
       {
@@ -117,6 +120,7 @@ function setup(
     inventory,
     list,
     prefs,
+    select,
   };
 }
 
@@ -295,6 +299,50 @@ describe('Scan page', () => {
     fixture.detectChanges();
     expect(field.disabled).toBe(false);
     expect(field.value).not.toBe('');
+  });
+  it('takes a price and picks or creates the store of a purchase', async () => {
+    const { http, fixture, s, root, select } = setup();
+    await fixture.whenStable();
+    http.respond(recordedOutcome(known));
+    await s.scan('4008452011004');
+    fixture.detectChanges();
+    const price = root.querySelector<HTMLInputElement>('#scan-price');
+    const text = (selector: string) =>
+      root.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim();
+    expect(price?.value).toBe('1.50');
+    expect(text('.per')).toBe('per Pack · Total 1.50');
+    expect(text('.picker')).toBe('Supermarket');
+    if (!price) throw new Error('Missing price field');
+    price.value = '2.25';
+    price.dispatchEvent(new Event('change'));
+    s.adjust(1);
+    fixture.detectChanges();
+    expect(s.pending()?.price).toBe(2.25);
+    expect(text('.per')).toBe('per Pack · Total 4.50');
+    price.value = '';
+    price.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(s.pending()?.price).toBeNull();
+    expect(text('.per')).toBe('per Pack');
+
+    select.mockResolvedValueOnce({ id: 4, name: 'Corner shop', created: true });
+    root.querySelector<HTMLButtonElement>('.picker')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(select).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Store',
+        options: [{ id: 1, label: 'Supermarket' }],
+        selectedId: 1,
+      }),
+      root.querySelector('.picker'),
+    );
+    expect(s.pending()?.storeId).toBe(4);
+    expect(text('.picker')).toBe('Corner shop');
+    select.mockResolvedValueOnce(null);
+    root.querySelector<HTMLButtonElement>('.picker')?.click();
+    await fixture.whenStable();
+    expect(s.pending()?.storeId).toBe(4);
   });
   it('returns focus to keyboard entry when video is unavailable and allows retry', () => {
     const { click, camera, fixture, root } = setup();

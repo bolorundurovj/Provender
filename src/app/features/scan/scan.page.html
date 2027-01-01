@@ -66,8 +66,6 @@
     @if (session.pending(); as p) {
       @let d = p.details;
       @let location = d.locationName || stock.locations().get(d.product.locationId);
-      @let shop =
-        catalog.shops().get(d.product.shoppingLocationId ?? d.defaultShoppingLocationId ?? 0);
       <section class="result" [attr.aria-label]="d.product.name">
         <div class="line">
           <span class="tile"
@@ -133,20 +131,41 @@
               Never overdue
             </button>
           </div>
-          <div class="line wrap chips">
-            @if (location) {
-              <span>{{ location }}</span>
-            }
-            @if (d.lastPrice !== null || shop) {
-              <span>
-                @if (d.lastPrice !== null) {
-                  {{ price(d.lastPrice, stock.currency()) }}
-                }
-                @if (shop) {
-                  {{ d.lastPrice !== null ? ' · ' : '' }}{{ shop }}
-                }
-              </span>
-            }
+          <div class="line wrap due">
+            <label for="scan-price">Price</label>
+            <input
+              #priceField
+              id="scan-price"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.01"
+              placeholder="No price"
+              [value]="p.price === null ? '' : p.price.toFixed(2)"
+              [disabled]="session.saving()"
+              (change)="setPrice(priceField.value)"
+            />
+            <span class="per">
+              per {{ d.quantityUnitStock.name }}
+              @if (p.price !== null) {
+                · Total {{ price(p.price * p.amount, stock.currency()) }}
+              }
+            </span>
+          </div>
+          <div class="line wrap due">
+            <span class="label" id="scan-store">Store</span>
+            <button
+              type="button"
+              class="picker"
+              aria-labelledby="scan-store scan-store-value"
+              [disabled]="session.saving()"
+              (click)="pickStore($event)"
+            >
+              <span id="scan-store-value" [class.placeholder]="p.storeId === null">{{
+                p.storeId === null ? 'No store' : (catalog.shops().get(p.storeId) ?? 'Store')
+              }}</span>
+              <pv-icon name="chevron" size="small" />
+            </button>
           </div>
         }
         @if (session.mode() === 'info' && d.nextDueDate) {

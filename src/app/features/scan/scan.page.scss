@@ -390,12 +390,50 @@ h2 {
 }
 
 .qty b,
-.due label {
+.due label,
+.due .label {
   width: 80px;
 }
 
-.due label {
+.due label,
+.due .label {
   font-weight: 600;
+}
+
+input[type='number'] {
+  height: 38px;
+  width: 110px;
+  padding: 0 12px;
+  border-radius: var(--pv-radius-small);
+  border: 1px solid var(--pv-color-outline-variant);
+  background: var(--pv-color-surface-container-low);
+  color: inherit;
+  font: inherit;
+}
+
+.per {
+  color: var(--pv-color-on-surface-variant);
+}
+
+.picker {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pv-space-2);
+  min-width: 0;
+  height: 38px;
+  padding: 0 8px 0 12px;
+  border-radius: var(--pv-radius-small);
+  border: 1px solid var(--pv-color-outline-variant);
+  background: var(--pv-color-surface-container-low);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.picker .placeholder {
+  color: var(--pv-color-on-surface-variant);
 }
 
 .due input:disabled {
@@ -417,16 +455,10 @@ h2 {
   height: 40px;
 }
 
-.chips span,
 [role='status'] {
   padding: 6px 10px;
   border-radius: 8px;
   font-size: 13px;
-}
-
-.chips span {
-  border-radius: var(--pv-radius-full);
-  border: 1px solid var(--pv-color-outline-variant);
 }
 
 @media (width <= 420px) {
@@ -439,7 +471,8 @@ h2 {
   }
 
   .qty b,
-  .due label {
+  .due label,
+  .due .label {
     width: auto;
   }
 

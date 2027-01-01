@@ -45,6 +45,9 @@ function parse(text: string): ProductFormValues | null {
     draft['barcodes'].every((code) => typeof code === 'string') &&
     NUMBERS.every((key) => isNumber(draft[key])) &&
     OPTIONAL_NUMBERS.every((key) => draft[key] === null || isNumber(draft[key])) &&
+    (draft['purchasePrice'] === undefined ||
+      draft['purchasePrice'] === null ||
+      isNumber(draft['purchasePrice'])) &&
     (draft['purchaseDueDate'] === undefined ||
       draft['purchaseDueDate'] === null ||
       (typeof draft['purchaseDueDate'] === 'string' &&

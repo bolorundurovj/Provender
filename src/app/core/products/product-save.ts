@@ -31,6 +31,8 @@ export interface ProductFormValues {
   readonly purchaseAmount: number | null;
   // A due date picked for the first purchase; null follows the default due days.
   readonly purchaseDueDate?: string | null;
+  // Price per stock unit of the first purchase.
+  readonly purchasePrice?: number | null;
 }
 
 interface SaveContext {
@@ -244,6 +246,9 @@ export class ProductSave {
         amount,
         dueDate: due,
         locationId: this.values.locationId,
+        ...(typeof this.values.purchasePrice === 'number'
+          ? { price: this.values.purchasePrice }
+          : {}),
         ...(this.values.storeId === null ? {} : { shoppingLocationId: this.values.storeId }),
       }),
       label: `Purchase ${String(amount)}`,

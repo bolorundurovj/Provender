@@ -147,6 +147,43 @@ describe('Product form', () => {
     expect(body(calls(http, /POST .*product_groups$/)[0])).toEqual({ name: 'Drinks' });
   });
 
+  it('buys at a new store for a typed price', async () => {
+    const http = productRoutes().route(/POST .*objects\/shopping_locations$/, () =>
+      json({ created_object_id: '9' }),
+    );
+    const { dialogs } = setup('web', http);
+    const saved = dialogs.create();
+    await settle();
+    type(nameInput(), 'Oat drink');
+    await settle();
+    const storePicker = () => form()?.querySelectorAll<HTMLElement>('.pf__picker')[1];
+    expect(storePicker()?.textContent).toContain('No store');
+    click(storePicker());
+    await settle();
+    click(byText(top(), 'New store'));
+    await settle();
+    type(top()?.querySelector<HTMLInputElement>('input'), 'Corner shop');
+    await settle();
+    click(top()?.querySelector<HTMLElement>('button[type="submit"]') ?? undefined);
+    await settle();
+    expect(storePicker()?.textContent).toContain('Corner shop');
+    type(form()?.querySelector<HTMLInputElement>('pv-text-field input[type="number"]'), '2.5');
+    await settle();
+    click(byText(form(), 'Save and purchase 1 Piece'));
+    await settle();
+    expect(await saved).toMatchObject({ productId: 7 });
+    expect(body(calls(http, /POST .*shopping_locations$/)[0])).toMatchObject({
+      name: 'Corner shop',
+    });
+    expect(body(calls(http, /POST .*objects\/products$/)[0])).toMatchObject({
+      shopping_location_id: 9,
+    });
+    expect(body(calls(http, /stock\/products\/7\/add$/)[0])).toMatchObject({
+      price: 2.5,
+      shopping_location_id: 9,
+    });
+  });
+
   it('shows the purchase failure and retries only the purchase', async () => {
     let fail = true;
     const http = productRoutes().route(/POST .*stock\/products\/7\/add$/, () =>
@@ -377,7 +414,9 @@ describe('Product form', () => {
     expect(byText(root, 'Save')?.disabled).toBe(false);
     click(byText(root, 'Scan or enter a barcode'));
     await settle();
-    expect(root?.querySelectorAll('pv-text-field input:not([type="date"])')).toHaveLength(2);
+    expect(
+      root?.querySelectorAll('pv-text-field input:not([type="date"]):not([type="number"])'),
+    ).toHaveLength(2);
     expect(stored.size).toBe(0);
     await expectNoSeriousA11yViolations(root ?? document.body);
   });

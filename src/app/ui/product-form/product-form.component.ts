@@ -77,6 +77,11 @@ function options(list: readonly FormChoice[], none: string): SelectOption<number
   return [{ value: NONE, label: none }, ...list.map((c) => ({ value: c.id, label: c.label }))];
 }
 
+function price(text: string): number | null {
+  const value = Number.parseFloat(text);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
 function orNull(id: number | null): number | null {
   return id === null || id === NONE ? null : id;
 }
@@ -141,7 +146,8 @@ export class ProductFormComponent {
   private readonly router = inject(Router);
   private previous: ProductSave | null = null;
 
-  protected readonly storeOptions = options(this.data.stores, 'None');
+  protected readonly stores = signal<readonly FormChoice[]>(this.data.stores);
+  protected readonly storeOptions = computed(() => options(this.stores(), 'None'));
   protected readonly parentOptions = options(this.data.products, 'None');
   protected readonly purchaseUnitOptions = computed(() =>
     options(this.units(), 'Same as the stock unit'),
@@ -178,6 +184,12 @@ export class ProductFormComponent {
         defaultPurchaseDue(this.data.values.defaultDueDays, this.now()),
       { nonNullable: true },
     ),
+    purchasePrice: new FormControl(
+      typeof this.data.values.purchasePrice === 'number'
+        ? this.data.values.purchasePrice.toFixed(2)
+        : '',
+      { nonNullable: true },
+    ),
     barcode: new FormControl('', { nonNullable: true }),
   });
 
@@ -193,9 +205,14 @@ export class ProductFormComponent {
   protected readonly groupIsNew = computed(
     () => this.newGroupId() !== null && this.newGroupId() === this.raw().groupId,
   );
+  protected readonly storeText = computed(
+    () => this.stores().find((store) => store.id === this.raw().storeId)?.label ?? 'No store',
+  );
   protected readonly dueTypeHint = computed(() => DUE_HINTS[this.raw().dueType ?? 'bestBefore']);
   protected readonly nameMissing = computed(() => (this.raw().name ?? '').trim() === '');
   protected readonly purchaseUnit = computed(() => this.unitText(this.raw().purchaseAmount ?? 1));
+  protected readonly stockUnit = computed(() => this.unitText(1));
+  protected readonly hasStore = computed(() => orNull(this.raw().storeId ?? NONE) !== null);
   protected readonly purchaseNote = computed(() => {
     const place = this.locations().find((l) => l.id === this.raw().locationId)?.label ?? '';
     const due = purchaseDueText(this.raw().defaultDueDays ?? 0, this.now(), this.chosenDue());
@@ -261,6 +278,23 @@ export class ProductFormComponent {
       this.newGroupId.set(result.id);
     }
     this.form.controls.groupId.setValue(result.id);
+  }
+
+  protected async pickStore(event: Event): Promise<void> {
+    const result = await this.createInPlace.select(
+      {
+        title: 'Store',
+        placeholder: 'Search or type a new store',
+        options: this.stores(),
+        selectedId: orNull(this.form.controls.storeId.value),
+        adapter: this.adapters.for('store'),
+      },
+      trigger(event),
+    );
+    if (!result) return;
+    if (result.created)
+      this.stores.update((list) => [...list, { id: result.id, label: result.name }]);
+    this.form.controls.storeId.setValue(result.id);
   }
 
   protected async newLocation(event: Event): Promise<void> {
@@ -412,6 +446,7 @@ export class ProductFormComponent {
       parentProductId: orNull(raw.parentProductId),
       purchaseAmount: this.creating && raw.purchase ? raw.purchaseAmount : null,
       purchaseDueDate: this.creating && raw.purchase ? this.chosenDue() : null,
+      purchasePrice: this.creating && raw.purchase ? price(raw.purchasePrice) : null,
     };
   }
 }
