@@ -1,45 +1,107 @@
 <form class="editor" [class.android]="android" (ngSubmit)="submit()">
   <header class="editor__head">
     <h2>{{ title }}</h2>
+    @if (android) {
+      <button type="submit" pvButton="text" [disabled]="busy() || !valid()">{{ action }}</button>
+    }
     <button type="button" class="icon-btn" aria-label="Close" (click)="handle.close()">
       <pv-icon name="close" />
     </button>
   </header>
 
   <div class="editor__body">
-    @if (coverUrl()) {
+    <div class="field" role="group" aria-labelledby="cover-label">
+      <span id="cover-label">Cover image</span>
       <div class="cover">
-        <img [src]="coverUrl()" [alt]="name()" />
-        <button type="button" class="link danger" (click)="cover.set(null); coverUrl.set(null)">
-          Remove
-        </button>
+        @if (hasCover()) {
+          <span class="cover__image">
+            @if (preview(); as url) {
+              <img [src]="url" [alt]="name()" />
+            } @else {
+              <pv-product-picture kind="recipe" [filename]="existing()"
+                ><pv-icon name="recipes"
+              /></pv-product-picture>
+            }
+          </span>
+        }
+        <span class="cover__actions">
+          <input
+            #file
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            (change)="selectCover(file)"
+          />
+          <button type="button" pvButton="tonal" (click)="file.click()">
+            <pv-icon name="picture" size="small" />{{ hasCover() ? 'Replace image' : 'Add image' }}
+          </button>
+          @if (hasCover()) {
+            <button type="button" class="link danger" (click)="removeCover()">Remove</button>
+          }
+        </span>
       </div>
-    }
+      <small>JPEG, PNG or WebP. Uploaded to Grocy when you save.</small>
+    </div>
+
     <label class="field">
-      <span>Name</span>
+      <span>Name *</span>
       <input name="name" required autocomplete="off" [(ngModel)]="name" />
     </label>
 
     <label class="field">
       <span>Base servings</span>
-      <input type="number" name="servings" min="1" step="1" required [(ngModel)]="servings" />
+      <span class="suffix">
+        <input type="number" name="servings" min="1" step="1" required [(ngModel)]="servings" />
+        <span aria-hidden="true">servings</span>
+      </span>
     </label>
 
-    @if (importedMatches.length > 0) {
-      <div class="field">
-        <span>Ingredients</span>
-        <ul class="ingredients">
-          @for (match of importedMatches; track match.line.original) {
-            <li>
-              @if (match.action === 'skip') {
-                <s>{{ match.line.original }}</s>
-              } @else {
-                {{ match.amount ?? '' }} {{ match.unitName ?? '' }}
-                {{ match.productName ?? match.line.name }}
-              }
-            </li>
-          }
-        </ul>
+    @if (!data.recipe) {
+      <div class="field" role="group" aria-labelledby="ingredients-label">
+        <span class="field__head">
+          <span id="ingredients-label">Ingredients</span>
+          <button type="button" pvButton="text" (click)="editRow(null)">
+            <pv-icon name="plus" size="small" />Add ingredient
+          </button>
+        </span>
+        @if (rows().length || notes().length) {
+          <ul class="ingredients">
+            @for (row of rows(); track row.key) {
+              <li>
+                <span>{{ row.label }}</span>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  [attr.aria-label]="'Edit ' + row.label"
+                  (click)="editRow(row)"
+                >
+                  <pv-icon name="edit" size="small" />
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  [attr.aria-label]="'Remove ' + row.label"
+                  (click)="removeRow(row.key)"
+                >
+                  <pv-icon name="trash" size="small" />
+                </button>
+              </li>
+            }
+            @for (note of notes(); track $index) {
+              <li>
+                <span>{{ note }} <small>Added to the notes</small></span>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  [attr.aria-label]="'Remove ' + note"
+                  (click)="removeNote($index)"
+                >
+                  <pv-icon name="trash" size="small" />
+                </button>
+              </li>
+            }
+          </ul>
+        }
       </div>
     }
 
@@ -59,12 +121,12 @@
         Delete
       </button>
     }
-    <span class="spacer"></span>
-    <button type="button" pvButton="outlined" [disabled]="busy()" (click)="handle.close()">
-      Cancel
-    </button>
-    <button type="submit" pvButton [disabled]="busy() || !valid()">
-      {{ data.recipe ? 'Save' : 'Create' }}
-    </button>
+    @if (!android) {
+      <span class="spacer"></span>
+      <button type="button" pvButton="outlined" [disabled]="busy()" (click)="handle.close()">
+        Cancel
+      </button>
+    }
+    <button type="submit" pvButton [disabled]="busy() || !valid()">{{ action }}</button>
   </footer>
 </form>

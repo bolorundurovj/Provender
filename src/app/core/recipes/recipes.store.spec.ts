@@ -125,6 +125,18 @@ describe('Cooking', () => {
     ]);
     expect(rows[0]?.ingredient_group).toBe('2 Toppings');
   });
+  it('uploads a recipe cover and reports a failed upload', async () => {
+    const { store, http } = setup();
+    http.respond(
+      { kind: 'response', response: { status: 204, contentType: '', body: '' } },
+      { kind: 'timeout' },
+    );
+    const cover = { filename: 'soup.jpg', mime: 'image/jpeg', base64: 'AA==' };
+    expect(await store.uploadCover(cover)).toBeNull();
+    expect(http.requests[0]).toMatchObject({ method: 'PUT' });
+    expect(http.requests[0]?.url).toContain('files/recipepictures/');
+    expect(await store.uploadCover(cover)).toBe('Could not upload the cover image.');
+  });
   it('loads ingredient product pictures once and retries after a failure', async () => {
     const { store, http } = setup();
     const withPicture = {

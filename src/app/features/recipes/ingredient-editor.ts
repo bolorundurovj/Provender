@@ -1,16 +1,26 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { type Ingredient } from '../../api/grocy/recipes';
+import { type Ingredient, type IngredientInput } from '../../api/grocy/recipes';
 import { type RecipesStore } from '../../core/recipes/recipes.store';
 import { UI_PLATFORM } from '../../platform/platform';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { OVERLAY_DATA, OVERLAY_HANDLE, type OverlayHandle } from '../../ui/overlay/overlay-ref';
 
+export type IngredientValues = Omit<IngredientInput, 'recipe_id'>;
+
 export interface IngredientEditorData {
   readonly recipeId: number;
-  readonly item: Ingredient | null;
+  readonly item: Pick<
+    Ingredient,
+    'recipe_pos_id' | 'product_id' | 'recipe_amount' | 'qu_id' | 'note'
+  > | null;
   readonly store: RecipesStore;
+  // Set for a recipe that is not in Grocy yet: the row is kept by the caller.
+  readonly draft?: {
+    readonly save: (values: IngredientValues) => void;
+    readonly remove: () => void;
+  };
 }
 
 @Component({
@@ -54,16 +64,24 @@ export class IngredientEditor {
   protected async submit(): Promise<void> {
     const product = this.productId();
     if (!this.valid() || product === null || this.busy()) return;
+    const values: IngredientValues = {
+      product_id: product,
+      amount: this.amount(),
+      qu_id: this.quId(),
+      note: this.note().trim() || null,
+    };
+    if (this.data.draft) {
+      this.data.draft.save(values);
+      this.handle.close(true);
+      return;
+    }
     this.busy.set(true);
     this.error.set(null);
     let message: string | null;
     try {
       message = await this.data.store.saveIngredient(this.data.item?.recipe_pos_id ?? null, {
         recipe_id: this.data.recipeId,
-        product_id: product,
-        amount: this.amount(),
-        qu_id: this.quId(),
-        note: this.note().trim() || null,
+        ...values,
       });
     } finally {
       this.busy.set(false);
@@ -75,6 +93,11 @@ export class IngredientEditor {
   protected async remove(): Promise<void> {
     const item = this.data.item;
     if (!item || this.busy()) return;
+    if (this.data.draft) {
+      this.data.draft.remove();
+      this.handle.close(true);
+      return;
+    }
     this.busy.set(true);
     this.error.set(null);
     let message: string | null;

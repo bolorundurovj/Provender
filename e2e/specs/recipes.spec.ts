@@ -60,3 +60,34 @@ for (const platform of ['web', 'android'] as const) {
     }
   });
 }
+
+for (const platform of ['web', 'android'] as const) {
+  test(
+    platform + ' new recipe editor with draft ingredients',
+    { tag: '@visual' },
+    async ({ page }) => {
+      test.skip(platform === 'android' && page.viewportSize()?.width !== 412, 'Phone screen');
+      await mockGrocy(page);
+      await page.route(/\/api\/objects\/recipes(?:\?|$)/, (r) =>
+        r.fulfill({ json: fixture('objects-recipes') }),
+      );
+      await page.route('**/api/recipes/fulfillment', (r) =>
+        r.fulfill({ json: fixture('recipes-fulfillment') }),
+      );
+      await openMocked(page, '/recipes', platform);
+      await page.getByRole('button', { name: 'Add recipe' }).click();
+      const editor = page.getByRole('dialog', { name: 'New recipe' });
+      await expect(editor).toBeVisible();
+      await editor.getByLabel('Name *').fill('Tomato soup');
+      await editor.getByRole('button', { name: 'Add ingredient' }).click();
+      const row = page.getByRole('dialog', { name: 'Add ingredient' });
+      await row.getByRole('combobox', { name: 'Product' }).selectOption({ index: 1 });
+      await row.getByRole('spinbutton', { name: 'Amount' }).fill('2');
+      await row.getByRole('button', { name: 'Add', exact: true }).click();
+      await expect(row).toBeHidden();
+      await expect(editor.getByRole('button', { name: /^Edit 2 / })).toBeVisible();
+      await expectNoSeriousA11yViolations(page);
+      await expect(page).toHaveScreenshot(platform + '-recipe-editor.png');
+    },
+  );
+}

@@ -2,6 +2,8 @@ import { ShoppingCount } from '../shopping/shopping-count';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Api } from '../../api/core/api.service';
 import { createObject, deleteObject, listObjects, updateObject } from '../../api/grocy/objects';
+import { uploadRecipePicture } from '../../api/grocy/pictures';
+import type { ProductPicture } from '../../platform/product-picture';
 import {
   products as productCatalog,
   quantityUnits,
@@ -222,6 +224,10 @@ export class RecipesStore {
     if (unit.ok) {
       this.ingredientUnits.set([...unit.value].sort((a, b) => a.name.localeCompare(b.name)));
     }
+  }
+  async uploadCover(picture: ProductPicture): Promise<string | null> {
+    const res = await this.api.request(uploadRecipePicture(picture));
+    return res.ok ? null : 'Could not upload the cover image.';
   }
   async saveRecipe(id: number | null, input: RecipeInput): Promise<{ id: number } | string> {
     if (id === null) {

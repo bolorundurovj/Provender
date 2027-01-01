@@ -66,6 +66,12 @@ export function instructionBlocks(instructions: readonly RecipeInstructionItem[]
   return blocks;
 }
 
+export function appendNotes(html: string, notes: readonly string[]): string {
+  if (!notes.length) return html;
+  const items = notes.map((note) => `<li>${escapeHtml(note)}</li>`).join('');
+  return `${html}<p><strong>Notes</strong></p><ul>${items}</ul>`;
+}
+
 export function buildPreparationHtml(recipe: ParsedRecipe, sourceUrl: string | null): string {
   const parts: string[] = [];
   if (recipe.description) {
