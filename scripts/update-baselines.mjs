@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 
-const image = 'mcr.microsoft.com/playwright:v1.65.2-noble';
+const image = 'mcr.microsoft.com/playwright:v1.66.1-noble';
 const args = [
   'run',
   '--rm',
