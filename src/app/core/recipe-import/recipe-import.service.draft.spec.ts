@@ -62,7 +62,24 @@ describe('RecipeImportService.buildDraft', () => {
       ],
     });
     const service = TestBed.inject(RecipeImportService);
-    const draft = await service.buildDraft(recipe, 'https://blog.example/soup');
+    const draft = await service.buildDraft(
+      {
+        ...recipe,
+        instructions: [
+          ...recipe.instructions,
+          {
+            kind: 'section',
+            name: 'Serve',
+            steps: [
+              { kind: 'step', text: 'Season.' },
+              { kind: 'step', text: 'Pour.' },
+            ],
+          },
+        ],
+      },
+      'https://blog.example/soup',
+    );
+    expect(draft.stepCount).toBe(3);
     expect(draft.baseServings).toBeNull();
     expect(draft.cover?.mime).toBe('image/jpeg');
     expect(draft.cover?.filename).toMatch(/\.jpg$/);

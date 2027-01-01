@@ -38,6 +38,7 @@ function importedDraft(): RecipeDraft {
     name: 'Baked eggs',
     baseServings: 2,
     description: '<p>Method</p>',
+    stepCount: 1,
     matches: [
       match({}),
       match({

@@ -89,6 +89,12 @@
   line-height: var(--pv-type-supporting-line);
 }
 
+.section-title {
+  margin: var(--pv-space-2) 0 0;
+  font-size: var(--pv-type-item-size);
+  font-weight: 600;
+}
+
 .error {
   margin: 0;
   color: var(--pv-color-expired);

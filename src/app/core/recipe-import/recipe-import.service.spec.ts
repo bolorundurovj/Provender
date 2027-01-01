@@ -36,6 +36,7 @@ function draft(matches: IngredientMatch[]): RecipeDraft {
     name: 'Baked eggs',
     baseServings: 2,
     description: '<p>Method</p>',
+    stepCount: 1,
     matches,
     cover: null,
     coverUrl: null,

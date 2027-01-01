@@ -29,7 +29,7 @@
         </span>
       </label>
       <p class="hint">
-        Most recipe websites work. Provender reads the recipe data the page publishes and nothing is
+        Most recipe websites work. Provender loads the recipe data the page publishes and nothing is
         saved until you create the recipe.
       </p>
       @if (error(); as message) {
@@ -88,9 +88,10 @@
         </label>
         <p class="source">Source: {{ value.source }}</p>
         <p class="stats">
-          {{ value.matches.length }} ingredient lines · {{ counts().stock }} done ·
-          {{ counts().attention }} need attention
+          {{ value.matches.length }} ingredient lines · {{ value.stepCount }}
+          {{ value.stepCount === 1 ? 'step' : 'steps' }} · {{ counts().attention }} need attention
         </p>
+        <h3 class="section-title">Ingredients</h3>
         <div class="filters" role="tablist">
           <button
             type="button"

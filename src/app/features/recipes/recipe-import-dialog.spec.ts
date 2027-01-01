@@ -63,6 +63,7 @@ function draft(matches: IngredientMatch[], cover: boolean): RecipeDraft {
     name: 'Baked eggs',
     baseServings: 2,
     description: '<p>Method</p>',
+    stepCount: 1,
     matches,
     cover: cover ? { filename: 'a.jpg', mime: 'image/jpeg', base64: 'AA==' } : null,
     coverUrl: cover ? 'https://blog.example/eggs.jpg' : null,
@@ -142,6 +143,10 @@ describe('RecipeImportDialog', () => {
     harness.fixture.detectChanges();
     expect(harness.el.textContent).toContain('Review import');
     expect(harness.el.textContent).toContain('Source: blog.example/eggs');
+    expect(harness.el.querySelector('.stats')?.textContent).toMatch(
+      /2 ingredient lines · 1 step · \d+ need attention/,
+    );
+    expect(harness.el.querySelector('h3')?.textContent).toBe('Ingredients');
     expect(harness.el.querySelector('img')?.getAttribute('src')).toBe(
       'https://blog.example/eggs.jpg',
     );
@@ -270,7 +275,7 @@ describe('RecipeImportDialog', () => {
     harness.api.setUrl('https://blog.example/eggs');
     const running = harness.api.start();
     harness.fixture.detectChanges();
-    expect(harness.el.textContent).toContain('Importing from');
+    expect(harness.el.textContent).toContain('blog.example/eggs');
     harness.api.cancel();
     await running;
     expect(harness.close).toHaveBeenCalledWith({ kind: 'cancelled' });

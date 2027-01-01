@@ -11,7 +11,7 @@ import {
 } from '../../core/recipe-import/recipe-import.service';
 import type { IngredientMatch } from '../../core/recipe-import/ingredient-match';
 import type { ParsedRecipe } from '../../api/recipe-import/schema-org';
-import { sourceHost } from '../../api/recipe-import/recipe-page-fetch';
+import { sourceLabel } from '../../api/recipe-import/recipe-page-fetch';
 
 export interface RecipeImportData {
   readonly manualOnly?: boolean;
@@ -111,7 +111,7 @@ export class RecipeImportDialog {
     this.busy.set(true);
     this.step.set('progress');
     this.stageIndex.set(0);
-    this.source.set(sourceHost(this.url()));
+    this.source.set(sourceLabel(this.url()));
     this.abort = new AbortController();
     try {
       const outcome = await this.importer.preview(this.url().trim(), undefined, this.abort.signal);

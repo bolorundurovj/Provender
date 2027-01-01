@@ -52,6 +52,7 @@ export interface RecipeDraft {
   readonly name: string;
   readonly baseServings: number | null;
   readonly description: string;
+  readonly stepCount: number;
   readonly matches: readonly IngredientMatch[];
   readonly cover: ProductPicture | null;
   readonly coverUrl: string | null;
@@ -133,6 +134,10 @@ export class RecipeImportService {
       name: recipe.name,
       baseServings: parseServingsFromYield(recipe.yieldText),
       description: buildPreparationHtml(recipe, sourceUrl),
+      stepCount: recipe.instructions.reduce(
+        (count, item) => count + (item.kind === 'step' ? 1 : item.steps.length),
+        0,
+      ),
       matches,
       cover,
       coverUrl,
