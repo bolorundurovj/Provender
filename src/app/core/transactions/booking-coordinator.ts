@@ -10,7 +10,7 @@ import {
   undoTransaction,
 } from '../../api/grocy/bookings';
 import { getProductDetails, getStockLog } from '../../api/grocy/stock';
-import { type StockLogEntry, type StockTransactionType } from '../../api/grocy/stock.models';
+import { type StockTransactionType } from '../../api/grocy/stock.models';
 
 export interface BookingRequest {
   readonly command: BookingCommand;
@@ -245,7 +245,7 @@ export class BookingCoordinator {
     }
     const type = LOG_TYPES[command.action];
     const booked = log.value.filter(
-      (row: StockLogEntry) => row.id > lastLogId && row.type === type && !row.undone,
+      (row) => row.id > lastLogId && row.type === type && !row.undone,
     );
     const first = booked.at(-1);
     if (!first) {
