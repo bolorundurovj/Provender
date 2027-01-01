@@ -169,6 +169,24 @@
   cursor: pointer;
 }
 
+.search__recipe-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.search__recipe-status {
+  display: inline-flex;
+  gap: var(--pv-space-1);
+  align-items: center;
+  color: var(--pv-color-expired);
+  font-size: var(--pv-type-label-size);
+  font-weight: 600;
+}
+
+.search__recipe-status.ready {
+  color: var(--pv-color-in-stock);
+}
+
 .result__main:focus-visible,
 .search__action:focus-visible {
   outline: 2px solid var(--pv-color-primary);

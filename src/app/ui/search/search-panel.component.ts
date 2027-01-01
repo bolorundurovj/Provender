@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { type ProductResult, ProductSearch } from '../../core/search/product-search';
+import { type RecipeResult, RecipeSearch } from '../../core/search/recipe-search';
 import { ShoppingListActions } from '../../core/shopping/shopping-list-actions';
 import { formatAmount } from '../../core/stock/format';
 import { QuickActions } from '../../core/stock/quick-actions';
@@ -58,6 +59,7 @@ export class SearchPanelComponent {
   readonly done = output();
 
   private readonly search = inject(ProductSearch);
+  private readonly recipeSearch = inject(RecipeSearch);
   private readonly store = inject(StockStore);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -70,6 +72,7 @@ export class SearchPanelComponent {
   protected readonly query = signal('');
   protected readonly text = computed(() => this.query().trim());
   protected readonly results = computed(() => this.search.results(this.query()));
+  protected readonly recipes = computed(() => this.recipeSearch.results(this.query()));
   protected readonly noResults = computed(() => this.text() !== '' && this.results().length === 0);
   protected readonly actions = computed<readonly SearchAction[]>(() => {
     const text = this.text();
@@ -93,6 +96,7 @@ export class SearchPanelComponent {
 
   constructor() {
     void this.search.load();
+    void this.recipeSearch.load();
   }
 
   protected setQuery(event: Event): void {
@@ -105,6 +109,11 @@ export class SearchPanelComponent {
   // navigation.
   protected async open(result: ProductResult): Promise<void> {
     await this.router.navigate(['/stock', result.productId]);
+    this.done.emit();
+  }
+
+  protected async openRecipe(recipe: RecipeResult): Promise<void> {
+    await this.router.navigate(['/recipes', recipe.recipeId]);
     this.done.emit();
   }
 

@@ -98,6 +98,27 @@
     </ul>
   }
 
+  @if (recipes().length > 0) {
+    @if (!palette()) {
+      <h2 class="search__heading">Recipes</h2>
+    }
+    <ul class="search__actions" aria-label="Recipes">
+      @for (recipe of recipes(); track recipe.recipeId) {
+        <li>
+          <button type="button" class="search__action" data-stop (click)="openRecipe(recipe)">
+            <pv-icon name="recipes" [size]="palette() ? 'small' : 'medium'" />
+            <span class="search__recipe-name">{{ recipe.name }}</span>
+            <span class="search__recipe-status" [class.ready]="recipe.enough"
+              ><pv-icon size="small" [name]="recipe.enough ? 'check' : 'warn'" />{{
+                recipe.enough ? 'Enough in stock' : 'Not enough in stock'
+              }}</span
+            >
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
   @if (noResults()) {
     <div class="search__none">
       <span>No product named “{{ text() }}”.</span>

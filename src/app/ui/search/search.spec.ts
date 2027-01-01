@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { expectNoSeriousA11yViolations } from '../../../testing/axe';
 import { Connectivity } from '../../core/connectivity/connectivity.service';
 import { type ProductResult, ProductSearch } from '../../core/search/product-search';
+import { RecipeSearch } from '../../core/search/recipe-search';
 import { ShoppingListActions } from '../../core/shopping/shopping-list-actions';
 import { QuickActions } from '../../core/stock/quick-actions';
 import { StockStore } from '../../core/stock/stock.store';
@@ -46,6 +47,14 @@ function setup(platform: UiPlatform = 'web') {
         useValue: {
           load: () => Promise.resolve(),
           results: (query: string) => (query.includes('yog') ? [RESULT] : []),
+        },
+      },
+      {
+        provide: RecipeSearch,
+        useValue: {
+          load: () => Promise.resolve(),
+          results: (query: string) =>
+            query.includes('bowl') ? [{ recipeId: 4, name: 'Yoghurt bowl', enough: false }] : [],
         },
       },
       {
@@ -114,6 +123,20 @@ describe('Search palette', () => {
       [...(panel()?.querySelectorAll('.search__action') ?? [])].map((a) => a.textContent.trim()),
     ).toEqual(['Scan a barcode', 'Open the stock journal']);
     await expectNoSeriousA11yViolations(panel() ?? document.body);
+  });
+
+  it('finds recipes with their stock state and opens one', async () => {
+    const spies = setup();
+    TestBed.inject(SearchPalette).open();
+    await settle();
+    await type('bowl');
+    const recipes = panel()?.querySelector('[aria-label="Recipes"]');
+    expect(recipes?.textContent).toContain('Yoghurt bowl');
+    expect(recipes?.textContent).toContain('Not enough in stock');
+    button('Yoghurt bowl')?.click();
+    await settle();
+    expect(spies.navigate).toHaveBeenCalledWith(['/recipes', 4]);
+    expect(panel()).toBeNull();
   });
 
   it('moves through results and actions with the arrow keys and opens a product', async () => {
