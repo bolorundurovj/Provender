@@ -2,7 +2,9 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { writeVersionFile } from './write-version.mjs';
 
+writeVersionFile();
 // The approved screenshots are generated with Linux Chromium and its system fonts.
 const require = createRequire(import.meta.url);
 const version = require('@playwright/test/package.json').version;
@@ -14,6 +16,7 @@ if (process.platform === 'win32') {
   const inputs = [
     'src',
     'public',
+    'scripts',
     'e2e',
     'package.json',
     'package-lock.json',

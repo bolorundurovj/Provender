@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createFetchServer, isFetchServer } from './recipe-fetch-service.mjs';
+import { writeVersionFile } from './write-version.mjs';
 
 const port = Number(process.env.RECIPE_FETCH_PORT || 9286);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -11,6 +12,7 @@ const fetchServer = createFetchServer();
 let ownsFetchServer = false;
 
 function startServe() {
+  writeVersionFile();
   const serve = spawn(process.execPath, [ngBin, 'serve', ...process.argv.slice(2)], {
     stdio: 'inherit',
     cwd: root,
