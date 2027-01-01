@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.3.1](https://github.com/bolorundurovj/Provender/compare/v0.3.0...v0.3.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **bookings:** drop a type annotation the new lint rule rejects ([af9c4f5](https://github.com/bolorundurovj/Provender/commit/af9c4f5e0e47632587f2078f41d217fa7e0315e6))
+* **build:** generate version.json instead of tracking it ([35e93f1](https://github.com/bolorundurovj/Provender/commit/35e93f10ffadd1cdc6d78d770bef189ab29a5855))
+* **ci:** skip dependabot commits that start with a capital Bump ([fc5cd2c](https://github.com/bolorundurovj/Provender/commit/fc5cd2c709dec8b5f3f84d81293a8fb0b64bb972))
+* **meal-plan:** refresh baselines for the new font and browser rendering ([3d57a99](https://github.com/bolorundurovj/Provender/commit/3d57a9985d4f03fc6e28713aba2e75bef2f252b2))
+* **recipes:** give each Android import step one full-width action ([9698972](https://github.com/bolorundurovj/Provender/commit/9698972dc15aa4ec8e8d140afd34aa64dc62fd6c))
+* **recipes:** match the import review stats and heading to the boards ([03b3bcf](https://github.com/bolorundurovj/Provender/commit/03b3bcf0a16e4ed441c84f396df99b93ee3ce957))
+* **recipes:** show the Android meal plan as a day strip with section cards ([e43b830](https://github.com/bolorundurovj/Provender/commit/e43b8308747850ada092728c2a554303bd67cb13))
+* **recipes:** upload the cover and edit draft ingredients in the recipe editor ([3185f96](https://github.com/bolorundurovj/Provender/commit/3185f968302be802e91db1b4152c601ea4598a7c))
+* **release:** tag draft releases when they are created ([3506bd9](https://github.com/bolorundurovj/Provender/commit/3506bd9e7c96941723c1b30cce783c424e07a3cf))
+* **scan:** add the "Sound on scan" setting ([2bc3cd5](https://github.com/bolorundurovj/Provender/commit/2bc3cd5ab3fd532ba2a0ed04b40560dc7efba1b5))
+* **scan:** add the torch and manual entry to the Android app bar ([8f31e4f](https://github.com/bolorundurovj/Provender/commit/8f31e4ff8d539458d06163ef0f7ccd5d56a33aa8))
+* **scan:** choose the price and store of a purchase and create stores in place ([f498817](https://github.com/bolorundurovj/Provender/commit/f4988172f8070e4eee32d836ab4e016429f46470))
+* **scan:** list a product created and purchased from a scan in the history ([fa1f84b](https://github.com/bolorundurovj/Provender/commit/fa1f84b6336317fa0dfb410ddf1cfe8da91e2019))
+* **scan:** show where each session booking came from ([0049e32](https://github.com/bolorundurovj/Provender/commit/0049e32bb2d436cd74d9757089672f27aa91658d))
+* **scan:** wait out the connection message before the purchase baseline ([6468386](https://github.com/bolorundurovj/Provender/commit/6468386985a6e9b3dd3a093af56ba0f74e7e1d8c))
+* **search:** find recipes in the search palette ([3f8abf0](https://github.com/bolorundurovj/Provender/commit/3f8abf070177453fa52983f553626df2ee44230d))
+* **shopping:** review done items in one sheet before they are purchased ([ef623f1](https://github.com/bolorundurovj/Provender/commit/ef623f122879231f18a82dc38270f4078d79eca1))
+* **theme:** hide matchMedia in the fallback test now that jsdom has it ([3c230c6](https://github.com/bolorundurovj/Provender/commit/3c230c6004110664585e3bc77ee0b8f7929538fe))
+* **transactions:** give Android booking dialogs their full-width save button ([c7b6312](https://github.com/bolorundurovj/Provender/commit/c7b6312e4e1ca52e5491e56d0ee36f486fa186f3))
+* **ui:** keep Grocy's booking verbs and add recipes with "Add recipe" ([e942dcb](https://github.com/bolorundurovj/Provender/commit/e942dcbc44b08402f56ebce83b92acf901c836c7))
+
 ## [0.3.0](https://github.com/bolorundurovj/Provender/compare/v0.2.1...v0.3.0) (2027-01-01)
 
 ### Features
