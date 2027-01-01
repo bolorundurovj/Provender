@@ -7,10 +7,11 @@ export interface CameraDevice {
   deviceId: string;
   label: string;
 }
+export type Torch = (on: boolean) => Promise<void>;
 export interface CameraOptions {
   cameraId?: string;
   fallback?: () => Promise<Detector>;
-  opened?: () => void;
+  opened?: (torch: Torch | null) => void;
 }
 type Camera = (
   video: HTMLVideoElement,
@@ -42,6 +43,17 @@ export async function listCameras(): Promise<CameraDevice[]> {
   } catch {
     return [];
   }
+}
+
+function torchOf(stream: MediaStream): Torch | null {
+  const track = stream.getTracks().find((t) => t.kind === 'video');
+  if (!track) return null;
+  const capabilities: MediaTrackCapabilities & { torch?: boolean } = track.getCapabilities();
+  if (!capabilities.torch) return null;
+  return (on) => {
+    const light: MediaTrackConstraintSet & { torch: boolean } = { torch: on };
+    return track.applyConstraints({ advanced: [light] });
+  };
 }
 
 export function startCamera(
@@ -103,7 +115,7 @@ export function startCamera(
     video.setAttribute('playsinline', '');
     video.srcObject = stream;
     await video.play();
-    opened?.();
+    opened?.(torchOf(stream));
 
     let detector: Detector | undefined;
     if (DetectorClass) {

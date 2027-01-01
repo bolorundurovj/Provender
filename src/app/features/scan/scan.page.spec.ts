@@ -19,7 +19,13 @@ import { ShoppingListActions } from '../../core/shopping/shopping-list-actions';
 import { StockStore } from '../../core/stock/stock.store';
 import { HTTP_PORT } from '../../platform/http/provide-http';
 import { UI_PLATFORM, type UiPlatform } from '../../platform/platform';
-import { type CameraDevice, CAMERA_LIST, WEB_CAMERA } from '../../platform/scanner/web-camera';
+import { PageActions } from '../../core/navigation/page-actions.service';
+import {
+  type CameraDevice,
+  CAMERA_LIST,
+  type Torch,
+  WEB_CAMERA,
+} from '../../platform/scanner/web-camera';
 import { PREFERENCE_STORE } from '../../platform/storage/preference-store';
 import { ProductFormDialogs } from '../../ui/product-form/product-form-dialogs.service';
 import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
@@ -44,7 +50,7 @@ function setup(
         video: HTMLVideoElement,
         receive: (code: string) => void,
         failed: () => void,
-        options?: { cameraId?: string; opened?: () => void },
+        options?: { cameraId?: string; opened?: (torch: Torch | null) => void },
       ) => () => void
     >()
     .mockReturnValue(stop);
@@ -306,6 +312,43 @@ describe('Scan page', () => {
     expect(camera).toHaveBeenCalledTimes(1);
     expect(document.activeElement).not.toBe(root.querySelector('#barcode'));
   });
+  it('puts the torch and manual entry in the Android app bar', async () => {
+    const { fixture, root, camera, stop } = setup('android');
+    const template = TestBed.inject(PageActions).template();
+    if (!template) throw new Error('Missing app bar actions');
+    const view = template.createEmbeddedView({});
+    const bar = () => {
+      view.detectChanges();
+      return view.rootNodes.filter((n): n is HTMLButtonElement => n instanceof HTMLButtonElement);
+    };
+    expect(bar().map((b) => b.getAttribute('aria-label'))).toEqual(['Enter barcode manually']);
+    bar()[0]?.click();
+    expect(document.activeElement).toBe(root.querySelector('#barcode'));
+
+    const torch = vi
+      .fn<Torch>()
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error());
+    camera.mock.calls[0]?.[3]?.opened?.(torch);
+    const [light] = bar();
+    expect(light?.getAttribute('aria-label')).toBe('Torch');
+    expect(light?.getAttribute('aria-pressed')).toBe('false');
+    light?.click();
+    await fixture.whenStable();
+    expect(torch).toHaveBeenCalledWith(true);
+    expect(bar()[0]?.getAttribute('aria-pressed')).toBe('true');
+    bar()[0]?.click();
+    await fixture.whenStable();
+    expect(torch).toHaveBeenLastCalledWith(false);
+    expect(bar().map((b) => b.getAttribute('aria-label'))).toEqual(['Enter barcode manually']);
+
+    camera.mock.calls[0]?.[3]?.opened?.(torch);
+    expect(bar()).toHaveLength(2);
+    root.querySelector<HTMLButtonElement>('.camera')?.click();
+    expect(stop).toHaveBeenCalledOnce();
+    expect(bar()).toHaveLength(1);
+    view.destroy();
+  });
   it('offers a camera picker only when several cameras exist and restarts the preview with the chosen one', async () => {
     const { fixture, root, click, camera, stop, list, prefs } = setup();
     await fixture.whenStable();
@@ -316,7 +359,7 @@ describe('Scan page', () => {
       wide = { deviceId: 'wide', label: 'camera2 2, facing back' };
     list.mockResolvedValueOnce([back, wide]);
     camera.mockImplementationOnce((_video, _receive, _failed, options) => {
-      options?.opened?.();
+      options?.opened?.(null);
       return stop;
     });
     click('.camera');
@@ -362,7 +405,7 @@ describe('Scan page', () => {
 
     list.mockResolvedValueOnce([{ deviceId: 'back', label: 'Back' }]);
     camera.mockImplementationOnce((_video, _receive, _failed, options) => {
-      options?.opened?.();
+      options?.opened?.(null);
       return stop;
     });
     click('.camera');

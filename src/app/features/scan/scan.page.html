@@ -1,3 +1,20 @@
+<ng-template #appBar>
+  @if (torch()) {
+    <button
+      type="button"
+      pvButton="text"
+      aria-label="Torch"
+      [attr.aria-pressed]="torchOn()"
+      (click)="switchTorch()"
+    >
+      <pv-icon name="torch" size="small" />
+    </button>
+  }
+  <button type="button" pvButton="text" aria-label="Enter barcode manually" (click)="manual()">
+    <pv-icon name="keyboard" size="small" />
+  </button>
+</ng-template>
+
 <div class="scanner">
   <div class="stack">
     <div class="camera-panel">

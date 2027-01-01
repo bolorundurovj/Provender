@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { listCameras, startCamera } from './web-camera';
+import { listCameras, startCamera, type Torch } from './web-camera';
 
 describe('Web camera', () => {
   afterEach(() => {
@@ -159,11 +159,43 @@ describe('Web camera', () => {
       await vi.waitFor(() => {
         expect(opened).toHaveBeenCalledOnce();
       });
+      expect(opened).toHaveBeenCalledWith(null);
       expect(getUserMedia.mock.calls).toEqual([
         [{ video: { deviceId: { exact: 'camera-2' } }, audio: false }],
         [{ video: { facingMode: { ideal: 'environment' } }, audio: false }],
       ]);
       expect(video.srcObject).toBe(stream);
+    } finally {
+      close();
+    }
+  });
+  it('hands over a torch switch when the camera has a light', async () => {
+    const applyConstraints = vi.fn().mockResolvedValue(undefined);
+    const track = {
+      kind: 'video',
+      stop: vi.fn(),
+      applyConstraints,
+      getCapabilities: () => ({ torch: true }),
+    };
+    vi.stubGlobal('navigator', {
+      mediaDevices: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [track] }) },
+    });
+    vi.stubGlobal(
+      'BarcodeDetector',
+      class {
+        detect = vi.fn().mockResolvedValue([]);
+      },
+    );
+    const video = document.createElement('video');
+    video.play = vi.fn().mockResolvedValue(undefined);
+    const torches: (Torch | null)[] = [];
+    const close = startCamera(video, vi.fn(), vi.fn(), { opened: (t) => torches.push(t) });
+    try {
+      await vi.waitFor(() => {
+        expect(torches).toHaveLength(1);
+      });
+      await torches[0]?.(true);
+      expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ torch: true }] });
     } finally {
       close();
     }

@@ -5,7 +5,9 @@ import {
   Component,
   DestroyRef,
   type ElementRef,
+  type TemplateRef,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -20,7 +22,13 @@ import { formatAmount, formatDueDate, formatMoney } from '../../core/stock/forma
 import { StockStore } from '../../core/stock/stock.store';
 import { NEVER_DUE_DATE } from '../../api/grocy/stock.models';
 import { UI_PLATFORM } from '../../platform/platform';
-import { type CameraDevice, CAMERA_LIST, WEB_CAMERA } from '../../platform/scanner/web-camera';
+import { PageActions } from '../../core/navigation/page-actions.service';
+import {
+  type CameraDevice,
+  CAMERA_LIST,
+  type Torch,
+  WEB_CAMERA,
+} from '../../platform/scanner/web-camera';
 import { ScanPreferences } from '../../platform/scanner/scan-preferences';
 import { ButtonComponent } from '../../ui/button/button.component';
 import { ChipComponent } from '../../ui/chip/chip.component';
@@ -52,8 +60,11 @@ export class ScanPage implements AfterViewInit {
   protected readonly android = inject(UI_PLATFORM) === 'android';
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('barcode');
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
+  private readonly appBar = viewChild.required<TemplateRef<unknown>>('appBar');
   private stop: (() => void) | undefined;
   protected readonly active = signal(false);
+  protected readonly torch = signal<Torch | null>(null);
+  protected readonly torchOn = signal(false);
   protected readonly unavailable = signal(false);
   protected readonly linking = signal(false);
   protected readonly cameras = signal<readonly CameraDevice[]>([]);
@@ -94,7 +105,14 @@ export class ScanPage implements AfterViewInit {
     );
   });
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.stop?.());
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => this.stop?.());
+    if (this.android) {
+      const actions = inject(PageActions);
+      effect(() => {
+        actions.show(this.appBar(), destroyRef);
+      });
+    }
     void this.catalog.load();
     void this.refreshCameras();
   }
@@ -114,9 +132,29 @@ export class ScanPage implements AfterViewInit {
     const unknown = this.session.unknown();
     if (unknown) void this.catalog.lookup(unknown);
   }
+  protected manual(): void {
+    this.field().nativeElement.focus();
+  }
+  protected async switchTorch(): Promise<void> {
+    const torch = this.torch();
+    if (!torch) return;
+    const on = !this.torchOn();
+    try {
+      await torch(on);
+      this.torchOn.set(on);
+    } catch {
+      this.torch.set(null);
+      this.torchOn.set(false);
+    }
+  }
+  private stopCamera(): void {
+    this.stop?.();
+    this.torch.set(null);
+    this.torchOn.set(false);
+  }
   protected toggle(): void {
     if (this.active()) {
-      this.stop?.();
+      this.stopCamera();
       this.active.set(false);
       return;
     }
@@ -127,7 +165,7 @@ export class ScanPage implements AfterViewInit {
   protected selectCamera(deviceId: string): void {
     this.preferences.setCamera(deviceId);
     if (!this.active()) return;
-    this.stop?.();
+    this.stopCamera();
     this.startCamera();
   }
   private async refreshCameras(): Promise<void> {
@@ -146,11 +184,19 @@ export class ScanPage implements AfterViewInit {
         }
       },
       () => {
+        this.torch.set(null);
+        this.torchOn.set(false);
         this.unavailable.set(true);
         this.active.set(false);
         this.focus();
       },
-      { cameraId: this.preferences.camera(), opened: () => void this.refreshCameras() },
+      {
+        cameraId: this.preferences.camera(),
+        opened: (torch) => {
+          this.torch.set(torch);
+          void this.refreshCameras();
+        },
+      },
     );
   }
   protected async scan(code: string): Promise<void> {
