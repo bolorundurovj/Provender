@@ -22,10 +22,10 @@ import { ButtonComponent } from '../../ui/button/button.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { ConfirmService } from '../../ui/overlay/confirm.service';
 import { OverlayService } from '../../ui/overlay/overlay.service';
-import { TransactionDialogs } from '../../ui/transaction/transaction-dialogs.service';
 import { ChipComponent } from '../../ui/chip/chip.component';
 import { formatAmount } from '../../core/stock/format';
 import { NewShoppingListDialogComponent } from './new-shopping-list-dialog.component';
+import { PutAwaySheetComponent } from './put-away-sheet.component';
 import { ShoppingItemSheetComponent } from './shopping-item-sheet.component';
 import { type ShoppingListRow, ShoppingListStore } from './shopping-list.store';
 
@@ -51,7 +51,6 @@ export class ShoppingListPage implements OnDestroy {
   private readonly stock = inject(StockStore);
   private readonly overlays = inject(OverlayService);
   private readonly confirm = inject(ConfirmService);
-  private readonly transactions = inject(TransactionDialogs);
   private readonly router = inject(Router);
   protected readonly defaultListId = DEFAULT_SHOPPING_LIST;
   protected readonly android = inject(UI_PLATFORM) === 'android';
@@ -161,15 +160,16 @@ export class ShoppingListPage implements OnDestroy {
     if (await handle.closed) await this.store.refresh();
   }
 
-  protected async purchaseAll(): Promise<void> {
-    const done = [...this.store.doneItems()];
-    for (const item of done) {
-      if (item.productId !== null) {
-        const purchased = await this.transactions.purchase(item.productId);
-        if (!purchased) return;
-      }
-      if (!(await this.store.removeItem(item.id))) return;
-    }
+  protected purchaseAll(event: Event): void {
+    const done = this.store.doneItems();
+    if (done.length === 0) return;
+    this.overlays.open<boolean, readonly ShoppingListRow[]>(PutAwaySheetComponent, {
+      kind: this.android ? 'sheet' : 'dialog',
+      dialogLayout: 'editor',
+      label: 'Add done items to stock',
+      data: [...done],
+      trigger: event.currentTarget instanceof HTMLElement ? event.currentTarget : null,
+    });
   }
 
   protected openNewList(event: Event): void {

@@ -1,0 +1,123 @@
+// Web board "Add done items to stock" dialog and the Android review sheet.
+:host {
+  display: block;
+}
+
+.review {
+  display: flex;
+  flex-direction: column;
+}
+
+.review__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-space-2);
+  padding-bottom: var(--pv-space-3);
+}
+
+h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.review__head p,
+.review__status {
+  margin: 0;
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-supporting-size);
+  line-height: var(--pv-type-supporting-line);
+}
+
+.review__status {
+  padding: var(--pv-space-3) 0;
+}
+
+.review__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review__rows li {
+  display: flex;
+  gap: var(--pv-space-3);
+  align-items: center;
+  padding: var(--pv-space-2) 0;
+  border-top: 1px solid var(--pv-color-outline-variant);
+}
+
+.review__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.review__name {
+  font-weight: 600;
+}
+
+.review__detail {
+  color: var(--pv-color-on-surface-variant);
+  font-size: var(--pv-type-label-size);
+}
+
+.review__amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.review__error {
+  margin: var(--pv-space-3) 0 0;
+  color: var(--pv-color-expired);
+  font-size: var(--pv-type-supporting-size);
+}
+
+.review__actions {
+  display: flex;
+  gap: var(--pv-space-2);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  padding-top: var(--pv-space-3);
+  border-top: 1px solid var(--pv-color-outline-variant);
+}
+
+.review.android {
+  h2 {
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  .review__head {
+    padding: var(--pv-space-2) var(--pv-space-6);
+  }
+
+  .review__status,
+  .review__error {
+    padding: 0 var(--pv-space-6);
+  }
+
+  .review__rows li {
+    min-height: calc(var(--pv-space-8) * 2);
+    padding: 0 var(--pv-space-4) 0 var(--pv-space-6);
+    border-top: 0;
+    border-bottom: 1px solid var(--pv-color-outline-variant);
+  }
+
+  .review__name {
+    font-size: var(--pv-type-item-size);
+    font-weight: 400;
+  }
+
+  .review__actions {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--pv-space-4) var(--pv-space-6) var(--pv-space-4);
+    border-top: 0;
+  }
+
+  .review__actions [pvButton]:first-child {
+    min-height: calc(var(--pv-space-8) + var(--pv-space-4));
+  }
+}

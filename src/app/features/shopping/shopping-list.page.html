@@ -238,7 +238,7 @@
       <pv-icon name="hist" size="small" />
       <span>Add overdue and expired products</span>
     </button>
-    <button type="button" [disabled]="store.doneItems().length === 0" (click)="purchaseAll()">
+    <button type="button" [disabled]="store.doneItems().length === 0" (click)="purchaseAll($event)">
       <pv-icon name="plus" size="small" />
       <span>Add done items to stock</span>
     </button>

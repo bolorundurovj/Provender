@@ -197,6 +197,46 @@ test.describe('shopping list', () => {
     await expect(page.getByRole('heading', { name: /Done/ })).toBeVisible();
   });
 
+  test('reviews the done items before they are purchased @visual', async ({ page }) => {
+    await openShoppingList(page, 'web', true);
+    const details = fixture('stock-product-details') as { product: Record<string, unknown> };
+    await page.route('**/api/stock/products/6', (route) =>
+      route.fulfill({
+        json: { ...details, product: { ...details.product, id: 6, name: 'Butter' } },
+      }),
+    );
+    await page.getByRole('button', { name: 'Add done items to stock' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Add done items to stock' });
+    await expect(sheet.getByText('Note only, removed from the list')).toBeVisible();
+    await expect(sheet.getByText(/^To Fridge · .*1\.50 per/)).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Purchase 1 product' })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: /Only remove/ })).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+    await expect(page).toHaveScreenshot('shopping-put-away.png', { animations: 'disabled' });
+  });
+
+  test('reviews the done items in the Android sheet @visual', async ({ page }) => {
+    test.skip(page.viewportSize()?.width !== 412, 'The Android sheet is checked at phone size');
+    await openShoppingList(page, 'android', true);
+    const details = fixture('stock-product-details') as { product: Record<string, unknown> };
+    await page.route('**/api/stock/products/6', (route) =>
+      route.fulfill({
+        json: { ...details, product: { ...details.product, id: 6, name: 'Butter' } },
+      }),
+    );
+    await page.getByRole('button', { name: 'Shopping list options' }).click();
+    await page.getByRole('button', { name: 'Add done items to stock' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Add done items to stock' });
+    await expect(sheet.getByText('Note only, removed from the list')).toBeVisible();
+    await expect(sheet.getByText(/^To Fridge · .*1\.50 per/)).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Purchase 1 product' })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: /Only remove/ })).toBeVisible();
+    await expectNoSeriousA11yViolations(page);
+    await expect(page).toHaveScreenshot('android-shopping-put-away.png', {
+      animations: 'disabled',
+    });
+  });
+
   test('opens item details with amount, note and product actions', async ({ page }) => {
     await openShoppingList(page, 'web');
     await page.getByRole('button', { name: /Butter/ }).click();
