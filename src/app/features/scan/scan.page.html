@@ -288,7 +288,9 @@
       </header>
       @for (entry of session.history(); track entry) {
         <div class="line">
-          <span>{{ entry.text }}<small>Grocy</small></span
+          <pv-icon class="history-icon" [name]="entry.icon" size="small" />
+          <span
+            >{{ entry.text }}<small>{{ entry.via }}</small></span
           ><button
             pvButton="text"
             type="button"

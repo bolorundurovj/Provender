@@ -170,6 +170,14 @@ describe('Grocy scanner', () => {
           open: 'Opened 1 Pack of Milk',
         }[mode],
       );
+      expect(s.history()[0]?.via).toBe(
+        {
+          purchase: 'Grocy · Purchase',
+          consume: 'Grocy · Consume',
+          spoiled: 'Grocy · Consume (spoiled)',
+          open: 'Grocy · Mark as opened',
+        }[mode],
+      );
       messages[0]?.undo?.();
       messages[0]?.undo?.();
       await vi.waitFor(() => {

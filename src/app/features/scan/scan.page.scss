@@ -350,6 +350,16 @@ p {
   margin: 0;
 }
 
+.history .line > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-icon {
+  flex: none;
+  color: var(--pv-color-on-surface-variant);
+}
+
 p,
 small,
 .result .line div span {

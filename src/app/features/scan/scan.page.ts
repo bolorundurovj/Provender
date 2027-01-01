@@ -209,7 +209,8 @@ export class ScanPage implements AfterViewInit {
     if (saved.purchase)
       this.session.recordPurchase(
         saved.productId,
-        saved.purchase.label,
+        saved.name,
+        saved.purchase.amount,
         saved.purchase.transactionId,
       );
     this.complete();

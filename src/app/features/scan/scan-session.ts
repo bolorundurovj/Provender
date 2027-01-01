@@ -12,6 +12,7 @@ import { ShoppingListActions } from '../../core/shopping/shopping-list-actions';
 import { formatAmount } from '../../core/stock/format';
 import { BookingNotices } from '../../core/transactions/booking-notices';
 import { TransactionCoordinator } from '../../core/transactions/transaction-coordinator';
+import { type IconName } from '../../ui/icon/icons';
 
 export const modes = [
   ['purchase', 'Purchase', 'Each scan opens a quick purchase with the product’s defaults.', 'plus'],
@@ -38,6 +39,8 @@ export interface ScanResult {
 }
 interface Entry {
   text: string;
+  via: string;
+  icon: IconName;
   undo: () => Promise<boolean>;
 }
 
@@ -177,6 +180,7 @@ export class ScanSession {
         }
         entry = {
           text: 'Added ' + label + ' to the shopping list',
+          ...this.source(mode),
           undo: () => this.list.remove([{ productId: id, amount, label }]),
         };
       } else {
@@ -215,6 +219,7 @@ export class ScanSession {
           (mode === 'spoiled' ? ' (spoiled)' : '');
         entry = {
           text,
+          ...this.source(mode),
           undo: async () => (await this.tx.undoTransaction(outcome.result.transactionId, id)).ok,
         };
       }
@@ -231,12 +236,18 @@ export class ScanSession {
       this.saving.set(false);
     }
   }
-  recordPurchase(productId: number, label: string, transactionId: string): void {
+  recordPurchase(productId: number, name: string, amount: string, transactionId: string): void {
     const entry: Entry = {
-      text: 'Purchased ' + label,
+      text: 'New product · ' + name,
+      via: 'Purchased ' + amount,
+      icon: 'plus',
       undo: async () => (await this.tx.undoTransaction(transactionId, productId)).ok,
     };
     this.history.update((rows) => [entry, ...rows]);
+  }
+  private source(mode: Mode): Pick<Entry, 'via' | 'icon'> {
+    const [, label, , icon] = modes.find(([key]) => key === mode) ?? modes[0];
+    return { via: 'Grocy · ' + label, icon };
   }
   async undo(entry: Entry): Promise<void> {
     if (this.saving() || !this.history().includes(entry)) return;

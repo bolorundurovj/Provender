@@ -171,7 +171,7 @@ describe('Product form', () => {
     expect(await saved).toEqual({
       productId: 7,
       name: 'Oat drink',
-      purchase: { label: '1 Piece of Oat drink', transactionId: expect.any(String) as string },
+      purchase: { amount: '1 Piece', transactionId: expect.any(String) as string },
     });
     expect(calls(http, /POST .*objects\/products$/)).toHaveLength(1);
     expect(calls(http, /stock\/products\/7\/add$/)).toHaveLength(2);

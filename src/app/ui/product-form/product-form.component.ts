@@ -49,7 +49,7 @@ export interface ProductFormDialogData {
 export interface SavedProduct {
   readonly productId: number;
   readonly name: string;
-  readonly purchase: { readonly label: string; readonly transactionId: string } | null;
+  readonly purchase: { readonly amount: string; readonly transactionId: string } | null;
 }
 
 type DueType = ProductFormValues['dueType'];
@@ -361,7 +361,7 @@ export class ProductFormComponent {
       name: values.name.trim(),
       purchase: purchase
         ? {
-            label: `${this.amountText()} of ${values.name.trim()}`,
+            amount: this.amountText(),
             transactionId: purchase.result.transactionId,
           }
         : null,

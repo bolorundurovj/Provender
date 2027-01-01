@@ -175,7 +175,7 @@ describe('Scan page', () => {
     create.mockResolvedValue({
       productId: 9,
       name: 'nirvana premium water',
-      purchase: { label: '1 Piece of nirvana premium water', transactionId: 'tx-9' },
+      purchase: { amount: '1 Piece', transactionId: 'tx-9' },
     });
     http.respond(...[unknown, grocyNone, config, opfFound].map(recordedOutcome));
     const field = root.querySelector('input');
@@ -186,8 +186,8 @@ describe('Scan page', () => {
     fixture.detectChanges();
     click('.actions button');
     await fixture.whenStable();
-    expect(s.history().map((entry) => entry.text)).toEqual([
-      'Purchased 1 Piece of nirvana premium water',
+    expect(s.history().map(({ text, via }) => [text, via])).toEqual([
+      ['New product · nirvana premium water', 'Purchased 1 Piece'],
     ]);
     const undo = vi.spyOn(TestBed.inject(TransactionCoordinator), 'undoTransaction');
     undo.mockResolvedValue({ ok: true });
