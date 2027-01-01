@@ -4,7 +4,7 @@ const TASK_KEY = /\b(NO-)?PROVE(-\d+)?\b/;
 
 // Release Please uses the generated PR title as its single-line commit.
 const RELEASE_TITLE = /^chore\(release\): release \d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?$/;
-const DEPENDENCY_BOT = /^(build|ci)\(deps(-dev)?\): bump /;
+const DEPENDENCY_BOT = /^(build|ci)\(deps(-dev)?\): bump /i;
 
 export default {
   ignores: [(message) => DEPENDENCY_BOT.test(message)],

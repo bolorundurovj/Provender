@@ -58,6 +58,7 @@ describe('commit messages', () => {
     'fix(stock): IMPROVE rounding of amounts\n\nRefs: PROVE-40',
     'build(deps-dev): bump vitest from 5.1.2 to 5.1.3',
     'ci(deps): bump actions/checkout from 5 to 6',
+    'build(deps): Bump gradle-wrapper from 9.9.3 to 9.9.4 in /android\n\nSigned-off-by: dependabot[bot] <support@github.com>',
   ])('accepts "%s"', async (message) => {
     expect((await check(message)).valid).toBe(true);
   });
