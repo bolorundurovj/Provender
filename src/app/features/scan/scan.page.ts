@@ -141,7 +141,7 @@ export class ScanPage implements AfterViewInit {
       this.video().nativeElement,
       (code) => {
         if (!this.session.unknown() && !this.session.reading() && !this.session.saving()) {
-          if (this.android) this.preferences.feedback();
+          this.preferences.feedback(this.android);
           void this.scan(code);
         }
       },

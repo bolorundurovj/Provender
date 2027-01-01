@@ -129,6 +129,15 @@
         />
       </label>
     }
+    <label class="row scan-setting">
+      <span>Sound on scan<small>Plays a short tone</small></span>
+      <input
+        type="checkbox"
+        role="switch"
+        [checked]="scanner.sound()"
+        (change)="scanner.setSound(!scanner.sound())"
+      />
+    </label>
   </section>
   <section>
     <header>
