@@ -50,6 +50,7 @@ test(
   'keyboard scanner, one confirmation and session undo',
   { tag: ['@visual', '@slow'] },
   async ({ page }) => {
+    test.setTimeout(45_000);
     await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
     await mockGrocy(page);
     await page.route('https://images.openfoodfacts.org/**', (route) =>
@@ -94,6 +95,8 @@ test(
     const field = page.getByLabel('USB scanner or keyboard');
     await expect(field).toBeFocused();
     await expect(page).toHaveScreenshot('scan.png');
+    // The confirmation expires mid-scan on slow runs, so the next baseline waits it out.
+    await expect(page.locator('.snackbar__message')).toBeHidden({ timeout: 10_000 });
     await page.keyboard.type('4008452011004');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('button', { name: 'Purchase 1 Pack' })).toBeVisible();
