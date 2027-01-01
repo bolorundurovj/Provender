@@ -164,10 +164,10 @@ describe('Grocy scanner', () => {
       expect(s.history()).toHaveLength(1);
       expect(s.history()[0]?.text).toBe(
         {
-          purchase: 'Added 1 Pack of Milk to stock',
-          consume: 'Removed 1 Pack of Milk from stock',
-          spoiled: 'Removed 1 Pack of Milk from stock (spoiled)',
-          open: 'Marked 1 Pack of Milk as opened',
+          purchase: 'Purchased 1 Pack of Milk',
+          consume: 'Consumed 1 Pack of Milk',
+          spoiled: 'Consumed 1 Pack of Milk (spoiled)',
+          open: 'Opened 1 Pack of Milk',
         }[mode],
       );
       messages[0]?.undo?.();

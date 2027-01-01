@@ -173,7 +173,7 @@ export class RecipesStore {
       const result = await this.coordinator.cook(id);
       void this.stock.refresh();
       const message = result.saved
-        ? `Removed all ingredients of ${recipeName} from stock`
+        ? `Consumed the ingredients of ${recipeName}`
         : 'Could not confirm consumption. Check the stock journal.';
       const transaction = result.transaction;
       const product = result.product;

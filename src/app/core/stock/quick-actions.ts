@@ -184,7 +184,7 @@ export class QuickActions {
               entry.state.status === 'saved' && entry.state.result.transactionId === transactionId,
           );
         this.notifier.show({
-          message: `Removed ${amount} of ${name} from stock${options.spoiled ? ' (spoiled)' : ''}`,
+          message: `Consumed ${amount} of ${name}${options.spoiled ? ' (spoiled)' : ''}`,
           undo: () => {
             if (booking) {
               void this.undo(booking.id);

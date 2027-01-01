@@ -54,7 +54,7 @@ for (const platform of ['web', 'android'] as const) {
     if (platform === 'web') {
       await page.getByRole('link', { name: 'Back to recipes' }).click();
       await expect(card).toBeVisible();
-      await page.getByRole('button', { name: 'New recipe' }).click();
+      await page.getByRole('button', { name: 'Add recipe' }).click();
       await expect(page.getByRole('dialog', { name: 'New recipe' })).toBeVisible();
       await page.keyboard.press('Escape');
     }

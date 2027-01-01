@@ -210,11 +210,9 @@ export class ScanSession {
           return false;
         }
         const text =
-          mode === 'purchase'
-            ? `Added ${label} to stock`
-            : mode === 'open'
-              ? `Marked ${label} as opened`
-              : `Removed ${label} from stock${mode === 'spoiled' ? ' (spoiled)' : ''}`;
+          (mode === 'purchase' ? 'Purchased ' : mode === 'open' ? 'Opened ' : 'Consumed ') +
+          label +
+          (mode === 'spoiled' ? ' (spoiled)' : '');
         entry = {
           text,
           undo: async () => (await this.tx.undoTransaction(outcome.result.transactionId, id)).ok,

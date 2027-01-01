@@ -567,7 +567,7 @@ export class TransactionDrafts {
     if (outcome.status === 'saved') {
       this.notices.saved(
         kind === 'consume'
-          ? `Removed ${amount} of ${product.name} from stock${values.spoiled ? ' (spoiled)' : ''}`
+          ? `Consumed ${amount} of ${product.name}${values.spoiled ? ' (spoiled)' : ''}`
           : `Marked ${amount} of ${product.name} as opened`,
         outcome,
       );
@@ -605,7 +605,7 @@ export class TransactionDrafts {
     }
     if (outcome.status === 'saved') {
       const amount = formatAmount(values.amount, details.quantityUnitStock);
-      this.notices.saved(`Added ${amount} of ${product.name} to stock`, outcome);
+      this.notices.saved(`Purchased ${amount} of ${product.name}`, outcome);
       return { ok: true };
     }
     return {

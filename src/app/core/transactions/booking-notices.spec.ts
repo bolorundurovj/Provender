@@ -63,14 +63,14 @@ function setup(tracked: TrackedBooking[] = [], undoOutcome: UndoOutcome = { ok: 
 describe('BookingNotices', () => {
   it('offers Undo only when the booking is still tracked', () => {
     const { notices, notifications } = setup([booking(7, saved)]);
-    notices.saved('Added 1 Pot of Yoghurt to stock', saved);
-    expect(notifications[0]?.message).toBe('Added 1 Pot of Yoghurt to stock');
+    notices.saved('Purchased 1 Pot of Yoghurt', saved);
+    expect(notifications[0]?.message).toBe('Purchased 1 Pot of Yoghurt');
     expect(notifications[0]?.undo).toBeTypeOf('function');
   });
 
   it('shows no Undo action when the booking cannot be found', () => {
     const { notices, notifications } = setup([]);
-    notices.saved('Added 1 Pot of Yoghurt to stock', saved);
+    notices.saved('Purchased 1 Pot of Yoghurt', saved);
     expect(notifications[0]?.undo).toBeUndefined();
   });
 
@@ -79,7 +79,7 @@ describe('BookingNotices', () => {
       ok: false,
       error: networkError,
     });
-    notices.saved('Added 1 Pot of Yoghurt to stock', saved);
+    notices.saved('Purchased 1 Pot of Yoghurt', saved);
     notifications[0]?.undo?.();
     await vi.waitFor(() => {
       expect(notifications.at(-1)?.message).toBe('Undo failed: Network');
@@ -92,7 +92,7 @@ describe('BookingNotices', () => {
       ok: false,
       error: timeoutError,
     });
-    notices.saved('Added 1 Pot of Yoghurt to stock', saved);
+    notices.saved('Purchased 1 Pot of Yoghurt', saved);
     notifications[0]?.undo?.();
     await vi.waitFor(() => {
       expect(notifications.at(-1)?.message).toBe('Undo failed: Timeout');

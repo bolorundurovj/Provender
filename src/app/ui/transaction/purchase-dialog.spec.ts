@@ -137,7 +137,7 @@ describe('Purchase dialog', () => {
     byText(dialog(), 'Purchase 1 Pot')?.click();
     expect(await saved).toBe(true);
     expect(panels()).toHaveLength(0);
-    expect(notices.at(-1)?.message).toBe('Added 1 Pot of Greek yoghurt to stock');
+    expect(notices.at(-1)?.message).toBe('Purchased 1 Pot of Greek yoghurt');
   });
 
   it('stays open with the error when Grocy refuses', async () => {

@@ -105,7 +105,7 @@ describe('Consume dialog', () => {
     expect(await saved).toBe(true);
     const post = http.requests.find((request) => request.url.endsWith('/consume'));
     expect(post?.body).toEqual({ type: 'json', value: { amount: 1, spoiled: true } });
-    expect(notices.at(-1)?.message).toBe('Removed 1 Pot of Greek yoghurt from stock (spoiled)');
+    expect(notices.at(-1)?.message).toBe('Consumed 1 Pot of Greek yoghurt (spoiled)');
   });
 
   it('offers to consume what Grocy has when there is less than entered (States S3)', async () => {
