@@ -38,8 +38,12 @@ for (const platform of ['web', 'android'] as const) {
     await page.getByRole('button', { name: 'Undo', exact: true }).last().click();
     await expect.poll(() => undone).toBe(true);
     await page.goto('/meal-plan');
-    const icons = page.locator('.days h2 button svg');
-    await expect(icons).toHaveCount(7);
+    const icons = page.locator(platform === 'web' ? '.days h2 button svg' : 'h3 button svg');
+    await expect(icons).toHaveCount(platform === 'web' ? 7 : 1);
+    if (platform === 'android')
+      await expect(
+        page.getByRole('button', { name: 'Tuesday 15 December, 1 meal' }),
+      ).toHaveAttribute('aria-pressed', 'true');
     const offsets = await icons.evaluateAll((elements) =>
       elements.map((icon) => {
         const button = icon.closest('button')?.getBoundingClientRect();

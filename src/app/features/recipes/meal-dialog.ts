@@ -73,9 +73,12 @@ import { fulfillmentLabel } from './fulfillment';
   styleUrl: './meal-dialog.scss',
 })
 export class MealDialog {
-  protected readonly data = inject<{ label: string; day: string; store: MealPlanStore }>(
-    OVERLAY_DATA,
-  );
+  protected readonly data = inject<{
+    label: string;
+    day: string;
+    store: MealPlanStore;
+    sectionId?: number;
+  }>(OVERLAY_DATA);
   protected readonly store = this.data.store;
   protected readonly label = fulfillmentLabel;
   private readonly handle = inject(OVERLAY_HANDLE);
@@ -84,7 +87,8 @@ export class MealDialog {
     return this.store.sections().filter((row) => row.name);
   }
   protected readonly section = signal(
-    this.choices().find((s) => s.name?.toLowerCase() === 'dinner')?.id ??
+    this.data.sectionId ??
+      this.choices().find((s) => s.name?.toLowerCase() === 'dinner')?.id ??
       this.choices()[0]?.id ??
       -1,
   );

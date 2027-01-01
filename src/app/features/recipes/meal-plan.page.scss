@@ -64,7 +64,7 @@ section {
   min-height: 220px;
 }
 
-.today {
+section.today {
   border-color: var(--pv-color-primary);
   background: var(--pv-color-primary-container);
 }
@@ -108,114 +108,226 @@ small {
   color: var(--pv-color-on-surface-variant);
 }
 
-article span {
+.days article span {
   color: var(--pv-color-expired);
 }
 
-article .ready {
+.days article .ready {
   color: var(--pv-color-in-stock);
 }
 
-article button {
+.days article button {
   height: 22px;
   justify-content: flex-start;
   font-size: 12px;
   padding: 0;
 }
 
-.android header {
-  justify-content: space-between;
-  margin: 8px 0;
+.days article span,
+.days article small {
+  font-size: 11px;
 }
 
-.android header button {
+.days h2 button {
+  background: var(--pv-color-surface-container-low);
+}
+
+.days article .listed {
+  color: var(--pv-color-due-soon);
+}
+
+header button:not(.missing) {
+  font-size: 14px;
+}
+
+.android header {
+  margin: 8px 4px;
+  flex-wrap: nowrap;
+  font-size: 16px;
+}
+
+.android header b {
+  order: -1;
+  margin-right: auto;
+  padding-left: 12px;
+  font-weight: 500;
+}
+
+.android header button:not(.missing) {
   border: none;
+  color: var(--pv-color-on-surface);
+  width: 40px;
+  height: 40px;
+  font-size: 22px;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 0 8px;
+}
+
+.strip button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--pv-color-on-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.strip span {
+  font-size: 12px;
+}
+
+.strip .today span {
+  color: var(--pv-color-primary);
+}
+
+.strip b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.strip [aria-pressed='true'] b {
+  background: var(--pv-color-primary);
+  color: var(--pv-color-on-primary);
+}
+
+.strip i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+
+.strip i.planned {
+  background: var(--pv-color-on-surface-variant);
+}
+
+.day {
+  margin: 12px 16px 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pv-color-on-surface-variant);
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.sections section {
+  min-height: auto;
+  gap: 0;
+  padding: 4px 4px 4px 16px;
+  border-radius: 16px;
+}
+
+h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+h3 button,
+.sections article button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+}
+
+.sections article {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 4px -12px;
+  padding: 8px 0 8px 12px;
+  border-top: 1px solid var(--pv-color-outline-variant);
+  border-radius: 0;
+  background: none;
+  font-size: 16px;
+}
+
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--pv-color-primary);
+  background: var(--pv-color-primary-container);
+}
+
+.meal {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+  font-size: 16px;
+  color: var(--pv-color-on-surface);
+}
+
+.meal a,
+.meal b {
+  font-weight: 400;
+}
+
+.meal small {
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.meal small span {
+  color: var(--pv-color-expired);
+}
+
+.meal small .ready {
+  color: var(--pv-color-in-stock);
+}
+
+.meal small .listed {
+  color: var(--pv-color-due-soon);
+}
+
+.sections article button {
+  color: var(--pv-color-on-surface-variant);
+}
+
+.empty {
+  display: block;
+  padding: 0 0 12px;
+  font-size: 13px;
+}
+
+.caption {
+  margin: 12px 16px 0;
+  font-size: 12px;
+  color: var(--pv-color-on-surface-variant);
 }
 
 .android .missing {
   display: flex;
-  margin: 16px;
+  margin: 8px 16px 16px;
   width: calc(100% - 32px);
   min-height: 48px;
   white-space: normal;
-}
-
-.android .days {
-  display: flex;
-  flex-direction: column;
-  padding: 0 16px;
-  gap: 8px;
-}
-
-.android section {
-  min-height: auto;
-  padding: 12px 8px 8px 16px;
-  border-radius: 16px;
-}
-
-.android h2 {
-  font-size: 14px;
-}
-
-.android h2 button {
-  height: 40px;
-  width: 40px;
-}
-
-.android article {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  font-size: 16px;
-  background: none;
-}
-
-.android article > * {
-  grid-column: 1;
-}
-
-.android article button {
-  font-size: 20px;
-  color: var(--pv-color-on-surface-variant);
-  width: 40px;
-  justify-content: center;
-  grid-column: 2;
-  grid-row: 1/4;
-  align-self: center;
-  height: 40px;
-}
-
-.android article:has(small) {
-  grid-template-columns: 72px 1fr auto;
-}
-
-.android article:has(small) > * {
-  grid-column: 2;
-}
-
-.android article:has(small) > small {
-  grid-column: 1;
-  grid-row: 1/3;
-  align-self: center;
-  text-transform: none;
-}
-
-.android article:has(small) > button {
-  grid-column: 3;
-}
-
-:not(.android) > .days h2 button {
-  background: var(--pv-color-surface-container-low);
-}
-
-:not(.android) > .days article span,
-:not(.android) > .days article small {
-  font-size: 11px;
-}
-
-article .listed {
-  color: var(--pv-color-due-soon);
-}
-
-:not(.android) > header button:not(.missing) {
-  font-size: 14px;
 }

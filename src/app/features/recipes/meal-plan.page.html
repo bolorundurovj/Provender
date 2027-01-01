@@ -29,62 +29,88 @@
   } @else if (store.busy() && !store.catalog().length) {
     <p role="status">Loading…</p>
   } @else {
-    <div class="days">
-      @for (day of store.days(); track day) {
-        <section [class.today]="day === store.today">
-          <h2>
-            {{
-              date(day) +
-                (day === store.today ? (android ? ' \u00b7 Today' : ' \u00b7 today') : '')
-            }}<button
-              type="button"
-              [pvButton]="android ? 'text' : 'outlined'"
-              [attr.aria-label]="'Add to ' + date(day)"
-              (click)="add(day)"
-            >
-              <pv-icon name="plus" size="small" />
-            </button>
-          </h2>
-          @for (e of store.onDay(day); track e.id) {
-            <article>
-              @if (store.section(e)) {
-                <small>{{ store.section(e) }}</small>
-              }
-              @if (e.recipe_id) {
-                <a [routerLink]="['/recipes', e.recipe_id]">{{ store.name(e) }}</a>
-              } @else {
-                <b>{{ store.name(e) }}</b>
-              }
-              @if (e.done) {
-                <span>✓ Done</span>
-              } @else if (store.shadow(e); as key) {
-                @if (store.statuses().get(key); as status) {
-                  <span
-                    [class.listed]="
-                      !status.need_fulfilled && status.need_fulfilled_with_shopping_list
-                    "
-                    [class.ready]="status.need_fulfilled"
-                    >{{ status.need_fulfilled ? '✓' : '⚠' }} {{ label(status) }}</span
-                  >
-                }
-              }
-              <button
+    @if (android) {
+      <div class="strip" role="group" aria-label="Days of the week">
+        @for (day of store.days(); track day) {
+          @let count = store.onDay(day).length;
+          <button
+            type="button"
+            [class.today]="day === store.today"
+            [attr.aria-pressed]="day === selected()"
+            (click)="selected.set(day)"
+          >
+            <span aria-hidden="true">{{ weekday(day) }}</span><b aria-hidden="true">{{
+              dayOfMonth(day)
+            }}</b
+            ><i [class.planned]="count" aria-hidden="true"></i
+            ><span class="visually-hidden">{{ date(day) + planned(count) }}</span>
+          </button>
+        }
+      </div>
+      <h2 class="day">
+        {{ date(selected()) + (selected() === store.today ? ' \u00b7 Today' : '') }}
+      </h2>
+      <div class="sections">
+        @for (group of groups(selected()); track group.id) {
+          <section [attr.aria-label]="group.name">
+            <h3>
+              {{ group.name
+              }}<button
                 type="button"
                 pvButton="text"
-                [disabled]="store.busy()"
-                [attr.aria-label]="'Remove ' + store.name(e)"
-                (click)="store.changeMeal(e.id)"
+                [attr.aria-label]="'Add to ' + group.name"
+                (click)="add(selected(), group.id)"
               >
-                {{ android ? '×' : 'Remove' }}
+                <pv-icon name="plus" size="small" />
               </button>
-            </article>
-          } @empty {
-            <span>Nothing planned</span>
-          }
-        </section>
-      }
-    </div>
-    @if (android) {
+            </h3>
+            @for (e of group.meals; track e.id) {
+              <article>
+                <span class="tile" aria-hidden="true"
+                  ><pv-icon [name]="e.recipe_id ? 'recipes' : e.product_id ? 'stock' : 'edit'"
+                /></span>
+                <span class="meal">
+                  @if (e.recipe_id) {
+                    <a [routerLink]="['/recipes', e.recipe_id]">{{ store.name(e) }}</a>
+                  } @else {
+                    <b>{{ store.name(e) }}</b>
+                  }
+                  <small>
+                    @if (e.recipe_id) {
+                      {{ servings(e.recipe_servings) }}
+                    }
+                    @if (e.done) {
+                      <span class="ready">{{ e.recipe_id ? ' \u00b7 ' : '' }}Done</span>
+                    } @else if (store.shadow(e); as key) {
+                      @if (store.statuses().get(key); as status) {
+                        <span
+                          [class.listed]="
+                            !status.need_fulfilled && status.need_fulfilled_with_shopping_list
+                          "
+                          [class.ready]="status.need_fulfilled"
+                          >{{ ' \u00b7 ' + label(status) }}</span
+                        >
+                      }
+                    }
+                  </small>
+                </span>
+                <button
+                  type="button"
+                  pvButton="text"
+                  [disabled]="store.busy()"
+                  [attr.aria-label]="'Remove ' + store.name(e)"
+                  (click)="store.changeMeal(e.id)"
+                >
+                  <pv-icon name="close" size="small" />
+                </button>
+              </article>
+            } @empty {
+              <span class="empty">Nothing planned</span>
+            }
+          </section>
+        }
+      </div>
+      <p class="caption">{{ weekCaption() }}</p>
       <button
         type="button"
         pvButton="tonal"
@@ -94,6 +120,60 @@
       >
         Put missing products for this week on the shopping list
       </button>
+    } @else {
+      <div class="days">
+        @for (day of store.days(); track day) {
+          <section [class.today]="day === store.today">
+            <h2>
+              {{ date(day) + (day === store.today ? ' \u00b7 today' : '')
+              }}<button
+                type="button"
+                pvButton="outlined"
+                [attr.aria-label]="'Add to ' + date(day)"
+                (click)="add(day)"
+              >
+                <pv-icon name="plus" size="small" />
+              </button>
+            </h2>
+            @for (e of store.onDay(day); track e.id) {
+              <article>
+                @if (store.section(e)) {
+                  <small>{{ store.section(e) }}</small>
+                }
+                @if (e.recipe_id) {
+                  <a [routerLink]="['/recipes', e.recipe_id]">{{ store.name(e) }}</a>
+                } @else {
+                  <b>{{ store.name(e) }}</b>
+                }
+                @if (e.done) {
+                  <span>✓ Done</span>
+                } @else if (store.shadow(e); as key) {
+                  @if (store.statuses().get(key); as status) {
+                    <span
+                      [class.listed]="
+                        !status.need_fulfilled && status.need_fulfilled_with_shopping_list
+                      "
+                      [class.ready]="status.need_fulfilled"
+                      >{{ status.need_fulfilled ? '✓' : '⚠' }} {{ label(status) }}</span
+                    >
+                  }
+                }
+                <button
+                  type="button"
+                  pvButton="text"
+                  [disabled]="store.busy()"
+                  [attr.aria-label]="'Remove ' + store.name(e)"
+                  (click)="store.changeMeal(e.id)"
+                >
+                  Remove
+                </button>
+              </article>
+            } @empty {
+              <span>Nothing planned</span>
+            }
+          </section>
+        }
+      </div>
     }
   }
 </div>

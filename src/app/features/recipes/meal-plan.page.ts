@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, linkedSignal } from '@angular/core';
+import type { Meal } from '../../api/grocy/recipes';
 import { RouterLink } from '@angular/router';
 import { MealPlanStore } from '../../core/recipes/meal-plan.store';
 import { UI_PLATFORM } from '../../platform/platform';
@@ -7,6 +8,12 @@ import { IconComponent } from '../../ui/icon/icon.component';
 import { OverlayService } from '../../ui/overlay/overlay.service';
 import { MealDialog } from './meal-dialog';
 import { fulfillmentLabel } from './fulfillment';
+
+interface MealGroup {
+  id: number | null;
+  name: string;
+  meals: Meal[];
+}
 
 @Component({
   selector: 'pv-meal-plan',
@@ -21,6 +28,10 @@ export class MealPlanPage {
   protected readonly android = inject(UI_PLATFORM) === 'android';
   private readonly overlays = inject(OverlayService);
   protected readonly label = fulfillmentLabel;
+  protected readonly selected = linkedSignal(() => {
+    const days = this.store.days();
+    return days.includes(this.store.today) ? this.store.today : String(days[0]);
+  });
   constructor() {
     void this.store.start();
   }
@@ -42,7 +53,37 @@ export class MealPlanPage {
       month: this.android ? 'long' : 'short',
     });
   }
-  protected add(day: string): void {
+  protected weekday(day: string): string {
+    return new Date(day + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' });
+  }
+  protected dayOfMonth(day: string): number {
+    return new Date(day + 'T12:00').getDate();
+  }
+  protected planned(count: number): string {
+    return count ? ', ' + String(count) + (count === 1 ? ' meal' : ' meals') : '';
+  }
+  protected servings(count: number | null): string {
+    return String(count ?? 1) + (count === 1 ? ' serving' : ' servings');
+  }
+  protected weekCaption(): string {
+    const count = this.store.week().length;
+    if (!count) return 'No meals planned this week';
+    return String(count) + (count === 1 ? ' meal' : ' meals') + ' planned this week';
+  }
+  protected groups(day: string): MealGroup[] {
+    const meals = this.store.onDay(day);
+    const named = this.store.sections().filter((s) => s.name);
+    const groups: MealGroup[] = named.map((s) => ({
+      id: s.id,
+      name: s.name ?? '',
+      meals: meals.filter((m) => m.section_id === s.id),
+    }));
+    const rest = meals.filter((m) => !named.some((s) => s.id === m.section_id));
+    if (rest.length || !named.length)
+      groups.push({ id: null, name: named.length ? 'Other' : 'Meals', meals: rest });
+    return groups;
+  }
+  protected add(day: string, sectionId: number | null = null): void {
     const label =
       'Add to ' +
       new Date(day + 'T12:00').toLocaleDateString('en-GB', {
@@ -54,7 +95,7 @@ export class MealPlanPage {
       kind: this.android ? 'sheet' : 'dialog',
       dialogLayout: 'editor',
       label,
-      data: { day, label, store: this.store },
+      data: { day, label, store: this.store, ...(sectionId === null ? {} : { sectionId }) },
     });
   }
 }
