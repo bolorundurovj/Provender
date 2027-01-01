@@ -155,12 +155,14 @@ describe('Purchase dialog', () => {
     expect(panels()).toHaveLength(0);
   });
 
-  it('opens full screen with the save action in the top bar on Android', async () => {
+  it('opens full screen with the save action in the top bar and the footer on Android', async () => {
     const { dialogs } = setup('android');
     const saved = dialogs.purchase(3);
     await settle();
     expect(dialog()?.classList).toContain('panel--fullscreen');
     expect(dialog()?.querySelector('.tx__head-save')?.textContent.trim()).toBe('Purchase');
+    const footer = [...(dialog()?.querySelectorAll('.tx__footer button') ?? [])];
+    expect(footer.map((button) => button.textContent.trim())).toEqual(['Purchase 1 Pot']);
     dialog()?.querySelector<HTMLButtonElement>('[aria-label="Close"]')?.click();
     expect(await saved).toBe(false);
   });

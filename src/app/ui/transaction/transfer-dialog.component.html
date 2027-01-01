@@ -82,12 +82,12 @@
     }
   </div>
 
-  @if (!android) {
-    <div class="tx__footer">
+  <div class="tx__footer">
+    @if (!android) {
       <button type="button" pvButton="text" (click)="handle.close()">Cancel</button>
-      <button type="submit" pvButton [disabled]="saving() || !check().ready">
-        {{ draft.saveLabel(values().amount ?? 1) }}
-      </button>
-    </div>
-  }
+    }
+    <button type="submit" pvButton [disabled]="saving() || !check().ready">
+      {{ draft.saveLabel(values().amount ?? 1) }}
+    </button>
+  </div>
 </form>

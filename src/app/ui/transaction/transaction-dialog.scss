@@ -225,6 +225,15 @@
     padding: var(--pv-space-2) var(--pv-space-4) var(--pv-space-6);
   }
 
+  .tx__footer {
+    padding: var(--pv-space-3) var(--pv-space-4) var(--pv-space-4);
+    border-top: 0;
+  }
+
+  .tx__footer [type='submit'] {
+    flex: 1;
+  }
+
   .tx__product {
     gap: var(--pv-space-4);
     padding: var(--pv-space-3);
