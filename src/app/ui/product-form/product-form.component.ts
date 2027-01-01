@@ -49,7 +49,7 @@ export interface ProductFormDialogData {
 export interface SavedProduct {
   readonly productId: number;
   readonly name: string;
-  readonly purchased: boolean;
+  readonly purchase: { readonly label: string; readonly transactionId: string } | null;
 }
 
 type DueType = ProductFormValues['dueType'];
@@ -355,7 +355,17 @@ export class ProductFormComponent {
     }
     if (this.keepDraft) this.drafts.clear(this.data.editId);
     this.announce(values.name.trim(), save, result);
-    this.handle.close({ productId, name: values.name.trim(), purchased: save.purchase !== null });
+    const purchase = save.purchase;
+    this.handle.close({
+      productId,
+      name: values.name.trim(),
+      purchase: purchase
+        ? {
+            label: `${this.amountText()} of ${values.name.trim()}`,
+            transactionId: purchase.result.transactionId,
+          }
+        : null,
+    });
   }
 
   private announce(name: string, save: ProductSave, result: SaveResult): void {

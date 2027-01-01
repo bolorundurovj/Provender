@@ -205,6 +205,13 @@ export class ScanPage implements AfterViewInit {
           this.catalog.picture(),
           matchNote ? { [code]: matchNote } : {},
         );
-    if (saved) this.complete();
+    if (!saved) return;
+    if (saved.purchase)
+      this.session.recordPurchase(
+        saved.productId,
+        saved.purchase.label,
+        saved.purchase.transactionId,
+      );
+    this.complete();
   }
 }

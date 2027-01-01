@@ -113,7 +113,7 @@ describe('ProductPage', () => {
     const { http } = await open('/stock/3');
     const edit = vi
       .spyOn(TestBed.inject(ProductFormDialogs), 'edit')
-      .mockResolvedValue({ productId: 3, name: 'Greek yoghurt', purchased: false });
+      .mockResolvedValue({ productId: 3, name: 'Greek yoghurt', purchase: null });
     const actions = renderPageActions();
     const button = actions.root.querySelector<HTMLButtonElement>('button');
     expect(button?.textContent.trim()).toBe('Edit product');

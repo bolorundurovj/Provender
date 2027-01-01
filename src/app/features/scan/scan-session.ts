@@ -231,6 +231,13 @@ export class ScanSession {
       this.saving.set(false);
     }
   }
+  recordPurchase(productId: number, label: string, transactionId: string): void {
+    const entry: Entry = {
+      text: 'Purchased ' + label,
+      undo: async () => (await this.tx.undoTransaction(transactionId, productId)).ok,
+    };
+    this.history.update((rows) => [entry, ...rows]);
+  }
   async undo(entry: Entry): Promise<void> {
     if (this.saving() || !this.history().includes(entry)) return;
     this.saving.set(true);

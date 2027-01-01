@@ -1,3 +1,4 @@
+import { TransactionCoordinator } from '../../core/transactions/transaction-coordinator';
 import config from '../../../../test/fixtures/grocy/4.7.1/system-config.json';
 import grocyNone from '../../../../test/fixtures/grocy/4.7.1/external-lookup-not-found.json';
 import opfFound from '../../../../test/fixtures/lookup/opf-found.json';
@@ -167,6 +168,49 @@ describe('Scan page', () => {
       null,
       { '61534049': 'Matched via Open Products Facts' },
     );
+  });
+
+  it('adds a product created and purchased from a scan to the history', async () => {
+    const { http, fixture, root, click, create, s } = setup();
+    create.mockResolvedValue({
+      productId: 9,
+      name: 'nirvana premium water',
+      purchase: { label: '1 Piece of nirvana premium water', transactionId: 'tx-9' },
+    });
+    http.respond(...[unknown, grocyNone, config, opfFound].map(recordedOutcome));
+    const field = root.querySelector('input');
+    if (!field) throw new Error('Missing barcode field');
+    field.value = '61534049';
+    root.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    click('.actions button');
+    await fixture.whenStable();
+    expect(s.history().map((entry) => entry.text)).toEqual([
+      'Purchased 1 Piece of nirvana premium water',
+    ]);
+    const undo = vi.spyOn(TestBed.inject(TransactionCoordinator), 'undoTransaction');
+    undo.mockResolvedValue({ ok: true });
+    const entry = s.history()[0];
+    if (!entry) throw new Error('Missing history entry');
+    await s.undo(entry);
+    expect(undo).toHaveBeenCalledWith('tx-9', 9);
+    expect(s.history()).toEqual([]);
+  });
+
+  it('keeps the history empty when a product is created without a purchase', async () => {
+    const { http, fixture, root, click, create, s } = setup();
+    create.mockResolvedValue({ productId: 9, name: 'nirvana premium water', purchase: null });
+    http.respond(...[unknown, grocyNone, config, opfFound].map(recordedOutcome));
+    const field = root.querySelector('input');
+    if (!field) throw new Error('Missing barcode field');
+    field.value = '61534049';
+    root.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    click('.actions button');
+    await fixture.whenStable();
+    expect(s.history()).toEqual([]);
   });
 
   it('switches lookup mode between Provender and Grocy', async () => {

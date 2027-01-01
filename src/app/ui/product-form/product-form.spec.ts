@@ -168,7 +168,11 @@ describe('Product form', () => {
     fail = false;
     click(byText(saving, 'Retry purchase'));
     await settle();
-    expect(await saved).toEqual({ productId: 7, name: 'Oat drink', purchased: true });
+    expect(await saved).toEqual({
+      productId: 7,
+      name: 'Oat drink',
+      purchase: { label: '1 Piece of Oat drink', transactionId: expect.any(String) as string },
+    });
     expect(calls(http, /POST .*objects\/products$/)).toHaveLength(1);
     expect(calls(http, /stock\/products\/7\/add$/)).toHaveLength(2);
     expect(notices.at(-1)?.message).toBe('Oat drink created and 1 Piece added to stock');
@@ -223,7 +227,10 @@ describe('Product form', () => {
     expect(due()?.value).toBe('2027-01-05');
     click(byText(form(), 'Save and purchase 1 Piece'));
     await settle();
-    expect(await saved).toMatchObject({ productId: 7, purchased: true });
+    expect(await saved).toMatchObject({
+      productId: 7,
+      purchase: { transactionId: expect.any(String) as string },
+    });
     expect(body(calls(http, /stock\/products\/7\/add$/)[0])).toMatchObject({
       best_before_date: '2027-01-05',
     });
@@ -246,7 +253,7 @@ describe('Product form', () => {
     );
     click(byText(top(), 'Purchase later'));
     await settle();
-    expect(await saved).toEqual({ productId: 7, name: 'Oat drink', purchased: false });
+    expect(await saved).toEqual({ productId: 7, name: 'Oat drink', purchase: null });
     expect(notices.at(-1)?.message).toBe('Oat drink created');
   });
 
@@ -346,7 +353,7 @@ describe('Product form', () => {
     expect(root?.querySelector('pv-switch, .pf__buy')).toBeNull();
     click(byText(root, 'Save changes'));
     await settle();
-    expect(await saved).toMatchObject({ productId: 3, purchased: false });
+    expect(await saved).toMatchObject({ productId: 3, purchase: null });
     expect(calls(http, /PUT .*objects\/products\/3$/)).toHaveLength(1);
     expect(notices.at(-1)?.message).toBe('Product saved');
   });
